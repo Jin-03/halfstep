@@ -1,0 +1,5506 @@
+{
+  "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "gpu": {
+      "ok": true,
+      "f16": true
+    },
+    "date": "2026-12-14T01:29:36.923Z",
+    "lastStatus": "끝"
+  },
+  "runs": [
+    {
+      "id": "기본 규칙",
+      "goals": [
+        {
+          "goal": "다음 주까지 부모님 생신 선물 사기",
+          "ms": 1,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "부모님 생신 선물 예산 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "다음 주까지 일정을 달력에 나눠 적기",
+              "minutes": 10
+            },
+            {
+              "title": "꼭 필요한 조건 3가지 적기",
+              "minutes": 10
+            },
+            {
+              "title": "부모님 생신 선물 후보 3개 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "후기와 가격 비교하기",
+              "minutes": 20
+            },
+            {
+              "title": "하나 골라 주문하기",
+              "minutes": 10
+            },
+            {
+              "title": "받았는지 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "토익 900점 받기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험 범위 파악하기",
+              "children": [
+                {
+                  "title": "시험 범위와 날짜 적어 두기",
+                  "minutes": 10
+                },
+                {
+                  "title": "교재·자료 한곳에 모으기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "공부 계획 세우기",
+              "children": [
+                {
+                  "title": "범위를 하루 분량으로 나누기",
+                  "minutes": 20
+                },
+                {
+                  "title": "달력에 공부 시간 적기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "1회독",
+              "children": [
+                {
+                  "title": "첫 단원 읽기",
+                  "minutes": 40
+                },
+                {
+                  "title": "모르는 부분 표시하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "기출·예상 문제 풀기",
+              "minutes": 60
+            },
+            {
+              "title": "틀린 문제 다시 보기",
+              "minutes": 30
+            },
+            {
+              "title": "시험 전날 요약본 훑어보기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "매일 20분 책 읽기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "언제 어디서 할지 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 미리 준비해 두기",
+              "minutes": 5
+            },
+            {
+              "title": "첫 1회 해 보기",
+              "minutes": 20
+            },
+            {
+              "title": "끝나고 한 일 기록하기",
+              "minutes": 2
+            },
+            {
+              "title": "이번 주 매일 해 보기",
+              "minutes": 60
+            },
+            {
+              "title": "일주일 뒤 돌아보고 조정하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "여권 재발급 신청하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "여권 재발급 필요한 서류와 정보 확인하기",
+              "minutes": 10
+            },
+            {
+              "title": "신청 방법과 기한 알아보기",
+              "minutes": 10
+            },
+            {
+              "title": "서류 준비하기",
+              "minutes": 20
+            },
+            {
+              "title": "작성해서 제출하기",
+              "minutes": 20
+            },
+            {
+              "title": "처리 결과 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "신발장 정리",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "쓰레기봉투 하나 준비하기",
+              "minutes": 2
+            },
+            {
+              "title": "눈에 보이는 쓰레기 버리기",
+              "minutes": 10
+            },
+            {
+              "title": "구역별로 정리하기",
+              "children": [
+                {
+                  "title": "책상 위 정리",
+                  "minutes": 15
+                },
+                {
+                  "title": "옷 정리",
+                  "minutes": 20
+                },
+                {
+                  "title": "바닥 물건 제자리에",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "안 쓰는 물건 따로 모으기",
+              "minutes": 15
+            },
+            {
+              "title": "바닥 청소하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "11월 20일까지 블로그 글 쓰기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "주제를 한 문장으로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "11월 20일까지 일정을 달력에 나눠 적기",
+              "minutes": 10
+            },
+            {
+              "title": "자료 모으기",
+              "children": [
+                {
+                  "title": "참고할 글·자료 3개 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "쓸 내용 메모하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "목차 짜기",
+              "minutes": 15
+            },
+            {
+              "title": "초안 쓰기",
+              "children": [
+                {
+                  "title": "첫 문단만 쓰기",
+                  "minutes": 15
+                },
+                {
+                  "title": "본문 쓰기",
+                  "minutes": 45
+                },
+                {
+                  "title": "마무리 문단 쓰기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "소리 내어 읽으며 고치기",
+              "minutes": 20
+            },
+            {
+              "title": "올리거나 제출하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "엑셀 함수 배우기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "배우고 싶은 이유와 목표 적기",
+              "minutes": 10
+            },
+            {
+              "title": "입문 자료 하나 고르기",
+              "minutes": 20
+            },
+            {
+              "title": "첫 주 기초 익히기",
+              "children": [
+                {
+                  "title": "첫 강의·첫 장 보기",
+                  "minutes": 30
+                },
+                {
+                  "title": "따라 해 보기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "작은 결과물 하나 만들기",
+              "minutes": 60
+            },
+            {
+              "title": "막힌 점 정리해 질문하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "집주인에게 보일러 수리 요청하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "집주인에게 하고 싶은 말 세 줄로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "연락할 시간 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "연락하기",
+              "minutes": 15
+            },
+            {
+              "title": "이야기한 내용 메모하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "친구 결혼식 축사 준비",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "듣는 사람과 발표 시간 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "핵심 메시지 한 문장 정하기",
+              "minutes": 10
+            },
+            {
+              "title": "말할 순서 개요 짜기",
+              "minutes": 20
+            },
+            {
+              "title": "자료 만들기",
+              "children": [
+                {
+                  "title": "슬라이드 뼈대 만들기",
+                  "minutes": 30
+                },
+                {
+                  "title": "그림·도표 넣기",
+                  "minutes": 40
+                }
+              ]
+            },
+            {
+              "title": "소리 내어 한 번 연습하기",
+              "minutes": 20
+            },
+            {
+              "title": "시간 재며 다시 연습하기",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "goal": "동네 봉사활동 시작하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "이번 주말까지 중고 노트북 팔기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "중고 노트북 상태 확인하고 사진 찍기",
+              "minutes": 15
+            },
+            {
+              "title": "이번 주말까지 일정을 달력에 나눠 적기",
+              "minutes": 10
+            },
+            {
+              "title": "비슷한 매물 시세 찾아보기",
+              "minutes": 15
+            },
+            {
+              "title": "가격 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "판매 글 올리기",
+              "minutes": 15
+            },
+            {
+              "title": "문의에 답하고 거래 약속 잡기",
+              "minutes": 10
+            },
+            {
+              "title": "거래하고 마무리하기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "고양이 입양 준비하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 입양 날짜와 예산 정하기",
+              "minutes": 10
+            },
+            {
+              "title": "해야 할 일 목록 만들기",
+              "minutes": 15
+            },
+            {
+              "title": "예약하거나 주문할 것 처리하기",
+              "minutes": 30
+            },
+            {
+              "title": "준비물 챙기기",
+              "minutes": 20
+            },
+            {
+              "title": "전날 최종 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "운전면허 필기시험 합격하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험 범위 파악하기",
+              "children": [
+                {
+                  "title": "시험 범위와 날짜 적어 두기",
+                  "minutes": 10
+                },
+                {
+                  "title": "교재·자료 한곳에 모으기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "공부 계획 세우기",
+              "children": [
+                {
+                  "title": "범위를 하루 분량으로 나누기",
+                  "minutes": 20
+                },
+                {
+                  "title": "달력에 공부 시간 적기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "1회독",
+              "children": [
+                {
+                  "title": "첫 단원 읽기",
+                  "minutes": 40
+                },
+                {
+                  "title": "모르는 부분 표시하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "기출·예상 문제 풀기",
+              "minutes": 60
+            },
+            {
+              "title": "틀린 문제 다시 보기",
+              "minutes": 30
+            },
+            {
+              "title": "시험 전날 요약본 훑어보기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "이력서 고쳐서 회사 3곳 지원하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "필요한 서류와 정보 확인하기",
+              "minutes": 10
+            },
+            {
+              "title": "신청 방법과 기한 알아보기",
+              "minutes": 10
+            },
+            {
+              "title": "서류 준비하기",
+              "minutes": 20
+            },
+            {
+              "title": "작성해서 제출하기",
+              "minutes": 20
+            },
+            {
+              "title": "처리 결과 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "일주일 식비 5만 원으로 줄이기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "일주일 식비 지금 수준 확인하기",
+              "minutes": 15
+            },
+            {
+              "title": "5만원 목표와 지금의 차이 적기",
+              "minutes": 5
+            },
+            {
+              "title": "차이를 줄일 방법 3가지 적기",
+              "minutes": 15
+            },
+            {
+              "title": "가장 쉬운 방법 하나 오늘 해 보기",
+              "minutes": 20
+            },
+            {
+              "title": "일주일 뒤 다시 확인하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "아침 6시에 일어나는 습관 만들기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "언제 어디서 할지 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 미리 준비해 두기",
+              "minutes": 5
+            },
+            {
+              "title": "첫 1회 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "끝나고 한 일 기록하기",
+              "minutes": 2
+            },
+            {
+              "title": "이번 주 3번 해 보기",
+              "minutes": 60
+            },
+            {
+              "title": "일주일 뒤 돌아보고 조정하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "연말정산 서류 챙기기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "베란다 화분 분갈이하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "기타로 노래 한 곡 치기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "토익 900점 받기 (메모: 지금 750점이고 평일 저녁 30분만 시간이 있다)",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험 범위 파악하기",
+              "children": [
+                {
+                  "title": "시험 범위와 날짜 적어 두기",
+                  "minutes": 10
+                },
+                {
+                  "title": "교재·자료 한곳에 모으기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "공부 계획 세우기",
+              "children": [
+                {
+                  "title": "범위를 하루 분량으로 나누기",
+                  "minutes": 20
+                },
+                {
+                  "title": "달력에 공부 시간 적기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "1회독",
+              "children": [
+                {
+                  "title": "첫 단원 읽기",
+                  "minutes": 40
+                },
+                {
+                  "title": "모르는 부분 표시하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "기출·예상 문제 풀기",
+              "minutes": 60
+            },
+            {
+              "title": "틀린 문제 다시 보기",
+              "minutes": 30
+            },
+            {
+              "title": "시험 전날 요약본 훑어보기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "고양이 입양 준비하기 (메모: 사료와 모래는 이미 샀다)",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 입양 날짜와 예산 정하기",
+              "minutes": 10
+            },
+            {
+              "title": "해야 할 일 목록 만들기",
+              "minutes": 15
+            },
+            {
+              "title": "예약하거나 주문할 것 처리하기",
+              "minutes": 30
+            },
+            {
+              "title": "준비물 챙기기",
+              "minutes": 20
+            },
+            {
+              "title": "전날 최종 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기 (메모: 편집 프로그램은 써 본 적 없고 휴대폰만 있다)",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "해야 할 일 떠오르는 대로 적기",
+              "minutes": 10
+            },
+            {
+              "title": "그중 가장 쉬운 일 하나 고르기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 것 확인하기",
+              "children": [
+                {
+                  "title": "필요한 자료와 도구 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "도움받을 사람이나 곳 찾기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고른 일 15분 해 보기",
+              "minutes": 15
+            },
+            {
+              "title": "다음에 할 일 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "일주일 뒤 진행 상황 점검하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 토익 900점 받기 > 기출 문제 풀기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "오늘 할 분량 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "앞부분 25분 하기",
+              "minutes": 15
+            },
+            {
+              "title": "헷갈린 부분 표시하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 유튜브 첫 영상 올리기 > 영상 편집하기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "필요한 것 챙기기",
+              "minutes": 5
+            },
+            {
+              "title": "앞부분부터 시작하기",
+              "minutes": 15
+            },
+            {
+              "title": "나머지 끝내기",
+              "minutes": 15
+            },
+            {
+              "title": "확인하고 마무리하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 이력서 고쳐서 회사 3곳 지원하기 > 이력서 고치기",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "필요한 것 챙기기",
+              "minutes": 5
+            },
+            {
+              "title": "앞부분부터 시작하기",
+              "minutes": 15
+            },
+            {
+              "title": "나머지 끝내기",
+              "minutes": 15
+            },
+            {
+              "title": "확인하고 마무리하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "[더 제안] 고양이 입양 준비하기 (있음: 입양할 곳 알아보기, 사료와 모래 사기)",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 입양 날짜와 예산 정하기",
+              "minutes": 10
+            },
+            {
+              "title": "해야 할 일 목록 만들기",
+              "minutes": 15
+            },
+            {
+              "title": "예약하거나 주문할 것 처리하기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "[더 제안] 운전면허 필기시험 합격하기 (있음: 필기시험 문제집 앱 받기, 매일 문제 풀기, 모의고사 보기)",
+          "ms": 0,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "빠진 것 없는지 마지막 점검하기",
+              "minutes": 10
+            },
+            {
+              "title": "결과 정리해서 남겨 두기",
+              "minutes": 10
+            },
+            {
+              "title": "끝내면 스스로 보상하기",
+              "minutes": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Chrome 내장 AI",
+      "goals": [
+        {
+          "goal": "다음 주까지 부모님 생신 선물 사기",
+          "ms": 12213,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "부모님께 원하는 선물 물어보기",
+              "minutes": 20
+            },
+            {
+              "title": "부모님 생신 선물 예산 정하기",
+              "children": [
+                {
+                  "title": "예산 범위 설정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "온라인 쇼핑몰 가격 비교하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "선물 후보군 찾기",
+              "children": [
+                {
+                  "title": "온라인 쇼핑몰 상품 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "매장 방문하여 상품 둘러보기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "최고의 선물 골라내기",
+              "children": [
+                {
+                  "title": "선물 장점, 단점 비교하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "부모님께 더 어울리는 선물 선택하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "구매할 선물 정하기",
+              "children": [
+                {
+                  "title": "선물 종류 결정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "구매할 곳 (온라인/오프라인) 결정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "다음 주까지 선물 준비하기",
+              "children": [
+                {
+                  "title": "선물 구매하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "포장하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "부모님께 전달할 날짜 정하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "토익 900점 받기",
+          "ms": 3922,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 시험 일정 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "토익 교재 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "토익 유형 파악하기",
+              "children": [
+                {
+                  "title": "문법 개념 정리",
+                  "minutes": 20
+                },
+                {
+                  "title": "단어 암기 시작",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "매일 꾸준히 공부하기",
+              "children": [
+                {
+                  "title": "단어 30개 암기",
+                  "minutes": 15
+                },
+                {
+                  "title": "문법 문제 10개 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "오답 노트 정리",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "실전 연습하기",
+              "children": [
+                {
+                  "title": "모의고사 1회 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "실제 시험 시간 맞춰 풀기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "취약 부분 보완하기",
+              "children": [
+                {
+                  "title": "오답 노트 분석",
+                  "minutes": 15
+                },
+                {
+                  "title": "특정 파트 집중 연습",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "최종 점검하기",
+              "children": [
+                {
+                  "title": "실전 모의고사 2회 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "약점 보완 후 최종 점검",
+                  "minutes": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "매일 20분 책 읽기",
+          "ms": 2563,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "책 읽을 시간 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "저녁 식사 후 15분 책 읽기로 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "침실 책상에 책 두기",
+              "minutes": 15
+            },
+            {
+              "title": "오늘 읽을 책 선택하기",
+              "minutes": 15
+            },
+            {
+              "title": "책 읽는 시간 알람 설정하기",
+              "minutes": 5
+            },
+            {
+              "title": "읽은 내용 간단히 메모하기",
+              "minutes": 10
+            },
+            {
+              "title": "주말 책 읽기 습관 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "여권 재발급 신청하기",
+          "ms": 2928,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "여권 재발급 신청서 다운로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "여권 사진 규격 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "여권 사진 촬영 또는 준비하기",
+              "minutes": 10
+            },
+            {
+              "title": "주소 변동 기록 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "여권 재발급 온라인 신청하기",
+              "minutes": 15
+            },
+            {
+              "title": "신청서와 첨부 파일 제출하기",
+              "minutes": 15
+            },
+            {
+              "title": "여권 발급 요금 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "신발장 정리",
+          "ms": 4499,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "신발장 바닥 청소하기",
+              "children": [
+                {
+                  "title": "한 구역만 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "그 구역 치우기",
+                  "minutes": 10
+                },
+                {
+                  "title": "버릴 것 내놓기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "신발 종류별로 분류하기",
+              "children": [
+                {
+                  "title": "운동화 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "구두 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "부츠 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "분류된 신발 개수 세기",
+              "minutes": 15
+            },
+            {
+              "title": "관심 없는 신발 따로 모으기",
+              "children": [
+                {
+                  "title": "낡은 신발 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "사이즈 안 맞는 신발 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "외출 신발 앞쪽에 배치하기",
+              "children": [
+                {
+                  "title": "매일 신는 신발 골라 배치",
+                  "minutes": 15
+                },
+                {
+                  "title": "특별한 날 신는 신발 배치",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "수거 신발 정리함에 넣기",
+              "children": [
+                {
+                  "title": "기증할 신발 분류",
+                  "minutes": 15
+                },
+                {
+                  "title": "판매할 신발 분류",
+                  "minutes": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "11월 20일까지 블로그 글 쓰기",
+          "ms": 3667,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "주제 아이디어 3개 찾기",
+              "children": [
+                {
+                  "title": "검색어나 기준 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "후보 모으기",
+                  "minutes": 10
+                },
+                {
+                  "title": "비교해서 고르기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "블로그 글 제목 3개 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "글 작성 시간 2시간 확보",
+              "minutes": 30
+            },
+            {
+              "title": "글 초고 작성",
+              "children": [
+                {
+                  "title": "내용 구성하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "각 문단 작성하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "사진 및 그림 찾기",
+              "children": [
+                {
+                  "title": "관련 이미지 검색",
+                  "minutes": 15
+                },
+                {
+                  "title": "저작권 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "글 수정 및 편집",
+              "children": [
+                {
+                  "title": "문법 오류 수정",
+                  "minutes": 15
+                },
+                {
+                  "title": "가독성 높이기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "블로그에 글 올리기",
+              "children": [
+                {
+                  "title": "제목 입력",
+                  "minutes": 15
+                },
+                {
+                  "title": "내용 복사 및 붙여넣기",
+                  "minutes": 15
+                },
+                {
+                  "title": "태그 추가",
+                  "minutes": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "엑셀 함수 배우기",
+          "ms": 4039,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "엑셀 함수 종류 5개 찾기",
+              "children": [
+                {
+                  "title": "검색어나 기준 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "후보 모으기",
+                  "minutes": 10
+                },
+                {
+                  "title": "비교해서 고르기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "SUM 함수 사용법 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "AVERAGE 함수 사용법 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "COUNT 함수 사용법 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "MAX 함수 사용법 익히기",
+              "children": [
+                {
+                  "title": "예제 데이터 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "SUM 함수 적용해 보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "결과 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "IF 함수 사용법 익히기",
+              "children": [
+                {
+                  "title": "조건문 예제 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "IF 함수 적용해 보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "결과 살펴보기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "VLOOKUP 함수 사용법 익히기",
+              "children": [
+                {
+                  "title": "VLOOKUP 예제 데이터 만들기",
+                  "minutes": 30
+                },
+                {
+                  "title": "VLOOKUP 함수 입력해 보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "결과 해석해 보기",
+                  "minutes": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "집주인에게 보일러 수리 요청하기",
+          "ms": 1987,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "보일러 제조사 연락하기",
+              "minutes": 5
+            },
+            {
+              "title": "보일러 모델명 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "보일러 수리 업체 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "집주인에게 수리 요청 연락하기",
+              "minutes": 5
+            },
+            {
+              "title": "수리 예약 일정 협의하기",
+              "minutes": 15
+            },
+            {
+              "title": "수리 후 보일러 작동 확인하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "친구 결혼식 축사 준비",
+          "ms": 2963,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "참석 가능한 날짜 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "축사 주제 정하기",
+              "children": [
+                {
+                  "title": "친구와의 추억 떠올리기",
+                  "minutes": 10
+                },
+                {
+                  "title": "결혼 생활에 대한 조언 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "축사 초안 작성하기",
+              "children": [
+                {
+                  "title": "간단한 스토리 구성하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "감사 인사 담기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "축사 내용 수정 및 다듬기",
+              "children": [
+                {
+                  "title": "문장 다듬기",
+                  "minutes": 20
+                },
+                {
+                  "title": "발표 연습하기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "축사 전달 방법 연습하기",
+              "minutes": 20
+            },
+            {
+              "title": "결혼식 당일 축사 준비물 챙기기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "동네 봉사활동 시작하기",
+          "ms": 2193,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "간단한 봉사활동 종류 찾기",
+              "children": [
+                {
+                  "title": "검색어나 기준 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "후보 모으기",
+                  "minutes": 10
+                },
+                {
+                  "title": "비교해서 고르기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "앱/웹사이트에서 봉사활동 정보 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "관심 있는 활동 시간 및 장소 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "봉사단체에 연락해서 문의하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사활동 날짜 확정하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사활동 당일 준비물 챙기기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "이번 주말까지 중고 노트북 팔기",
+          "ms": 4542,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "노트북 상태 점검하기",
+              "minutes": 15
+            },
+            {
+              "title": "노트북 모델명 및 사양 기록하기",
+              "minutes": 15
+            },
+            {
+              "title": "가격 조사하기",
+              "children": [
+                {
+                  "title": "중고 노트북 가격 검색",
+                  "minutes": 15
+                },
+                {
+                  "title": "동일 모델 판매 가격 비교",
+                  "minutes": 15
+                },
+                {
+                  "title": "상태별 가격 변동 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "판매 플랫폼 선택하기",
+              "children": [
+                {
+                  "title": "중고나라, 당근마켓 비교",
+                  "minutes": 15
+                },
+                {
+                  "title": "수수료 및 판매 조건 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "판매 플랫폼 이용 약관 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "판매 글 작성하기",
+              "children": [
+                {
+                  "title": "제목에 노트북 모델명 명시",
+                  "minutes": 15
+                },
+                {
+                  "title": "상세 설명 작성 (사양, 상태, 사용 기간 등)",
+                  "minutes": 30
+                },
+                {
+                  "title": "사진 5-10장 첨부",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "판매 글 홍보하기",
+              "children": [
+                {
+                  "title": "SNS에 판매 글 공유",
+                  "minutes": 15
+                },
+                {
+                  "title": "관심사 그룹에 공유",
+                  "minutes": 15
+                },
+                {
+                  "title": "지인들에게 알리기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "구매자와 연락하고 거래 일정 잡기",
+              "children": [
+                {
+                  "title": "문의 답변 준비",
+                  "minutes": 15
+                },
+                {
+                  "title": "가격 협상 준비",
+                  "minutes": 15
+                },
+                {
+                  "title": "직거래 장소 및 시간 결정",
+                  "minutes": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "고양이 입양 준비하기",
+          "ms": 2982,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 종류와 특징 조사하기",
+              "children": [
+                {
+                  "title": "검색어나 기준 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "후보 모으기",
+                  "minutes": 15
+                },
+                {
+                  "title": "비교해서 고르기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 가능한 기관 찾기",
+              "children": [
+                {
+                  "title": "유기묘 보호소 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "숨 쉬는 유기묘 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "집사로서의 책임감 확인하기",
+              "children": [
+                {
+                  "title": "고양이 용품 목록 작성하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "예산 설정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "신청서 작성 및 제출하기",
+              "minutes": 15
+            },
+            {
+              "title": "고양이 입양 절차 확인하기",
+              "children": [
+                {
+                  "title": "입양 조건 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "건강 검진 예약하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "집 마련 및 안전 점검하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "운전면허 필기시험 합격하기",
+          "ms": 2844,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "운전면허 필기시험 일정 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "운전면허 필기시험 교재 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "교재 목차 살펴보기",
+              "minutes": 20
+            },
+            {
+              "title": "기본 요령 찾기",
+              "children": [
+                {
+                  "title": "시험 유형 파악",
+                  "minutes": 15
+                },
+                {
+                  "title": "답안 작성 팁 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "학과 시험 문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "연습 문제 묶음 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "오답 노트 만들기",
+              "children": [
+                {
+                  "title": "틀린 문제 기록",
+                  "minutes": 15
+                },
+                {
+                  "title": "해설 확인",
+                  "minutes": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "이력서 고쳐서 회사 3곳 지원하기",
+          "ms": 1946,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 수정할 부분 정리하기",
+              "minutes": 20
+            },
+            {
+              "title": "이력서 내용 업데이트하기",
+              "minutes": 15
+            },
+            {
+              "title": "각 회사별 이력서 맞춤 작성하기",
+              "minutes": 30
+            },
+            {
+              "title": "회사 채용 공고 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "채용 일정 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "3곳 회사에 이력서 제출하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "일주일 식비 5만 원으로 줄이기",
+          "ms": 2704,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "현재 일주일 식비 분석하기",
+              "minutes": 15
+            },
+            {
+              "title": "식비 예산 계획 세우기",
+              "children": [
+                {
+                  "title": "메뉴 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "장보기 목록 작성하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "냉장고, 찬장 재고 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "식료품 할인 정보 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "저렴한 식재료 대체하기",
+              "children": [
+                {
+                  "title": "콩 단백질 활용",
+                  "minutes": 15
+                },
+                {
+                  "title": "채소 섭취 늘리기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "외식 줄이기",
+              "minutes": 15
+            },
+            {
+              "title": "남은 음식 활용하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "아침 6시에 일어나는 습관 만들기",
+          "ms": 2268,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "기상 알람 설정하기",
+              "minutes": 5
+            },
+            {
+              "title": "기상 알람 소리 바꾸기",
+              "minutes": 15
+            },
+            {
+              "title": "침대 옆 탁자에 물병 놓기",
+              "minutes": 15
+            },
+            {
+              "title": "취침 전 스마트폰 멀리 하기",
+              "minutes": 15
+            },
+            {
+              "title": "스마트폰 알람 앱 사용하기",
+              "minutes": 15
+            },
+            {
+              "title": "아침에 일어나자마자 물 마시기",
+              "minutes": 15
+            },
+            {
+              "title": "햇빛 쬐면서 스트레칭하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "연말정산 서류 챙기기",
+          "ms": 2598,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "연말정산 간소화 서비스 접속하기",
+              "minutes": 15
+            },
+            {
+              "title": "간소화 서비스에서 누락된 서류 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "소득 서류(이자, 배당 등) 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "매입 증명서(교통비, 교육비 등) 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "회사에 필요한 서류 요청하기",
+              "minutes": 15
+            },
+            {
+              "title": "연말정산 신고 기간 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "신고서 작성 및 제출 준비하기",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "goal": "베란다 화분 분갈이하기",
+          "ms": 1967,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "분갈이 화분 준비하기",
+              "minutes": 10
+            },
+            {
+              "title": "분갈이흙 종류 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "새 화분 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "기존 화분 흙 제거하기",
+              "minutes": 15
+            },
+            {
+              "title": "새 화분에 분갈이흙 채우기",
+              "minutes": 15
+            },
+            {
+              "title": "화분 심기",
+              "minutes": 15
+            },
+            {
+              "title": "물 주기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기",
+          "ms": 2239,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "영상 주제 3가지 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "영상 각 주제에 대한 키워드 5개 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "카메라, 마이크 등 장비 점검하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 편집 프로그램 실행하기",
+              "minutes": 15
+            },
+            {
+              "title": "간단한 영상 편집 연습하기",
+              "minutes": 20
+            },
+            {
+              "title": "유튜브 채널에 영상 업로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 제목, 설명, 태그 작성하기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "기타로 노래 한 곡 치기",
+          "ms": 2162,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "기타 준비하기",
+              "minutes": 10
+            },
+            {
+              "title": "기타 줄 음 맞추기",
+              "minutes": 15
+            },
+            {
+              "title": "좋아하는 기타 노래 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "가사 보면서 기타 연주 연습하기",
+              "minutes": 20
+            },
+            {
+              "title": "노래 부르면서 기타 연주 연습하기",
+              "minutes": 20
+            },
+            {
+              "title": "간단한 기타 코드 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "노래 전체 연주 연습하기",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "goal": "토익 900점 받기 (메모: 지금 750점이고 평일 저녁 30분만 시간이 있다)",
+          "ms": 5092,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 시험 일정 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "토익 교재 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "기본 개념 공부하기",
+              "children": [
+                {
+                  "title": "영단어 50개 암기",
+                  "minutes": 15
+                },
+                {
+                  "title": "문법 1가지 공부",
+                  "minutes": 40
+                },
+                {
+                  "title": "파트 1 문제 풀기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "파트별 약점 파악하기",
+              "children": [
+                {
+                  "title": "파트 2 문제 풀고 오답 노트 정리",
+                  "minutes": 20
+                },
+                {
+                  "title": "파트 3 문제 풀고 오답 노트 정리",
+                  "minutes": 20
+                },
+                {
+                  "title": "파트 4 문제 풀고 오답 노트 정리",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "실전 모의고사 풀기",
+              "children": [
+                {
+                  "title": "파트 1-4 전체 모의고사 1회 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "오답 노트 복습하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "취약 부분 집중 학습",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "온라인 강의 활용하기",
+              "children": [
+                {
+                  "title": "딕테이션 연습 (파트 1-4)",
+                  "minutes": 20
+                },
+                {
+                  "title": "리스닝 연습 (파트 3-4)",
+                  "minutes": 20
+                },
+                {
+                  "title": "쉐도잉 연습 (파트 1-4)",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "유튜브 토익 강의 시청하기",
+              "children": [
+                {
+                  "title": "토익 정답 노트 활용",
+                  "minutes": 15
+                },
+                {
+                  "title": "꿀팁 영상 시청",
+                  "minutes": 15
+                },
+                {
+                  "title": "실전 전략 배우기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "goal": "고양이 입양 준비하기 (메모: 사료와 모래는 이미 샀다)",
+          "ms": 3762,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 품종과 특징 조사하기",
+              "children": [
+                {
+                  "title": "검색어나 기준 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "후보 모으기",
+                  "minutes": 15
+                },
+                {
+                  "title": "비교해서 고르기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "지역 동물보호센터 웹사이트 확인",
+              "children": [
+                {
+                  "title": "입양 가능한 고양이 목록 보기",
+                  "minutes": 15
+                },
+                {
+                  "title": "각 고양이 정보 살펴보기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 조건 확인하기",
+              "children": [
+                {
+                  "title": "입양 절차 알아보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "입양 비용 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "고양이 집 환경 점검하기",
+              "children": [
+                {
+                  "title": "고양이 안전 점검",
+                  "minutes": 15
+                },
+                {
+                  "title": "위험 요소 제거",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "고양이 용품 준비하기",
+              "children": [
+                {
+                  "title": "스크래쳐 준비",
+                  "minutes": 15
+                },
+                {
+                  "title": "이동장 준비",
+                  "minutes": 30
+                },
+                {
+                  "title": "장난감 준비",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "동물보호센터 방문 예약하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기 (메모: 편집 프로그램은 써 본 적 없고 휴대폰만 있다)",
+          "ms": 2322,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "영상 주제 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "휴대폰으로 간단한 영상 촬영하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 편집 앱(예: 큐브스톱) 설치하기",
+              "minutes": 15
+            },
+            {
+              "title": "촬영 영상 편집 시작하기 (자막, 배경음악 추가)",
+              "minutes": 15
+            },
+            {
+              "title": "영상 제목 및 설명 작성하기",
+              "minutes": 30
+            },
+            {
+              "title": "유튜브에 영상 업로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 공유 및 홍보하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 토익 900점 받기 > 기출 문제 풀기",
+          "ms": 1411,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 기출 문제집 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "토익 기본 개념 공부하기",
+              "minutes": 40
+            },
+            {
+              "title": "파트 1 독해 문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "파트 2 독해 문제 풀기",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 유튜브 첫 영상 올리기 > 영상 편집하기",
+          "ms": 1476,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "영상 편집 프로그램 선택하기",
+              "minutes": 15
+            },
+            {
+              "title": "선택한 프로그램 실행하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 클립 불러오기",
+              "minutes": 15
+            },
+            {
+              "title": "필요한 자막 만들기",
+              "minutes": 30
+            },
+            {
+              "title": "영상 내레이션 녹음하기",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "goal": "[쪼개기] 이력서 고쳐서 회사 3곳 지원하기 > 이력서 고치기",
+          "ms": 1337,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 파일 열기",
+              "minutes": 15
+            },
+            {
+              "title": "자기소개 내용 수정하기",
+              "minutes": 5
+            },
+            {
+              "title": "경력 기술 부분 업데이트하기",
+              "minutes": 15
+            },
+            {
+              "title": "지원하는 회사에 맞춰 내용 조정하기",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "goal": "[더 제안] 고양이 입양 준비하기 (있음: 입양할 곳 알아보기, 사료와 모래 사기)",
+          "ms": 1023,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 집 꾸미기",
+              "minutes": 15
+            },
+            {
+              "title": "수의사 찾기",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "goal": "[더 제안] 운전면허 필기시험 합격하기 (있음: 필기시험 문제집 앱 받기, 매일 문제 풀기, 모의고사 보기)",
+          "ms": 1229,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험 전 날 복습하기",
+              "minutes": 30
+            },
+            {
+              "title": "시험 당일 물품 준비하기",
+              "minutes": 10
+            },
+            {
+              "title": "시험 후 결과 확인하기",
+              "minutes": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Qwen3.5-4B-q4f16_1-MLC",
+      "goals": [
+        {
+          "goal": "다음 주까지 부모님 생신 선물 사기",
+          "ms": 22823,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "부모님 생신 날짜 확인하기",
+              "children": [
+                {
+                  "title": "부모님 생신 달력 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "생신 날짜 메모하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "선물 예산 정하기",
+              "children": [
+                {
+                  "title": "예산 범위 설정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "예산 기록하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "선물 후보 3 개 정리하기",
+              "children": [
+                {
+                  "title": "선물 아이디어 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "선물 특징 정리하기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "선물 구매처 검색하기",
+              "children": [
+                {
+                  "title": "온라인 쇼핑몰 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "가게 위치 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "선물 주문하기",
+              "children": [
+                {
+                  "title": "주문 페이지 접속하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "결제 정보 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "결제 완료 확인하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"부모님 생신 날짜 확인하기\",\"substeps\":[\"부모님 생신 달력 확인하기\",\"생신 날짜 메모하기\"]},{\"title\":\"선물 예산 정하기\",\"substeps\":[\"예산 범위 설정하기\",\"예산 기록하기\"]},{\"title\":\"선물 후보 3 개 정리하기\",\"substeps\":[\"선물 아이디어 적기\",\"선물 특징 정리하기\"]},{\"title\":\"선물 구매처 검색하기\",\"substeps\":[\"온라인 쇼핑몰 검색하기\",\"가게 위치 확인하기\"]},{\"title\":\"선물 주문하기\",\"substeps\":[\"주문 페이지 접속하기\",\"결제 정보 입력하기\",\"결제 완료 확인하기\"]}]\n}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "토익 900점 받기",
+          "ms": 6852,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 공식 문제집 10문제 풀기",
+              "children": [
+                {
+                  "title": "오늘 할 분량 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "앞부분 25분 하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "헷갈린 부분 표시하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "영단어 10개 외우기",
+              "children": [
+                {
+                  "title": "매일 10개 외우기",
+                  "minutes": 20
+                },
+                {
+                  "title": "매주 10개 복습하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "매주 10개 쓰기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "토익 공식 문제집 50문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "토익 공식 문제집 100문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "토익 공식 문제집 200문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "토익 공식 문제집 300문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "토익 공식 문제집 400문제 풀기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"토익 공식 문제집 10문제 풀기\"},{\"title\":\"영단어 10개 외우기\",\"substeps\":[\"매일 10개 외우기\",\"매주 10개 복습하기\",\"매주 10개 쓰기\"]},{\"title\":\"토익 공식 문제집 50문제 풀기\"},{\"title\":\"토익 공식 문제집 100문제 풀기\"},{\"title\":\"토익 공식 문제집 200문제 풀기\"},{\"title\":\"토익 공식 문제집 300문제 풀기\"},{\"title\":\"토익 공식 문제집 400문제 풀기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "매일 20분 책 읽기",
+          "ms": 6494,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "책 정하기",
+              "children": [
+                {
+                  "title": "책 1 권 꺼내기",
+                  "minutes": 5
+                },
+                {
+                  "title": "책 표지 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "책 읽기 시간 정하기",
+              "children": [
+                {
+                  "title": "시간 20 분 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "날짜 매일 정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "책 읽기 시작하기",
+              "children": [
+                {
+                  "title": "책 열기",
+                  "minutes": 15
+                },
+                {
+                  "title": "20 분 읽기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "책 읽기 기록하기",
+              "children": [
+                {
+                  "title": "책 읽기 날짜 기록하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "책 읽기 시간 기록하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "다음 날 책 읽기 준비하기",
+              "children": [
+                {
+                  "title": "책 다시 열기",
+                  "minutes": 15
+                },
+                {
+                  "title": "책 20 분 읽기",
+                  "minutes": 30
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"책 정하기\",\"substeps\":[\"책 1 권 꺼내기\",\"책 표지 확인하기\"]},{\"title\":\"책 읽기 시간 정하기\",\"substeps\":[\"시간 20 분 정하기\",\"날짜 매일 정하기\"]},{\"title\":\"책 읽기 시작하기\",\"substeps\":[\"책 열기\",\"20 분 읽기\"]},{\"title\":\"책 읽기 기록하기\",\"substeps\":[\"책 읽기 날짜 기록하기\",\"책 읽기 시간 기록하기\"]},{\"title\":\"다음 날 책 읽기 준비하기\",\"substeps\":[\"책 다시 열기\",\"책 20 분 읽기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "여권 재발급 신청하기",
+          "ms": 13528,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "여권 재발급 필요 서류 준비하기",
+              "children": [
+                {
+                  "title": "신분증 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "주민등록증 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "여권 사진 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "여권 신청서 작성하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "여권 재발급 신청서 작성하기",
+              "children": [
+                {
+                  "title": "신청서 다운로드하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "필요한 정보 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "서명 및 날짜 기입하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신청서 제출하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "여권 재발급 신청서 제출하기",
+              "children": [
+                {
+                  "title": "신청서 제출하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "수수료 납부하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신청서 수령하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신청서 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "여권 재발급 신청서 확인하기",
+              "children": [
+                {
+                  "title": "신청서 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "신청서 수정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "신청서 재제출하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신청서 완료하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "여권 재발급 신청서 완료하기",
+              "children": [
+                {
+                  "title": "신청서 완료하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신청서 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "신청서 수정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "신청서 재제출하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"여권 재발급 필요 서류 준비하기\",\"substeps\":[\"신분증 준비하기\",\"주민등록증 준비하기\",\"여권 사진 준비하기\",\"여권 신청서 작성하기\"]},{\"title\":\"여권 재발급 신청하기\",\"substeps\":[\"국번 1577-0100 전화하기\",\"국번 1577-0100 대번호 검색하기\",\"대번호 확인하기\",\"대번호로 전화하기\"]},{\"title\":\"여권 재발급 신청서 작성하기\",\"substeps\":[\"신청서 다운로드하기\",\"필요한 정보 입력하기\",\"서명 및 날짜 기입하기\",\"신청서 제출하기\"]},{\"title\":\"여권 재발급 신청서 제출하기\",\"substeps\":[\"신청서 제출하기\",\"수수료 납부하기\",\"신청서 수령하기\",\"신청서 확인하기\"]},{\"title\":\"여권 재발급 신청서 확인하기\",\"substeps\":[\"신청서 확인하기\",\"신청서 수정하기\",\"신청서 재제출하기\",\"신청서 완료하기\"]},{\"title\":\"여권 재발급 신청서 완료하기\",\"substeps\":[\"신청서 완료하기\",\"신청서 확인하기\",\"신청서 수정하기\",\"신청서 재제출하기\"]},{\"title\":\"여권 재발급 신청서 완료하기\",\"substeps\":[\"신청서 완료하기\",\"신청서 확인하기\",\"신청서 수정하기\",\"신청서 재제출하기\"]}]\n}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "신발장 정리",
+          "ms": 5392,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "신발장 바닥에 신발 1쌍만 놓기",
+              "minutes": 15
+            },
+            {
+              "title": "불필요한 신발 분리하기",
+              "children": [
+                {
+                  "title": "파란색 봉투에 넣기",
+                  "minutes": 15
+                },
+                {
+                  "title": "신발장 옆에 두기",
+                  "minutes": 15
+                },
+                {
+                  "title": "종이로 감싸기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "신발 정렬하기",
+              "children": [
+                {
+                  "title": "사이즈 큰 순서로 정렬",
+                  "minutes": 15
+                },
+                {
+                  "title": "색깔 순서로 정렬",
+                  "minutes": 15
+                },
+                {
+                  "title": "브랜드 순서로 정렬",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"신발장 바닥에 신발 1쌍만 놓기\"},{\"title\":\"불필요한 신발 분리하기\",\"substeps\":[\"파란색 봉투에 넣기\",\"신발장 옆에 두기\",\"종이로 감싸기\"]},{\"title\":\"신발 정렬하기\",\"substeps\":[\"사이즈 큰 순서로 정렬\",\"색깔 순서로 정렬\",\"브랜드 순서로 정렬\"]},{\"title\":\"신발장 정리하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "11월 20일까지 블로그 글 쓰기",
+          "ms": 5354,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "블로그 글 제목 3개 적기",
+              "minutes": 10
+            },
+            {
+              "title": "블로그 글 초안 쓰기",
+              "children": [
+                {
+                  "title": "1000자 내 글 작성하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "제목과 본문 연결하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "글 미리보기 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "블로그 글 수정하기",
+              "minutes": 5
+            },
+            {
+              "title": "블로그 글 게시하기",
+              "children": [
+                {
+                  "title": "11월 20일 23:59 까지 게시하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "댓글 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "공유 링크 복사하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "블로그 글 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"블로그 글 제목 3개 적기\"},{\"title\":\"블로그 글 초안 쓰기\",\"substeps\":[\"1000자 내 글 작성하기\",\"제목과 본문 연결하기\",\"글 미리보기 확인하기\"]},{\"title\":\"블로그 글 수정하기\"},{\"title\":\"블로그 글 게시하기\",\"substeps\":[\"11월 20일 23:59 까지 게시하기\",\"댓글 준비하기\",\"공유 링크 복사하기\"]},{\"title\":\"블로그 글 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "엑셀 함수 배우기",
+          "ms": 4118,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "엑셀 기본 함수 3 개 찾아 보기",
+              "children": [
+                {
+                  "title": "검색 결과 3 개 읽기",
+                  "minutes": 15
+                },
+                {
+                  "title": "중요한 1 개 메모하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "엑셀에 함수 입력해 보기",
+              "children": [
+                {
+                  "title": "A1 셀 SUM 함수 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "B1 셀 AVERAGE 함수 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "C1 셀 IF 함수 입력하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"엑셀 기본 함수 3 개 찾아 보기\",\"substeps\":[\"검색 결과 3 개 읽기\",\"중요한 1 개 메모하기\"]},{\"title\":\"엑셀에 함수 입력해 보기\",\"substeps\":[\"A1 셀 SUM 함수 입력하기\",\"B1 셀 AVERAGE 함수 입력하기\",\"C1 셀 IF 함수 입력하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "집주인에게 보일러 수리 요청하기",
+          "ms": 6771,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "수리 필요성 정리하기",
+              "children": [
+                {
+                  "title": "문자 메시지 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "전화 번호 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "휴대폰 꺼내기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "집주인에게 연락하기",
+              "children": [
+                {
+                  "title": "전화 걸기",
+                  "minutes": 15
+                },
+                {
+                  "title": "문자 보내기",
+                  "minutes": 5
+                },
+                {
+                  "title": "대화 시작하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "수리 일정 협의하기",
+              "children": [
+                {
+                  "title": "일정 제안하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "반대 의견 듣기",
+                  "minutes": 20
+                },
+                {
+                  "title": "일정 확정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "수리 비용 논의하기",
+              "children": [
+                {
+                  "title": "비용 문의하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "비용 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "합의하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "수리 완료 확인하기",
+              "children": [
+                {
+                  "title": "수리 진행 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "결과 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "마무리하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"수리 필요성 정리하기\",\"substeps\":[\"문자 메시지 준비하기\",\"전화 번호 확인하기\",\"휴대폰 꺼내기\"]},{\"title\":\"집주인에게 연락하기\",\"substeps\":[\"전화 걸기\",\"문자 보내기\",\"대화 시작하기\"]},{\"title\":\"수리 일정 협의하기\",\"substeps\":[\"일정 제안하기\",\"반대 의견 듣기\",\"일정 확정하기\"]},{\"title\":\"수리 비용 논의하기\",\"substeps\":[\"비용 문의하기\",\"비용 확인하기\",\"합의하기\"]},{\"title\":\"수리 완료 확인하기\",\"substeps\":[\"수리 진행 확인하기\",\"결과 확인하기\",\"마무리하기\"]}]\n}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "친구 결혼식 축사 준비",
+          "ms": 3193,
+          "ok": false,
+          "drafts": [],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"친구 결혼식 축사 준비\",\"substeps\":[\"친구 결혼식 축사 관련 글 찾기\",\"친구 결혼식 축사 초안 작성하기\",\"친구 결혼식 축사 수정하기\",\"친구 결혼식 축사 최종 확인하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "동네 봉사활동 시작하기",
+          "ms": 3273,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "봉사활동 종류와 시간 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사처 목록과 조건 정리하기",
+              "minutes": 15
+            },
+            {
+              "title": "봉사처에 연락해서 일정 협의하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사 활동 준비물 챙기기",
+              "minutes": 15
+            },
+            {
+              "title": "봉사 활동 시작하기",
+              "minutes": 15
+            },
+            {
+              "title": "봉사 활동 결과 기록하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"봉사활동 종류와 시간 확인하기\"},{\"title\":\"봉사처 목록과 조건 정리하기\"},{\"title\":\"봉사처에 연락해서 일정 협의하기\"},{\"title\":\"봉사 활동 준비물 챙기기\"},{\"title\":\"봉사 활동 시작하기\"},{\"title\":\"봉사 활동 결과 기록하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "이번 주말까지 중고 노트북 팔기",
+          "ms": 8917,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "중고 노트북 상태 정리하기",
+              "children": [
+                {
+                  "title": "케이스 열고 부품 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "스크래치와 찌그러짐 기록하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "배터리 상태 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "중고 노트북 가격 조사하기",
+              "children": [
+                {
+                  "title": "판매량 많은 사이트 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "동일 모델 가격 비교하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "최저가 기준 가격 책정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "판매 글 작성하기",
+              "children": [
+                {
+                  "title": "특징 솔직하게 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "사진 5 장 찍기",
+                  "minutes": 15
+                },
+                {
+                  "title": "판매글 작성하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "판매글 게시하기",
+              "children": [
+                {
+                  "title": "중고 노트북 판매글 올리기",
+                  "minutes": 10
+                },
+                {
+                  "title": "판매글 공유하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "판매글 수정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "문의와 거래 약속 잡기",
+              "children": [
+                {
+                  "title": "문의 답변하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "거래 일정 잡기",
+                  "minutes": 15
+                },
+                {
+                  "title": "거래 장소 결정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "중고 노트북 인도하기",
+              "children": [
+                {
+                  "title": "약속 장소 가기",
+                  "minutes": 15
+                },
+                {
+                  "title": "노트북 건네기",
+                  "minutes": 15
+                },
+                {
+                  "title": "돈 받기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"중고 노트북 상태 정리하기\",\"substeps\":[\"케이스 열고 부품 확인하기\",\"스크래치와 찌그러짐 기록하기\",\"배터리 상태 확인하기\"]},{\"title\":\"중고 노트북 가격 조사하기\",\"substeps\":[\"판매량 많은 사이트 검색하기\",\"동일 모델 가격 비교하기\",\"최저가 기준 가격 책정하기\"]},{\"title\":\"판매 글 작성하기\",\"substeps\":[\"특징 솔직하게 적기\",\"사진 5 장 찍기\",\"판매글 작성하기\"]},{\"title\":\"판매글 게시하기\",\"substeps\":[\"중고 노트북 판매글 올리기\",\"판매글 공유하기\",\"판매글 수정하기\"]},{\"title\":\"문의와 거래 약속 잡기\",\"substeps\":[\"문의 답변하기\",\"거래 일정 잡기\",\"거래 장소 결정하기\"]},{\"title\":\"중고 노트북 인도하기\",\"substeps\":[\"약속 장소 가기\",\"노트북 건네기\",\"돈 받기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "고양이 입양 준비하기",
+          "ms": 10321,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 입양 가능 지역 찾기",
+              "children": [
+                {
+                  "title": "고양이 입양 지원 사이트 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "지역 동물 보호소 목록 정리하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 신청하기",
+              "children": [
+                {
+                  "title": "보호소 방문하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "입양 신청서 작성하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "고양이 건강 상태 확인하기",
+              "children": [
+                {
+                  "title": "동물병원 견적 받기",
+                  "minutes": 15
+                },
+                {
+                  "title": "입양 전 검사 예약하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 후 생활 환경 준비하기",
+              "children": [
+                {
+                  "title": "고양이 전용 이불 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "식물과 물병 준비하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 후 관리 계획 세우기",
+              "children": [
+                {
+                  "title": "고양이 퇴비 처리 계획 세우기",
+                  "minutes": 20
+                },
+                {
+                  "title": "고양이 치료비 마련하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 후 첫날 준비하기",
+              "children": [
+                {
+                  "title": "고양이 이동용 이불 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "고양이 이동용 물병 준비하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 후 첫날 관리하기",
+              "children": [
+                {
+                  "title": "고양이 이동 중 관찰하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "고양이 이동 후 관찰하기",
+                  "minutes": 30
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"고양이 입양 가능 지역 찾기\",\"substeps\":[\"고양이 입양 지원 사이트 검색하기\",\"지역 동물 보호소 목록 정리하기\"]},{\"title\":\"고양이 입양 신청하기\",\"substeps\":[\"보호소 방문하기\",\"입양 신청서 작성하기\"]},{\"title\":\"고양이 건강 상태 확인하기\",\"substeps\":[\"동물병원 견적 받기\",\"입양 전 검사 예약하기\"]},{\"title\":\"고양이 입양 후 생활 환경 준비하기\",\"substeps\":[\"고양이 전용 이불 준비하기\",\"식물과 물병 준비하기\"]},{\"title\":\"고양이 입양 후 관리 계획 세우기\",\"substeps\":[\"고양이 퇴비 처리 계획 세우기\",\"고양이 치료비 마련하기\"]},{\"title\":\"고양이 입양 후 첫날 준비하기\",\"substeps\":[\"고양이 이동용 이불 준비하기\",\"고양이 이동용 물병 준비하기\"]},{\"title\":\"고양이 입양 후 첫날 관리하기\",\"substeps\":[\"고양이 이동 중 관찰하기\",\"고양이 이동 후 관찰하기\"]}]\n}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "운전면허 필기시험 합격하기",
+          "ms": 5554,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험일정 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "과목별 교재 정리하기",
+              "children": [
+                {
+                  "title": "교통법규 교재 읽기",
+                  "minutes": 30
+                },
+                {
+                  "title": "도로표지 교재 읽기",
+                  "minutes": 30
+                },
+                {
+                  "title": "차량조작 교재 읽기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "문제집 풀기",
+              "children": [
+                {
+                  "title": "과목별 문제 50개 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "오답지 만들기",
+                  "minutes": 30
+                },
+                {
+                  "title": "오답지 다시 풀기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "실전 기출문제 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "시험 당일 준비물 챙기기",
+              "minutes": 15
+            },
+            {
+              "title": "시험장 미리 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"시험일정 확인하기\"},{\"title\":\"과목별 교재 정리하기\",\"substeps\":[\"교통법규 교재 읽기\",\"도로표지 교재 읽기\",\"차량조작 교재 읽기\"]},{\"title\":\"문제집 풀기\",\"substeps\":[\"과목별 문제 50개 풀기\",\"오답지 만들기\",\"오답지 다시 풀기\"]},{\"title\":\"실전 기출문제 풀기\"},{\"title\":\"시험 당일 준비물 챙기기\"},{\"title\":\"시험장 미리 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "이력서 고쳐서 회사 3곳 지원하기",
+          "ms": 7599,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 초안 만들기",
+              "children": [
+                {
+                  "title": "직무 관련 경험 정리하기",
+                  "minutes": 20
+                },
+                {
+                  "title": "교육 과정 및 자격증 기록하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "자기소개서 작성하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "자기소개서 수정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "지원할 회사 3 곳 선정하기",
+              "children": [
+                {
+                  "title": "채용 공고 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "회사 정보 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "지원 자격 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "이력서와 자기소개서 최종 확인하기",
+              "children": [
+                {
+                  "title": "맞춤법 및 문법 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "파일 형식 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "지원할 회사 리스트 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "지원서 업로드하기",
+              "children": [
+                {
+                  "title": "채용 사이트 접속하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "지원서 업로드하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "지원 완료 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "지원 완료 확인하기",
+              "children": [
+                {
+                  "title": "지원 내역 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "이메일 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "메시지 확인하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"이력서 초안 만들기\",\"substeps\":[\"직무 관련 경험 정리하기\",\"교육 과정 및 자격증 기록하기\",\"자기소개서 작성하기\",\"자기소개서 수정하기\"]},{\"title\":\"지원할 회사 3 곳 선정하기\",\"substeps\":[\"채용 공고 검색하기\",\"회사 정보 확인하기\",\"지원 자격 확인하기\"]},{\"title\":\"이력서와 자기소개서 최종 확인하기\",\"substeps\":[\"맞춤법 및 문법 확인하기\",\"파일 형식 확인하기\",\"지원할 회사 리스트 확인하기\"]},{\"title\":\"지원서 업로드하기\",\"substeps\":[\"채용 사이트 접속하기\",\"지원서 업로드하기\",\"지원 완료 확인하기\"]},{\"title\":\"지원 완료 확인하기\",\"substeps\":[\"지원 내역 확인하기\",\"이메일 확인하기\",\"메시지 확인하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "일주일 식비 5만 원으로 줄이기",
+          "ms": 6524,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "오늘 내일 식비 예산 세우기",
+              "minutes": 15
+            },
+            {
+              "title": "주식점 메뉴 미리 보기",
+              "children": [
+                {
+                  "title": "메뉴판 한 장 보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "가장 비싼 3 개 메뉴 적기",
+                  "minutes": 10
+                },
+                {
+                  "title": "가장 싼 3 개 메뉴 적기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "주식점 대신 식당 찾기",
+              "children": [
+                {
+                  "title": "주변 식당 3 개 지도하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "각 식당 메뉴판 보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "가장 싼 식당 1 개 정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "주식점 대신 식당 가기",
+              "children": [
+                {
+                  "title": "정한 식당에 가기",
+                  "minutes": 15
+                },
+                {
+                  "title": "메뉴 3 개 주문하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "계산서 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "매주 같은 날 식비 재계산하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"오늘 내일 식비 예산 세우기\"},{\"title\":\"주식점 메뉴 미리 보기\",\"substeps\":[\"메뉴판 한 장 보기\",\"가장 비싼 3 개 메뉴 적기\",\"가장 싼 3 개 메뉴 적기\"]},{\"title\":\"주식점 대신 식당 찾기\",\"substeps\":[\"주변 식당 3 개 지도하기\",\"각 식당 메뉴판 보기\",\"가장 싼 식당 1 개 정하기\"]},{\"title\":\"주식점 대신 식당 가기\",\"substeps\":[\"정한 식당에 가기\",\"메뉴 3 개 주문하기\",\"계산서 확인하기\"]},{\"title\":\"매주 같은 날 식비 재계산하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "아침 6시에 일어나는 습관 만들기",
+          "ms": 2797,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "6시 일어나는 시간표 만들기",
+              "children": [
+                {
+                  "title": "재료와 도구 꺼내 두기",
+                  "minutes": 5
+                },
+                {
+                  "title": "뼈대 만들기",
+                  "minutes": 10
+                },
+                {
+                  "title": "나머지 채우기",
+                  "minutes": 10
+                },
+                {
+                  "title": "확인하고 마무리하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "일주일간 6시 일어나는 일지 만들기",
+              "minutes": 30
+            },
+            {
+              "title": "6시 일어나는 날 달력에 표시하기",
+              "minutes": 15
+            },
+            {
+              "title": "6시 일어나는 날 사진 찍기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"6시 일어나는 시간표 만들기\"},{\"title\":\"일주일간 6시 일어나는 일지 만들기\"},{\"title\":\"6시 일어나는 날 달력에 표시하기\"},{\"title\":\"6시 일어나는 날 사진 찍기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "연말정산 서류 챙기기",
+          "ms": 9493,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "연말정산 관련 서류 목록 정리하기",
+              "children": [
+                {
+                  "title": "소득 증빙 서류 찾기",
+                  "children": [
+                    {
+                      "title": "검색어나 기준 정하기",
+                      "minutes": 5
+                    },
+                    {
+                      "title": "후보 모으기",
+                      "minutes": 10
+                    },
+                    {
+                      "title": "비교해서 고르기",
+                      "minutes": 5
+                    }
+                  ]
+                },
+                {
+                  "title": "연금 및 퇴직금 증명서 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "보험료 내역서 찾기",
+                  "minutes": 20
+                },
+                {
+                  "title": "세무서 방문하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "필요한 서류를 모두 모으기",
+              "children": [
+                {
+                  "title": "모든 서류 한곳에 정리하기",
+                  "minutes": 20
+                },
+                {
+                  "title": "필요한 서류 복사하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "서류 내용 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "연말정산 신고서 작성하기",
+              "children": [
+                {
+                  "title": "신고서 다운로드하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "개인 정보 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "소득 항목 입력하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "계산 결과 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "세무사에게 서류 제출하기",
+              "children": [
+                {
+                  "title": "서류 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "세무사에게 제출하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "확인서 받기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "세금 계산 결과 확인하기",
+              "children": [
+                {
+                  "title": "계산 결과 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "이해가 안 되는 부분 질문하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "추가 서류 요청하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "세금 납부 확인하기",
+              "children": [
+                {
+                  "title": "납부 내역 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "납부 완료 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "확인서 받기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"연말정산 관련 서류 목록 정리하기\",\"substeps\":[\"소득 증빙 서류 찾기\",\"연금 및 퇴직금 증명서 찾기\",\"보험료 내역서 찾기\",\"세무서 방문하기\"]},{\"title\":\"필요한 서류를 모두 모으기\",\"substeps\":[\"모든 서류 한곳에 정리하기\",\"필요한 서류 복사하기\",\"서류 내용 확인하기\"]},{\"title\":\"연말정산 신고서 작성하기\",\"substeps\":[\"신고서 다운로드하기\",\"개인 정보 입력하기\",\"소득 항목 입력하기\",\"계산 결과 확인하기\"]},{\"title\":\"세무사에게 서류 제출하기\",\"substeps\":[\"서류 준비하기\",\"세무사에게 제출하기\",\"확인서 받기\"]},{\"title\":\"세금 계산 결과 확인하기\",\"substeps\":[\"계산 결과 확인하기\",\"이해가 안 되는 부분 질문하기\",\"추가 서류 요청하기\"]},{\"title\":\"세금 납부 확인하기\",\"substeps\":[\"납부 내역 확인하기\",\"납부 완료 확인하기\",\"확인서 받기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "베란다 화분 분갈이하기",
+          "ms": 10573,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "베란다 화분 상태 파악하기",
+              "children": [
+                {
+                  "title": "화분 크기 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "토양 상태 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "식물 상태 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "물 필요성 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "분갈이 도구 준비하기",
+              "children": [
+                {
+                  "title": "작은 칼 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "새 화분 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "수동 주물 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "비닐 테이프 준비하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "화분에서 식물 빼내기",
+              "children": [
+                {
+                  "title": "토양 다져진 부분 파기",
+                  "minutes": 15
+                },
+                {
+                  "title": "뿌리 다듬기",
+                  "minutes": 20
+                },
+                {
+                  "title": "토양 과다 제거하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "식물 손질하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "새 화분 준비하기",
+              "children": [
+                {
+                  "title": "화분 바닥 구멍 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "화분 벽에 구멍 만들기",
+                  "minutes": 30
+                },
+                {
+                  "title": "비닐 테이프 붙이기",
+                  "minutes": 15
+                },
+                {
+                  "title": "토양 준비하기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "식물 심기",
+              "children": [
+                {
+                  "title": "토양 채우기",
+                  "minutes": 15
+                },
+                {
+                  "title": "식물 심기",
+                  "minutes": 15
+                },
+                {
+                  "title": "토양 다지기",
+                  "minutes": 15
+                },
+                {
+                  "title": "물 주기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "분갈이 완료 확인하기",
+              "children": [
+                {
+                  "title": "식물 상태 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "토양 상태 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "화분 상태 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "비닐 제거하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"베란다 화분 상태 파악하기\",\"substeps\":[\"화분 크기 확인하기\",\"토양 상태 확인하기\",\"식물 상태 확인하기\",\"물 필요성 확인하기\"]},{\"title\":\"분갈이 도구 준비하기\",\"substeps\":[\"작은 칼 준비하기\",\"새 화분 준비하기\",\"수동 주물 준비하기\",\"비닐 테이프 준비하기\"]},{\"title\":\"화분에서 식물 빼내기\",\"substeps\":[\"토양 다져진 부분 파기\",\"뿌리 다듬기\",\"토양 과다 제거하기\",\"식물 손질하기\"]},{\"title\":\"새 화분 준비하기\",\"substeps\":[\"화분 바닥 구멍 확인하기\",\"화분 벽에 구멍 만들기\",\"비닐 테이프 붙이기\",\"토양 준비하기\"]},{\"title\":\"식물 심기\",\"substeps\":[\"토양 채우기\",\"식물 심기\",\"토양 다지기\",\"물 주기\"]},{\"title\":\"분갈이 완료 확인하기\",\"substeps\":[\"식물 상태 확인하기\",\"토양 상태 확인하기\",\"화분 상태 확인하기\",\"비닐 제거하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기",
+          "ms": 9027,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "유튜브 채널 만들기 시작하기",
+              "children": [
+                {
+                  "title": "유튜브 앱에서 채널 만들기 버튼 누르기",
+                  "children": [
+                    {
+                      "title": "재료와 도구 꺼내 두기",
+                      "minutes": 5
+                    },
+                    {
+                      "title": "뼈대 만들기",
+                      "minutes": 10
+                    },
+                    {
+                      "title": "나머지 채우기",
+                      "minutes": 10
+                    },
+                    {
+                      "title": "확인하고 마무리하기",
+                      "minutes": 5
+                    }
+                  ]
+                },
+                {
+                  "title": "채널 이름과 로고 설정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "채널 소개글 작성하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "첫 영상 주제와 대본 작성하기",
+              "children": [
+                {
+                  "title": "영상이 될 내용을 3 가지 아이디어 나르기",
+                  "minutes": 15
+                },
+                {
+                  "title": "선정된 주제에 대해 대본 1 페이지 작성하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "대본에 필요한 영상 자료 목록 정리하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "첫 영상 촬영하기",
+              "children": [
+                {
+                  "title": "필요한 장비와 배경 준비하기",
+                  "minutes": 10
+                },
+                {
+                  "title": "카메라 설정과 조명 점검하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "대본에 맞춰 영상 촬영하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "영상 편집하기",
+              "children": [
+                {
+                  "title": "편집 프로그램 설치 및 계정 연결하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "촬영된 영상 업로드하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "필요한 효과와 자막 추가하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "유튜브에 영상 업로드하기",
+              "children": [
+                {
+                  "title": "유튜브 스튜디오 로그인하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "업로드하기 버튼 클릭하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "제목과 태그 설정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "공개 설정 완료하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"유튜브 채널 만들기 시작하기\",\"substeps\":[\"유튜브 앱에서 채널 만들기 버튼 누르기\",\"채널 이름과 로고 설정하기\",\"채널 소개글 작성하기\"]},{\"title\":\"첫 영상 주제와 대본 작성하기\",\"substeps\":[\"영상이 될 내용을 3 가지 아이디어 나르기\",\"선정된 주제에 대해 대본 1 페이지 작성하기\",\"대본에 필요한 영상 자료 목록 정리하기\"]},{\"title\":\"첫 영상 촬영하기\",\"substeps\":[\"필요한 장비와 배경 준비하기\",\"카메라 설정과 조명 점검하기\",\"대본에 맞춰 영상 촬영하기\"]},{\"title\":\"영상 편집하기\",\"substeps\":[\"편집 프로그램 설치 및 계정 연결하기\",\"촬영된 영상 업로드하기\",\"필요한 효과와 자막 추가하기\"]},{\"title\":\"유튜브에 영상 업로드하기\",\"substeps\":[\"유튜브 스튜디오 로그인하기\",\"업로드하기 버튼 클릭하기\",\"제목과 태그 설정하기\",\"공개 설정 완료하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "기타로 노래 한 곡 치기",
+          "ms": 7373,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "가수 선택하기",
+              "children": [
+                {
+                  "title": "노래가 마음에 드는 곡 1 곡 고르기",
+                  "minutes": 10
+                },
+                {
+                  "title": "노래 난이도 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "노래 길이 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "기타 준비하기",
+              "children": [
+                {
+                  "title": "기타 반죽기",
+                  "minutes": 15
+                },
+                {
+                  "title": "연주 줄 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "연주 줄 튜닝하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "노래 연습하기",
+              "children": [
+                {
+                  "title": "1 분간 연습하기",
+                  "minutes": 20
+                },
+                {
+                  "title": "3 분간 연습하기",
+                  "minutes": 20
+                },
+                {
+                  "title": "5 분간 연습하기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "노래 연주하기",
+              "children": [
+                {
+                  "title": "1 곡 연주하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "2 곡 연주하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "3 곡 연주하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "결과 확인하기",
+              "children": [
+                {
+                  "title": "연주 결과 기록하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "연주 결과 평가하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "연주 결과 공유하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"가수 선택하기\",\"substeps\":[\"노래가 마음에 드는 곡 1 곡 고르기\",\"노래 난이도 확인하기\",\"노래 길이 확인하기\"]},{\"title\":\"기타 준비하기\",\"substeps\":[\"기타 반죽기\",\"연주 줄 확인하기\",\"연주 줄 튜닝하기\"]},{\"title\":\"노래 연습하기\",\"substeps\":[\"1 분간 연습하기\",\"3 분간 연습하기\",\"5 분간 연습하기\"]},{\"title\":\"노래 연주하기\",\"substeps\":[\"1 곡 연주하기\",\"2 곡 연주하기\",\"3 곡 연주하기\"]},{\"title\":\"결과 확인하기\",\"substeps\":[\"연주 결과 기록하기\",\"연주 결과 평가하기\",\"연주 결과 공유하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "토익 900점 받기 (메모: 지금 750점이고 평일 저녁 30분만 시간이 있다)",
+          "ms": 5516,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 750점 대비 15분 공부하기",
+              "children": [
+                {
+                  "title": "토익 어휘 10개 외우기",
+                  "children": [
+                    {
+                      "title": "오늘 할 분량 정하기",
+                      "minutes": 5
+                    },
+                    {
+                      "title": "앞부분 25분 하기",
+                      "minutes": 10
+                    },
+                    {
+                      "title": "헷갈린 부분 표시하기",
+                      "minutes": 5
+                    }
+                  ]
+                },
+                {
+                  "title": "토익 문법 1개 복습하기",
+                  "minutes": 30
+                },
+                {
+                  "title": "토익 예제 1문제 풀기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "토익 900점 달성하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"토익 750점 대비 15분 공부하기\",\"substeps\":[\"토익 어휘 10개 외우기\",\"토익 문법 1개 복습하기\",\"토익 예제 1문제 풀기\"]},{\"title\":\"토익 900점 달성하기\",\"substeps\":[\"토익 15분 공부하기\",\"토익 15분 공부하기\",\"토익 15분 공부하기\",\"토익 15분 공부하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "고양이 입양 준비하기 (메모: 사료와 모래는 이미 샀다)",
+          "ms": 6519,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "가정 환경 고양이 안전하게 만들기",
+              "children": [
+                {
+                  "title": "창문과 문에 고양이 막기",
+                  "minutes": 15
+                },
+                {
+                  "title": "유해물품 고양이 접근 차단하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "고양이 안전한 놀이 공간 만들기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 가능 여부 확인하기",
+              "children": [
+                {
+                  "title": "지역 동물 보호소 고양이 소개받기",
+                  "minutes": 15
+                },
+                {
+                  "title": "가정 적합성 평가하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "고양이 입양 가능 여부 결정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "고양이 입양 준비물 정리하기",
+              "children": [
+                {
+                  "title": "사료와 모래 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "식물과 꽃 정리하기",
+                  "minutes": 20
+                },
+                {
+                  "title": "고양이 전용 장난감 준비하기",
+                  "minutes": 10
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"가정 환경 고양이 안전하게 만들기\",\"substeps\":[\"창문과 문에 고양이 막기\",\"유해물품 고양이 접근 차단하기\",\"고양이 안전한 놀이 공간 만들기\"]},{\"title\":\"고양이 입양 가능 여부 확인하기\",\"substeps\":[\"지역 동물 보호소 고양이 소개받기\",\"가정 적합성 평가하기\",\"고양이 입양 가능 여부 결정하기\"]},{\"title\":\"고양이 입양 준비물 정리하기\",\"substeps\":[\"사료와 모래 확인하기\",\"식물과 꽃 정리하기\",\"고양이 전용 장난감 준비하기\"]}]\n}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기 (메모: 편집 프로그램은 써 본 적 없고 휴대폰만 있다)",
+          "ms": 3116,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "유튜브 채널 이름과 채널 소개글 작성하기",
+              "children": [
+                {
+                  "title": "쓸 내용 세 줄로 개요 잡기",
+                  "minutes": 5
+                },
+                {
+                  "title": "초안 쓰기",
+                  "minutes": 15
+                },
+                {
+                  "title": "다시 읽고 고치기",
+                  "minutes": 10
+                }
+              ]
+            },
+            {
+              "title": "유튜브 앱으로 첫 영상 업로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 제목과 해시태그 설정하기",
+              "minutes": 5
+            },
+            {
+              "title": "영상 공유하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"유튜브 채널 이름과 채널 소개글 작성하기\"},{\"title\":\"유튜브 앱으로 첫 영상 업로드하기\"},{\"title\":\"영상 제목과 해시태그 설정하기\"},{\"title\":\"영상 공유하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 토익 900점 받기 > 기출 문제 풀기",
+          "ms": 3096,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "기출 문제집 1권 열기",
+              "minutes": 15
+            },
+            {
+              "title": "1장부터 10장까지 풀기",
+              "minutes": 30
+            },
+            {
+              "title": "풀이 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "오답노트 작성하기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"기출 문제집 1권 열기\"},{\"title\":\"1장부터 10장까지 풀기\"},{\"title\":\"풀이 확인하기\"},{\"title\":\"오답노트 작성하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 유튜브 첫 영상 올리기 > 영상 편집하기",
+          "ms": 2584,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "영상 자막 파일 열기",
+              "minutes": 15
+            },
+            {
+              "title": "자막 내보내기 설정하기",
+              "minutes": 5
+            },
+            {
+              "title": "자막 파일 저장하기",
+              "minutes": 15
+            },
+            {
+              "title": "자막 파일 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"영상 자막 파일 열기\"},{\"title\":\"자막 내보내기 설정하기\"},{\"title\":\"자막 파일 저장하기\"},{\"title\":\"자막 파일 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 이력서 고쳐서 회사 3곳 지원하기 > 이력서 고치기",
+          "ms": 3213,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 초안 열기",
+              "minutes": 15
+            },
+            {
+              "title": "직무 관련 키워드 5개 적기",
+              "minutes": 10
+            },
+            {
+              "title": "경험 3개 요약하기",
+              "minutes": 15
+            },
+            {
+              "title": "연락처 3곳 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "이력서 최종 저장하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"이력서 초안 열기\"},{\"title\":\"직무 관련 키워드 5개 적기\"},{\"title\":\"경험 3개 요약하기\"},{\"title\":\"연락처 3곳 확인하기\"},{\"title\":\"이력서 최종 저장하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[더 제안] 고양이 입양 준비하기 (있음: 입양할 곳 알아보기, 사료와 모래 사기)",
+          "ms": 2306,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "고양이 건강검진 받기",
+              "minutes": 15
+            },
+            {
+              "title": "입양 신청서 작성하기",
+              "minutes": 15
+            },
+            {
+              "title": "고양이와 함께 생활할 공간 만들기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"고양이 건강검진 받기\"},{\"title\":\"입양 신청서 작성하기\"},{\"title\":\"고양이와 함께 생활할 공간 만들기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[더 제안] 운전면허 필기시험 합격하기 (있음: 필기시험 문제집 앱 받기, 매일 문제 풀기, 모의고사 보기)",
+          "ms": 2079,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "최근 3 회 모의고사 정답 분석하기",
+              "minutes": 15
+            },
+            {
+              "title": "실전 시험 시뮬레이션 2 회 수행하기",
+              "minutes": 15
+            },
+            {
+              "title": "시험 당일 최종 점검 리스트 작성하기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"최근 3 회 모의고사 정답 분석하기\"},{\"title\":\"실전 시험 시뮬레이션 2 회 수행하기\"},{\"title\":\"시험 당일 최종 점검 리스트 작성하기\"}]}",
+          "finishReason": "stop"
+        }
+      ],
+      "cachedBefore": false,
+      "loadMs": 66382,
+      "storageDeltaMB": 2277
+    },
+    {
+      "id": "gemma-4-E2B-it-q4f16_1-MLC",
+      "goals": [
+        {
+          "goal": "다음 주까지 부모님 생신 선물 사기",
+          "ms": 30854,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "선물 예산 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "선물 종류 정하기",
+              "children": [
+                {
+                  "title": "부모님께 선호하는 스타일 파악",
+                  "minutes": 15
+                },
+                {
+                  "title": "예산 범위 설정",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "선물 후보 리스트 만들기",
+              "children": [
+                {
+                  "title": "부모님께 받은 선물 목록 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "선물 아이디어 검색",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "마감일 설정하기",
+              "children": [
+                {
+                  "title": "다음 주 생신 날짜 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "선물 구매 마감일 정하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"선물 예산 정하기\"},{\"title\":\"선물 종류 정하기\",\"substeps\":[\"부모님께 선호하는 스타일 파악\",\"예산 범위 설정\"]},{\"title\":\"선물 후보 리스트 만들기\",\"substeps\":[\"부모님께 받은 선물 목록 확인\",\"선물 아이디어 검색\"]},{\"title\":\"마감일 설정하기\",\"substeps\":[\"다음 주 생신 날짜 확인\",\"선물 구매 마감일 정하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "토익 900점 받기",
+          "ms": 11763,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "현재 토익 점수 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "현재 토익 시험 유형 파악하기",
+              "minutes": 15
+            },
+            {
+              "title": "공부할 파트 1 정복하기",
+              "children": [
+                {
+                  "title": "기초 단어 100개 암기",
+                  "minutes": 15
+                },
+                {
+                  "title": "기초 문법 30분 복습",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "공부할 파트 2 정복하기",
+              "children": [
+                {
+                  "title": "기본 문장 50개 외우기",
+                  "minutes": 20
+                },
+                {
+                  "title": "쉐도잉 10분 하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "공부할 파트 3 정복하기",
+              "children": [
+                {
+                  "title": "기출 문제 10개 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "오답 노트 정리",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "공부할 파트 4 정복하기",
+              "children": [
+                {
+                  "title": "스크립트 3개 듣고 받아쓰기",
+                  "minutes": 30
+                },
+                {
+                  "title": "연결어구 5개 익히기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "공부할 파트 5 정복하기",
+              "children": [
+                {
+                  "title": "시제/수일치 문법 퀴즈 10개",
+                  "minutes": 15
+                },
+                {
+                  "title": "빈칸 채우기 문제 5개 풀기",
+                  "minutes": 30
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"현재 토익 점수 확인하기\"},{\"title\":\"현재 토익 시험 유형 파악하기\"},{\"title\":\"공부할 파트 1 정복하기\",\"substeps\":[\"기초 단어 100개 암기\",\"기초 문법 30분 복습\"]},{\"title\":\"공부할 파트 2 정복하기\",\"substeps\":[\"기본 문장 50개 외우기\",\"쉐도잉 10분 하기\"]},{\"title\":\"공부할 파트 3 정복하기\",\"substeps\":[\"기출 문제 10개 풀기\",\"오답 노트 정리\"]},{\"title\":\"공부할 파트 4 정복하기\",\"substeps\":[\"스크립트 3개 듣고 받아쓰기\",\"연결어구 5개 익히기\"]},{\"title\":\"공부할 파트 5 정복하기\",\"substeps\":[\"시제/수일치 문법 퀴즈 10개\",\"빈칸 채우기 문제 5개 풀기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "매일 20분 책 읽기",
+          "ms": 3761,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "책 읽을 시간 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "책 읽을 책 한 권 고르기",
+              "minutes": 10
+            },
+            {
+              "title": "책 읽을 장소 마련하기",
+              "minutes": 15
+            },
+            {
+              "title": "첫날 20분 책 읽기",
+              "minutes": 30
+            },
+            {
+              "title": "읽은 책 기록하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"책 읽을 시간 정하기\"},{\"title\":\"책 읽을 책 한 권 고르기\"},{\"title\":\"책 읽을 장소 마련하기\"},{\"title\":\"첫날 20분 책 읽기\"},{\"title\":\"읽은 책 기록하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "여권 재발급 신청하기",
+          "ms": 3001,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "여권 재발급 필요성 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "여권 재발급 신청 방법 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "여권 재발급 필요 서류 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"여권 재발급 필요성 확인하기\"},{\"title\":\"여권 재발급 신청 방법 검색하기\"},{\"title\":\"여권 재발급 필요 서류 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "신발장 정리",
+          "ms": 5962,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "신발장 문 열기",
+              "minutes": 15
+            },
+            {
+              "title": "신발 종류별로 분류하기",
+              "children": [
+                {
+                  "title": "운동화 먼저 꺼내기",
+                  "minutes": 5
+                },
+                {
+                  "title": "샌들 다음 꺼내기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "더러운 신발 따로 분리하기",
+              "children": [
+                {
+                  "title": "흙 묻은 신발 모으기",
+                  "minutes": 15
+                },
+                {
+                  "title": "운동화와 분리하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "신발 닦기",
+              "children": [
+                {
+                  "title": "신발솔로 닦기",
+                  "minutes": 15
+                },
+                {
+                  "title": "물티슈로 닦기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"신발장 문 열기\"},{\"title\":\"신발 종류별로 분류하기\",\"substeps\":[\"운동화 먼저 꺼내기\",\"샌들 다음 꺼내기\"]},{\"title\":\"더러운 신발 따로 분리하기\",\"substeps\":[\"흙 묻은 신발 모으기\",\"운동화와 분리하기\"]},{\"title\":\"신발 닦기\",\"substeps\":[\"신발솔로 닦기\",\"물티슈로 닦기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "11월 20일까지 블로그 글 쓰기",
+          "ms": 7153,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "글쓰기 계획 세우기",
+              "children": [
+                {
+                  "title": "마감일 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "주요 주제 정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "글쓰기 일정 정하기",
+              "children": [
+                {
+                  "title": "일정표 작성",
+                  "minutes": 30
+                },
+                {
+                  "title": "일일 분량 배분",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "초안 작성 시작하기",
+              "children": [
+                {
+                  "title": "첫 글 주제 정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "개요 작성",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "본문 내용 채우기",
+              "children": [
+                {
+                  "title": "사진 자료 수집",
+                  "minutes": 15
+                },
+                {
+                  "title": "인용할 자료 찾기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "퇴고 및 교정하기",
+              "children": [
+                {
+                  "title": "맞춤법 검토",
+                  "minutes": 20
+                },
+                {
+                  "title": "문장 다듬기",
+                  "minutes": 20
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"글쓰기 계획 세우기\",\"substeps\":[\"마감일 확인\",\"주요 주제 정하기\"]},{\"title\":\"글쓰기 일정 정하기\",\"substeps\":[\"일정표 작성\",\"일일 분량 배분\"]},{\"title\":\"초안 작성 시작하기\",\"substeps\":[\"첫 글 주제 정하기\",\"개요 작성\"]},{\"title\":\"본문 내용 채우기\",\"substeps\":[\"사진 자료 수집\",\"인용할 자료 찾기\"]},{\"title\":\"퇴고 및 교정하기\",\"substeps\":[\"맞춤법 검토\",\"문장 다듬기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "엑셀 함수 배우기",
+          "ms": 5429,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "엑셀 함수 종류 파악하기",
+              "minutes": 15
+            },
+            {
+              "title": "기본 함수 사용법 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "SUM 함수 사용해 보기",
+              "children": [
+                {
+                  "title": "숫자 범위 지정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "합계 계산하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "AVERAGE 함수 사용해 보기",
+              "children": [
+                {
+                  "title": "평균 계산하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "범위 지정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "IF 함수 사용해 보기",
+              "children": [
+                {
+                  "title": "조건 설정하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "결과 출력하기",
+                  "minutes": 15
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"엑셀 함수 종류 파악하기\"},{\"title\":\"기본 함수 사용법 익히기\"},{\"title\":\"SUM 함수 사용해 보기\",\"substeps\":[\"숫자 범위 지정하기\",\"합계 계산하기\"]},{\"title\":\"AVERAGE 함수 사용해 보기\",\"substeps\":[\"평균 계산하기\",\"범위 지정하기\"]},{\"title\":\"IF 함수 사용해 보기\",\"substeps\":[\"조건 설정하기\",\"결과 출력하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "집주인에게 보일러 수리 요청하기",
+          "ms": 7153,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "보일러 고장 증상 기록하기",
+              "minutes": 15
+            },
+            {
+              "title": "수리 필요성 판단하기",
+              "minutes": 15
+            },
+            {
+              "title": "집주인께 연락 방법 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "집주인께 전화 걸기",
+              "minutes": 15
+            },
+            {
+              "title": "수리 요청 내용 구체화하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"보일러 고장 증상 기록하기\"},{\"title\":\"수리 필요성 판단하기\"},{\"title\":\"집주인께 연락 방법 정하기\"},{\"title\":\"집주인께 전화 걸기\"},{\"title\":\"수리 요청 내용 구체화하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "친구 결혼식 축사 준비",
+          "ms": 4496,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "축사 주제 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "축사할 친구에게 연락하기",
+              "minutes": 5
+            },
+            {
+              "title": "축사할 내용 구상하기",
+              "children": [
+                {
+                  "title": "친구의 좋은 기억 떠올리기",
+                  "minutes": 10
+                },
+                {
+                  "title": "축사할 핵심 내용 3가지 정하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "축사할 자료 찾기",
+              "minutes": 20
+            },
+            {
+              "title": "축사할 말 미리 써보기",
+              "minutes": 20
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"축사 주제 정하기\"},{\"title\":\"축사할 친구에게 연락하기\"},{\"title\":\"축사할 내용 구상하기\",\"substeps\":[\"친구의 좋은 기억 떠올리기\",\"축사할 핵심 내용 3가지 정하기\"]},{\"title\":\"축사할 자료 찾기\"},{\"title\":\"축사할 말 미리 써보기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "동네 봉사활동 시작하기",
+          "ms": 3712,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "봉사활동 종류 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사활동 대상 지역 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "지역 봉사활동 단체 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "봉사활동 신청 방법 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "봉사활동 첫 참여 신청하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"봉사활동 종류 정하기\"},{\"title\":\"봉사활동 대상 지역 정하기\"},{\"title\":\"지역 봉사활동 단체 검색하기\"},{\"title\":\"봉사활동 신청 방법 확인하기\"},{\"title\":\"봉사활동 첫 참여 신청하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "이번 주말까지 중고 노트북 팔기",
+          "ms": 8133,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "노트북 목록 만들기",
+              "children": [
+                {
+                  "title": "재료와 도구 꺼내 두기",
+                  "minutes": 5
+                },
+                {
+                  "title": "뼈대 만들기",
+                  "minutes": 10
+                },
+                {
+                  "title": "나머지 채우기",
+                  "minutes": 10
+                },
+                {
+                  "title": "확인하고 마무리하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "노트북 상태 점검하기",
+              "children": [
+                {
+                  "title": "노트북 외관 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "배터리 상태 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "중고 노트북 시세 조사하기",
+              "children": [
+                {
+                  "title": "판매할 노트북 모델 검색",
+                  "minutes": 15
+                },
+                {
+                  "title": "다른 판매자의 가격 비교",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "판매할 노트북 결정하기",
+              "children": [
+                {
+                  "title": "판매할 노트북 1개 선택",
+                  "minutes": 15
+                },
+                {
+                  "title": "판매할 노트북 2개 선택",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "판매 글 작성하기",
+              "children": [
+                {
+                  "title": "판매할 노트북 사진 찍기",
+                  "minutes": 15
+                },
+                {
+                  "title": "판매할 노트북 상세 설명 작성",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "구매자에게 연락하기",
+              "children": [
+                {
+                  "title": "구매자에게 연락처 교환",
+                  "minutes": 5
+                },
+                {
+                  "title": "판매 조건 최종 확인",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"노트북 목록 만들기\"},{\"title\":\"노트북 상태 점검하기\",\"substeps\":[\"노트북 외관 확인\",\"배터리 상태 확인\"]},{\"title\":\"중고 노트북 시세 조사하기\",\"substeps\":[\"판매할 노트북 모델 검색\",\"다른 판매자의 가격 비교\"]},{\"title\":\"판매할 노트북 결정하기\",\"substeps\":[\"판매할 노트북 1개 선택\",\"판매할 노트북 2개 선택\"]},{\"title\":\"판매 글 작성하기\",\"substeps\":[\"판매할 노트북 사진 찍기\",\"판매할 노트북 상세 설명 작성\"]},{\"title\":\"구매자에게 연락하기\",\"substeps\":[\"구매자에게 연락처 교환\",\"판매 조건 최종 확인\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "고양이 입양 준비하기",
+          "ms": 4741,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "입양할 고양이 종류 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "입양할 고양이 입양처 찾기",
+              "children": [
+                {
+                  "title": "유기묘 보호소 검색하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "공식 보호소 연락하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "입양할 고양이의 입양 조건 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "입양할 고양이의 건강 상태 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"입양할 고양이 종류 정하기\"},{\"title\":\"입양할 고양이 입양처 찾기\",\"substeps\":[\"유기묘 보호소 검색하기\",\"공식 보호소 연락하기\"]},{\"title\":\"입양할 고양이의 입양 조건 확인하기\"},{\"title\":\"입양할 고양이의 건강 상태 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "운전면허 필기시험 합격하기",
+          "ms": 9522,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "필기시험 범위 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "시험 범위 파악하기",
+              "minutes": 15
+            },
+            {
+              "title": "기출문제 1회분 다운로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "기본 용어 10개 암기하기",
+              "children": [
+                {
+                  "title": "운전면허 필기시험 기본서 훑어보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "최근 기출문제 3개 다운로드",
+                  "minutes": 15
+                },
+                {
+                  "title": "운전 관련 기본 용어 10개 정의 찾아보기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "과목별 취약점 파악하기",
+              "minutes": 15
+            },
+            {
+              "title": "취약한 과목 관련 강의 1개 시청하기",
+              "minutes": 15
+            },
+            {
+              "title": "취약한 과목 관련 문제 20개 풀기",
+              "children": [
+                {
+                  "title": "도로교통법 관련 영상 1개 시청",
+                  "minutes": 15
+                },
+                {
+                  "title": "교통안전 관련 문제 20개 풀기",
+                  "minutes": 30
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"필기시험 범위 확인하기\"},{\"title\":\"시험 범위 파악하기\"},{\"title\":\"기출문제 1회분 다운로드하기\"},{\"title\":\"기본 용어 10개 암기하기\",\"substeps\":[\"운전면허 필기시험 기본서 훑어보기\",\"최근 기출문제 3개 다운로드\",\"운전 관련 기본 용어 10개 정의 찾아보기\"]},{\"title\":\"과목별 취약점 파악하기\"},{\"title\":\"취약한 과목 관련 강의 1개 시청하기\"},{\"title\":\"취약한 과목 관련 문제 20개 풀기\",\"substeps\":[\"도로교통법 관련 영상 1개 시청\",\"교통안전 관련 문제 20개 풀기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "이력서 고쳐서 회사 3곳 지원하기",
+          "ms": 7559,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 초안 검토하기",
+              "children": [
+                {
+                  "title": "이력서 내용 검토",
+                  "minutes": 20
+                },
+                {
+                  "title": "오탈자 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "희망 회사 3곳 정보 수집하기",
+              "children": [
+                {
+                  "title": "회사 정보 검색",
+                  "minutes": 15
+                },
+                {
+                  "title": "채용 공고 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "첫 번째 이력서 수정하기",
+              "children": [
+                {
+                  "title": "경력 기술서 수정",
+                  "minutes": 15
+                },
+                {
+                  "title": "자기소개서 작성",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "두 번째 이력서 수정하기",
+              "children": [
+                {
+                  "title": "경력 기술서 수정",
+                  "minutes": 15
+                },
+                {
+                  "title": "자기소개서 작성",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "세 번째 이력서 수정하기",
+              "children": [
+                {
+                  "title": "경력 기술서 수정",
+                  "minutes": 15
+                },
+                {
+                  "title": "자기소개서 작성",
+                  "minutes": 30
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"이력서 초안 검토하기\",\"substeps\":[\"이력서 내용 검토\",\"오탈자 확인\"]},{\"title\":\"희망 회사 3곳 정보 수집하기\",\"substeps\":[\"회사 정보 검색\",\"채용 공고 확인\"]},{\"title\":\"첫 번째 이력서 수정하기\",\"substeps\":[\"경력 기술서 수정\",\"자기소개서 작성\"]},{\"title\":\"두 번째 이력서 수정하기\",\"substeps\":[\"경력 기술서 수정\",\"자기소개서 작성\"]},{\"title\":\"세 번째 이력서 수정하기\",\"substeps\":[\"경력 기술서 수정\",\"자기소개서 작성\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "일주일 식비 5만 원으로 줄이기",
+          "ms": 9371,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "현재 식비 기록하기",
+              "children": [
+                {
+                  "title": "지난주 영수증 모으기",
+                  "minutes": 15
+                },
+                {
+                  "title": "식비 총액 계산하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "식단 기록하기",
+              "children": [
+                {
+                  "title": "일주일 식단 사진 찍기",
+                  "minutes": 15
+                },
+                {
+                  "title": "식단 내용 텍스트로 정리하기",
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "title": "식단 계획 세우기",
+              "children": [
+                {
+                  "title": "주간 식단 예산 짜기",
+                  "minutes": 15
+                },
+                {
+                  "title": "식재료 목록 작성하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "식재료 구매 계획 세우기",
+              "children": [
+                {
+                  "title": "필수 식재료 목록 만들기",
+                  "minutes": 30
+                },
+                {
+                  "title": "할인 행사 확인하기",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "식단 실행하기",
+              "children": [
+                {
+                  "title": "외식 횟수 줄이기",
+                  "minutes": 15
+                },
+                {
+                  "title": "집밥 비율 높이기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "식비 정산하기",
+              "children": [
+                {
+                  "title": "일주일 식비 합계 확인하기",
+                  "minutes": 5
+                },
+                {
+                  "title": "목표치 대비 차이 확인하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"현재 식비 기록하기\",\"substeps\":[\"지난주 영수증 모으기\",\"식비 총액 계산하기\"]},{\"title\":\"식단 기록하기\",\"substeps\":[\"일주일 식단 사진 찍기\",\"식단 내용 텍스트로 정리하기\"]},{\"title\":\"식단 계획 세우기\",\"substeps\":[\"주간 식단 예산 짜기\",\"식재료 목록 작성하기\"]},{\"title\":\"식재료 구매 계획 세우기\",\"substeps\":[\"필수 식재료 목록 만들기\",\"할인 행사 확인하기\"]},{\"title\":\"식단 실행하기\",\"substeps\":[\"외식 횟수 줄이기\",\"집밥 비율 높이기\"]},{\"title\":\"식비 정산하기\",\"substeps\":[\"일주일 식비 합계 확인하기\",\"목표치 대비 차이 확인하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "아침 6시에 일어나는 습관 만들기",
+          "ms": 4682,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "아침 기상 시간 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "알람 시계를 침대에서 멀리 두기",
+              "minutes": 15
+            },
+            {
+              "title": "일어난 후 바로 물 한 잔 마시기",
+              "minutes": 15
+            },
+            {
+              "title": "일어난 후 5분간 심호흡하기",
+              "minutes": 15
+            },
+            {
+              "title": "일주일 동안 아침 6시 기상 기록하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"아침 기상 시간 정하기\"},{\"title\":\"알람 시계를 침대에서 멀리 두기\"},{\"title\":\"일어난 후 바로 물 한 잔 마시기\"},{\"title\":\"일어난 후 5분간 심호흡하기\"},{\"title\":\"일주일 동안 아침 6시 기상 기록하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "연말정산 서류 챙기기",
+          "ms": 4181,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "연말정산 서류 목록 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "필요한 서류 종류 파악하기",
+              "minutes": 15
+            },
+            {
+              "title": "회사 인사팀에 서류 요청하기",
+              "minutes": 15
+            },
+            {
+              "title": "개인 증빙 서류 준비하기",
+              "minutes": 10
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"연말정산 서류 목록 확인하기\"},{\"title\":\"필요한 서류 종류 파악하기\"},{\"title\":\"회사 인사팀에 서류 요청하기\"},{\"title\":\"개인 증빙 서류 준비하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "베란다 화분 분갈이하기",
+          "ms": 3602,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "분갈이할 일반 화분 고르기",
+              "minutes": 10
+            },
+            {
+              "title": "화분 분갈이 도구 준비하기",
+              "minutes": 10
+            },
+            {
+              "title": "화분 물 빠짐 구멍 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "화분 흙 배합 비율 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"분갈이할 일반 화분 고르기\"},{\"title\":\"화분 분갈이 도구 준비하기\"},{\"title\":\"화분 물 빠짐 구멍 확인하기\"},{\"title\":\"화분 흙 배합 비율 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기",
+          "ms": 3218,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "유튜브 채널 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "첫 영상 주제 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "영상 촬영 장비 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "영상 편집 프로그램 설치하기",
+              "minutes": 15
+            },
+            {
+              "title": "첫 영상 대본 작성하기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"유튜브 채널 정하기\"},{\"title\":\"첫 영상 주제 정하기\"},{\"title\":\"영상 촬영 장비 확인하기\"},{\"title\":\"영상 편집 프로그램 설치하기\"},{\"title\":\"첫 영상 대본 작성하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "기타로 노래 한 곡 치기",
+          "ms": 3608,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "노래 선택하기",
+              "minutes": 15
+            },
+            {
+              "title": "노래의 기타 코드 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "기타 악보 다운로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "기타 기본 자세 익히기",
+              "minutes": 15
+            },
+            {
+              "title": "쉬운 노래 한 곡 연주하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"노래 선택하기\"},{\"title\":\"노래의 기타 코드 검색하기\"},{\"title\":\"기타 악보 다운로드하기\"},{\"title\":\"기타 기본 자세 익히기\"},{\"title\":\"쉬운 노래 한 곡 연주하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "토익 900점 받기 (메모: 지금 750점이고 평일 저녁 30분만 시간이 있다)",
+          "ms": 10010,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "현재 실력 파악하기",
+              "children": [
+                {
+                  "title": "최근 모의고사 1회분 풀기",
+                  "children": [
+                    {
+                      "title": "오늘 할 분량 정하기",
+                      "minutes": 5
+                    },
+                    {
+                      "title": "앞부분 25분 하기",
+                      "minutes": 15
+                    },
+                    {
+                      "title": "헷갈린 부분 표시하기",
+                      "minutes": 10
+                    }
+                  ]
+                },
+                {
+                  "title": "틀린 문제 10개 분석하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "어휘력 향상하기",
+              "children": [
+                {
+                  "title": "토익 필수 단어 50개 암기하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "오답 노트 단어 복습하기",
+                  "minutes": 30
+                }
+              ]
+            },
+            {
+              "title": "리스닝 집중 훈련하기",
+              "children": [
+                {
+                  "title": "유튜브 무료 강의 1개 시청하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "쉐도잉 10분 하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "리딩 집중 훈련하기",
+              "children": [
+                {
+                  "title": "토익 기출 문제 20개 풀기",
+                  "minutes": 30
+                },
+                {
+                  "title": "어려운 문장 구조 분석하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "문제 풀이 시간 확보하기",
+              "children": [
+                {
+                  "title": "평일 저녁 30분 집중 학습 계획 세우기",
+                  "minutes": 20
+                },
+                {
+                  "title": "학습 시작 시간 정하기",
+                  "minutes": 5
+                }
+              ]
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"현재 실력 파악하기\",\"substeps\":[\"최근 모의고사 1회분 풀기\",\"틀린 문제 10개 분석하기\"]},{\"title\":\"어휘력 향상하기\",\"substeps\":[\"토익 필수 단어 50개 암기하기\",\"오답 노트 단어 복습하기\"]},{\"title\":\"리스닝 집중 훈련하기\",\"substeps\":[\"유튜브 무료 강의 1개 시청하기\",\"쉐도잉 10분 하기\"]},{\"title\":\"리딩 집중 훈련하기\",\"substeps\":[\"토익 기출 문제 20개 풀기\",\"어려운 문장 구조 분석하기\"]},{\"title\":\"문제 풀이 시간 확보하기\",\"substeps\":[\"평일 저녁 30분 집중 학습 계획 세우기\",\"학습 시작 시간 정하기\"]}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "고양이 입양 준비하기 (메모: 사료와 모래는 이미 샀다)",
+          "ms": 7791,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "입양할 고양이 종류 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "입양할 고양이의 성격 파악하기",
+              "children": [
+                {
+                  "title": "입양할 고양이의 사진 찾아보기",
+                  "minutes": 20
+                },
+                {
+                  "title": "입양할 고양이의 정보 검색",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "입양할 고양이의 의료 기록 확인",
+              "children": [
+                {
+                  "title": "입양할 고양이의 예방접종 기록 확인",
+                  "minutes": 5
+                },
+                {
+                  "title": "입양할 고양이의 건강 상태 확인",
+                  "minutes": 5
+                }
+              ]
+            },
+            {
+              "title": "입양할 고양이의 집 환경 준비",
+              "children": [
+                {
+                  "title": "고양이용 모래 구매하기",
+                  "minutes": 15
+                },
+                {
+                  "title": "고양이 사료 구매하기",
+                  "minutes": 15
+                }
+              ]
+            },
+            {
+              "title": "입양할 고양이의 안전한 공간 마련",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"입양할 고양이 종류 정하기\"},{\"title\":\"입양할 고양이의 성격 파악하기\",\"substeps\":[\"입양할 고양이의 사진 찾아보기\",\"입양할 고양이의 정보 검색\"]},{\"title\":\"입양할 고양이의 의료 기록 확인\",\"substeps\":[\"입양할 고양이의 예방접종 기록 확인\",\"입양할 고양이의 건강 상태 확인\"]},{\"title\":\"입양할 고양이의 집 환경 준비\",\"substeps\":[\"고양이용 모래 구매하기\",\"고양이 사료 구매하기\"]},{\"title\":\"입양할 고양이의 안전한 공간 마련\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "유튜브 첫 영상 올리기 (메모: 편집 프로그램은 써 본 적 없고 휴대폰만 있다)",
+          "ms": 3572,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "유튜브 채널 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "첫 영상 주제 정하기",
+              "minutes": 5
+            },
+            {
+              "title": "휴대폰으로 영상 촬영하기",
+              "minutes": 15
+            },
+            {
+              "title": "촬영한 영상 편집하기",
+              "minutes": 15
+            },
+            {
+              "title": "유튜브에 영상 업로드하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"유튜브 채널 정하기\"},{\"title\":\"첫 영상 주제 정하기\"},{\"title\":\"휴대폰으로 영상 촬영하기\"},{\"title\":\"촬영한 영상 편집하기\"},{\"title\":\"유튜브에 영상 업로드하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 토익 900점 받기 > 기출 문제 풀기",
+          "ms": 3733,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "토익 기출 문제집 구매하기",
+              "minutes": 15
+            },
+            {
+              "title": "토익 기본 문법 강의 듣기",
+              "minutes": 20
+            },
+            {
+              "title": "토익 단어장 1회독하기",
+              "minutes": 15
+            },
+            {
+              "title": "토익 모의고사 1회분 풀기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"토익 기출 문제집 구매하기\"},{\"title\":\"토익 기본 문법 강의 듣기\"},{\"title\":\"토익 단어장 1회독하기\"},{\"title\":\"토익 모의고사 1회분 풀기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 유튜브 첫 영상 올리기 > 영상 편집하기",
+          "ms": 2855,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "유튜브 편집 프로그램 설치하기",
+              "minutes": 15
+            },
+            {
+              "title": "편집할 영상 파일 다운로드하기",
+              "minutes": 15
+            },
+            {
+              "title": "편집 프로그램 실행하기",
+              "minutes": 15
+            },
+            {
+              "title": "영상 자르기 기능 사용하기",
+              "minutes": 15
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"유튜브 편집 프로그램 설치하기\"},{\"title\":\"편집할 영상 파일 다운로드하기\"},{\"title\":\"편집 프로그램 실행하기\"},{\"title\":\"영상 자르기 기능 사용하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[쪼개기] 이력서 고쳐서 회사 3곳 지원하기 > 이력서 고치기",
+          "ms": 3162,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "이력서 파일 열기",
+              "minutes": 15
+            },
+            {
+              "title": "경력 기술 부분 검토하기",
+              "minutes": 20
+            },
+            {
+              "title": "자기소개서 문장 다듬기",
+              "minutes": 20
+            },
+            {
+              "title": "회사 3곳 맞춤 내용 수정하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"이력서 파일 열기\"},{\"title\":\"경력 기술 부분 검토하기\"},{\"title\":\"자기소개서 문장 다듬기\"},{\"title\":\"회사 3곳 맞춤 내용 수정하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[더 제안] 고양이 입양 준비하기 (있음: 입양할 곳 알아보기, 사료와 모래 사기)",
+          "ms": 2322,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "입양할 고양이 검색하기",
+              "minutes": 15
+            },
+            {
+              "title": "입양할 고양이 정보 확인하기",
+              "minutes": 5
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"입양할 고양이 검색하기\"},{\"title\":\"입양할 고양이 정보 확인하기\"}]}",
+          "finishReason": "stop"
+        },
+        {
+          "goal": "[더 제안] 운전면허 필기시험 합격하기 (있음: 필기시험 문제집 앱 받기, 매일 문제 풀기, 모의고사 보기)",
+          "ms": 1939,
+          "ok": true,
+          "drafts": [
+            {
+              "title": "시험 범위 확인하기",
+              "minutes": 5
+            },
+            {
+              "title": "취약한 부분 복습하기",
+              "minutes": 30
+            }
+          ],
+          "raw": "<think>\n\n</think>\n\n{\"steps\":[{\"title\":\"시험 범위 확인하기\"},{\"title\":\"취약한 부분 복습하기\"}]}",
+          "finishReason": "stop"
+        }
+      ],
+      "cachedBefore": false,
+      "loadMs": 86324,
+      "storageDeltaMB": 2711
+    }
+  ],
+  "done": true,
+  "busy": false
+}

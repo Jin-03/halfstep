@@ -4,8 +4,7 @@
  */
 /// <reference types="dom-chromium-ai" />
 import type { StepDraft } from '../db/ops';
-import { DEFAULT_EXAMPLE } from './context';
-import { buildUserPrompt, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
+import { buildUserPrompt, exampleTurns, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
 import type { Availability, DecomposeRequest, Engine } from './types';
 
 type LM = typeof LanguageModel;
@@ -108,10 +107,10 @@ export function resetChromeEngine(): void {
 
 /** 지시문 + 목표와 가까운 예시 한 쌍 (decompose()가 만든 맞춤 예시, 없으면 기본 예시) */
 function examplePrompts(req: DecomposeRequest): NonNullable<LanguageModelCreateOptions["initialPrompts"]> {
-  const ex = req.context?.example ?? DEFAULT_EXAMPLE;
+  const ex = exampleTurns(req);
   return [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: buildUserPrompt({ kind: 'goal', goal: ex.goal }) },
-    { role: 'assistant', content: ex.answer },
+    { role: 'user', content: ex.user },
+    { role: 'assistant', content: ex.assistant },
   ];
 }

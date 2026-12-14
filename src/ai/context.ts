@@ -5,8 +5,8 @@
 import type { StepDraft } from '../db/ops';
 import { listUserTemplates } from '../db/templates';
 import { TEMPLATES } from '../model/templates';
-import { analyzeGoal, fillPlan, templateFor, withNote, type GoalAnalysis } from './analyze';
-import { GOAL_TYPES } from './rulesData';
+import { analyzeGoal, templateFor, withNote, type GoalAnalysis } from './analyze';
+import { TYPE_EXAMPLES } from './examples';
 import type { DecomposeRequest, RuleTemplate } from './types';
 
 export interface Example {
@@ -33,28 +33,19 @@ export function toAnswer(drafts: readonly StepDraft[]): string {
   });
 }
 
-/** 기존 고정 예시 (유형을 못 정했을 때) */
-export const DEFAULT_EXAMPLE: Example = {
-  goal: '방 정리하기',
-  answer: toAnswer([
-    { title: '쓰레기봉투 준비하기' },
-    { title: '눈에 보이는 쓰레기 버리기' },
-    { title: '구역별로 정리하기', children: [{ title: '책상 위 치우기' }, { title: '옷 개서 넣기' }, { title: '바닥 물건 제자리에 두기' }] },
-    { title: '안 쓰는 물건 모으기' },
-    { title: '바닥 닦기' },
-  ]),
-};
+/** 유형을 못 정했을 때의 예시 (손으로 쓴 일반 예시) */
+export const DEFAULT_EXAMPLE: Example = { goal: TYPE_EXAMPLES.general.goal, answer: toAnswer(TYPE_EXAMPLES.general.steps) };
 
 /**
- * AI에게 보여 줄 예시: 맞는 템플릿(내 템플릿 우선) → 그 유형의 예시 목표를 뼈대로 채운 답 → 기본 예시.
- * 작은 모델은 규칙을 읽는 것보다 예시를 흉내 내는 걸 잘하므로, 목표와 가까운 예시가 효과가 크다.
+ * AI에게 보여 줄 예시: 맞는 내 템플릿 → 유형별로 손으로 쓴 예시 (src/ai/examples.ts).
+ * 작은 모델은 규칙을 읽는 것보다 예시를 흉내 내는 걸 잘하므로, 예시는 "좋은 답"이어야 한다.
+ * 기본 템플릿과 규칙 계획은 쓰지 않는다: 베끼면 AI를 쓴 의미가 없고 "3개" 같은 말투가 옮는다 (2026-12-14).
  */
 export function exampleFor(a: GoalAnalysis, templates: readonly RuleTemplate[]): Example {
-  const t = templateFor(a, templates);
+  const t = templateFor(a, templates.filter((x) => x.mine));
   if (t) return { goal: t.title, answer: toAnswer(t.steps) };
-  if (a.type === 'general') return DEFAULT_EXAMPLE;
-  const rule = GOAL_TYPES[a.type];
-  return { goal: rule.example, answer: toAnswer(fillPlan(rule.plan, analyzeGoal(rule.example))) };
+  const ex = TYPE_EXAMPLES[a.type];
+  return { goal: ex.goal, answer: toAnswer(ex.steps) };
 }
 
 export function contextFor(req: DecomposeRequest, templates: readonly RuleTemplate[] = BUILTIN): DecomposeContext {

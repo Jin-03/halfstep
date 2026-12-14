@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeGoal, describeAnalysis, planFor, templateFor, templateScore } from '../src/ai/analyze';
 import { BUILTIN, contextFor, exampleFor } from '../src/ai/context';
-import { buildUserPrompt } from '../src/ai/prompt';
+import { buildUserPrompt, exampleTurns } from '../src/ai/prompt';
 import { refine } from '../src/ai/refine';
 import { splitByPattern } from '../src/ai/rules';
 import { FIRST_STEP_MAX, GOAL_TYPES } from '../src/ai/rulesData';
@@ -128,12 +128,20 @@ describe('AI 지시문 연결', () => {
     expect(buildUserPrompt(req)).not.toContain('종류:');
   });
 
-  it('예시: 맞는 템플릿 → 유형 예시 → 기본 예시', () => {
-    expect(exampleFor(analyzeGoal('블로그 글 쓰기'), BUILTIN).goal).toBe('글 한 편 쓰기');
+  it('예시: 맞는 내 템플릿 → 손으로 쓴 유형 예시 (기본 템플릿은 예시로 쓰지 않음)', () => {
+    const mine = { id: 'm1', title: '내 블로그 글', keywords: ['블로그'], steps: [{ title: '주제 고르기' }], mine: true };
+    expect(exampleFor(analyzeGoal('블로그 글 쓰기'), [mine, ...BUILTIN]).goal).toBe('내 블로그 글');
+    expect(exampleFor(analyzeGoal('블로그 글 쓰기'), BUILTIN).goal).not.toBe('글 한 편 쓰기');
     const buy = exampleFor(analyzeGoal('노트북 바꾸기'), BUILTIN);
     expect(buy.goal).toBe('새 운동화 사기');
-    expect(buy.answer).toContain('새 운동화 후보 3개 찾기');
-    expect(exampleFor(analyzeGoal('동네 봉사활동 시작하기'), BUILTIN).goal).toBe('방 정리하기');
+    expect(buy.answer).not.toMatch(/\d개/);
+    expect(exampleFor(analyzeGoal('동네 봉사활동 시작하기'), BUILTIN).goal).toBe('건강검진 받기');
+  });
+
+  it('예시 한 쌍은 요청 종류에 맞춘다', () => {
+    expect(exampleTurns({ kind: 'split', goal: 'x', path: [], step: 'y' }).user).toContain('나눌 단계');
+    expect(exampleTurns({ kind: 'more', goal: 'x', existing: [] }).user).toContain('이미 있는 단계');
+    expect(exampleTurns({ kind: 'goal', goal: 'x' }).user).toContain('목표: 건강검진 받기');
   });
 
   it('더 제안: 많이 진행됐으면 마무리 우선 지시', () => {

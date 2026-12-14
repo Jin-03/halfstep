@@ -16,22 +16,17 @@ function dropVague(list: StepDraft[]): StepDraft[] {
   return kept.length > 0 ? kept : list;
 }
 
-/** 첫 번째 리프 (깊이 우선) */
-function firstLeaf(list: StepDraft[]): StepDraft | undefined {
-  const d = list[0];
-  if (!d) return undefined;
-  return d.children?.length ? firstLeaf(d.children) : d;
-}
-
 export function refine(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
   const out = dropVague(structuredClone(drafts));
   if (req.kind === 'goal') {
-    const leaf = firstLeaf(out);
-    // 단계 성격에 맞는 패턴이 있을 때만 쪼갠다. 맞는 게 없으면 "필요한 것 챙기기 / 앞부분부터 시작하기" 같은
-    // 뜻 없는 하위 단계가 붙으므로 그대로 둔다.
-    if (leaf && (leaf.minutes ?? 0) > FIRST_STEP_MAX && SPLIT_PATTERNS.some((p) => p.match.test(leaf.title))) {
-      leaf.children = splitByPattern(leaf.title, leaf.minutes);
-      delete leaf.minutes;
+    // 최상위 첫 단계만 본다. 하위 단계를 또 나누면 3단계 깊이가 되고 "어휘 외우기 > 앞부분 25분 하기"처럼 어색해진다.
+    const first = out[0];
+    // 단계 성격에 맞고 자동으로 붙여도 되는 패턴이 있을 때만 쪼갠다. "만들기"처럼 뜻이 넓은 패턴은
+    // "시간표 만들기 > 재료와 도구 꺼내 두기"처럼 엉뚱해지므로 자동으로는 쓰지 않는다 (2026-12-14 비교).
+    const p = first && !first.children?.length ? SPLIT_PATTERNS.find((x) => x.match.test(first.title)) : undefined;
+    if (first && p && p.auto !== false && (first.minutes ?? 0) > FIRST_STEP_MAX) {
+      first.children = splitByPattern(first.title, first.minutes);
+      delete first.minutes;
     }
   }
   return out;

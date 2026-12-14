@@ -8,6 +8,7 @@ import type { StepDraft } from '../db/ops';
 import { parseOutline, splitTitleMinutes } from '../model/outline';
 import { describeAnalysis } from './analyze';
 import { DEFAULT_EXAMPLE } from './context';
+import { MORE_EXAMPLE, SPLIT_EXAMPLE } from './examples';
 import type { DecomposeRequest } from './types';
 
 export const LIMITS = {
@@ -25,12 +26,13 @@ export const SYSTEM_PROMPT = `너는 큰 목표를 지금 바로 실행할 수 �
 규칙:
 - 한국어로 답한다.
 - 각 단계는 "참고할 글 찾기"처럼 동사로 끝나는 짧은 행동이다. 20자 이내.
-- 첫 단계는 5~15분이면 끝나는, 지금 바로 시작할 수 있는 아주 작은 행동이다.
+- 첫 단계는 5~15분이면 끝나는, 지금 바로 시작할 수 있는 아주 작은 행동이다. 시험이나 자격증처럼 큰 목표도 첫 단계는 작게 시작한다.
+- 단계에는 이 목표의 대상(물건, 사람, 과목 이름)을 넣어 구체적으로 쓴다.
 - 목표를 이루려는 사람 본인이 할 행동만 적는다.
 - 목표 문장을 그대로 단계로 쓰지 않는다.
 - 추상적인 말("열심히 하기", "노력하기")은 쓰지 않는다.
-- "3개", "3줄" 같은 숫자는 꼭 필요할 때만 쓴다.
-- 예시는 형식만 참고한다. 단계는 이 목표에 맞게 새로 쓴다.
+- 단계에 개수를 붙이지 않는다("자료 3개 찾기"가 아니라 "자료 찾기"). 목표에 나온 숫자는 써도 된다.
+- 예시는 다른 목표의 답이다. 예시의 단계를 옮기지 말고 이 목표에 맞게 새로 쓴다.
 - 순서대로 실행할 수 있게 적는다.
 - JSON만 출력한다. 설명, 머리말, 코드 블록 표시는 쓰지 않는다.
 형식: {"steps":[{"title":"단계","substeps":["하위 단계"]}]}`;
@@ -77,7 +79,9 @@ export function buildUserPrompt(req: DecomposeRequest): string {
         `목표: ${req.goal}`,
         ...noteLines(req),
         ...analysisLines(req),
-        '3~7개 단계로 나눠라. 큰 단계에만 substeps를 2~4개 붙여라.' + (req.context?.analysis.deadline ? ' 마감에 맞춰 일정을 정하는 단계를 넣어라.' : ''),
+        '3~7개 단계로 나눠라. 큰 단계에만 substeps를 2~4개 붙여라.' +
+          (req.context?.analysis.deadline ? ' 마감에 맞춰 일정을 정하는 단계를 넣어라.' : '') +
+          ' 첫 단계는 15분 안에 끝나는 작은 행동으로 써라.',
       ].join('\n');
     case 'split':
       return [
@@ -97,6 +101,29 @@ export function buildUserPrompt(req: DecomposeRequest): string {
         '목표를 마치는 데 빠진 단계를 2~3개만 제안하라. 이미 있는 단계와 겹치면 안 된다. substeps는 쓰지 마라.',
       ].join('\n');
   }
+}
+
+/**
+ * 지시문 뒤에 보여 줄 예시 한 쌍(질문, 답). 요청 종류와 같은 종류의 예시를 쓴다:
+ * 목표 나누기는 목표와 가까운 유형 예시(decompose()가 만든 것), 쪼개기·더 제안은 각자의 예시.
+ */
+export function exampleTurns(req: DecomposeRequest): { user: string; assistant: string } {
+  if (req.kind === 'split') {
+    const e = SPLIT_EXAMPLE;
+    return {
+      user: buildUserPrompt({ kind: 'split', goal: e.goal, path: e.path, step: e.step }),
+      assistant: JSON.stringify({ steps: e.steps.map((title) => ({ title })) }),
+    };
+  }
+  if (req.kind === 'more') {
+    const e = MORE_EXAMPLE;
+    return {
+      user: buildUserPrompt({ kind: 'more', goal: e.goal, existing: e.existing }),
+      assistant: JSON.stringify({ steps: e.steps.map((title) => ({ title })) }),
+    };
+  }
+  const ex = req.context?.example ?? DEFAULT_EXAMPLE;
+  return { user: buildUserPrompt({ kind: 'goal', goal: ex.goal }), assistant: ex.answer };
 }
 
 /** 응답 형식을 강제할 수 있는 엔진용 JSON 스키마 */
@@ -337,16 +364,17 @@ function dropLeaks(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
 
 /**
  * 예시 답을 베꼈는지: 최상위 단계 절반 이상이 예시 단계와 같거나 예시 단계를 품고 있다("집 근처 쓰레기 버리기").
- * 예시가 이 목표와 같은 목표면 따지지 않는다.
+ * 예시가 이 목표와 같은 목표면 그 예시는 따지지 않는다.
  */
 function copiesExample(drafts: StepDraft[], req: DecomposeRequest): boolean {
   if (req.kind !== 'goal' || drafts.length < 2) return false;
   const ex = req.context?.example ?? DEFAULT_EXAMPLE;
   const goal = squash(req.goal);
-  const exGoal = squash(ex.goal);
-  if (goal.includes(exGoal) || exGoal.includes(goal)) return false;
-  const exTitles = [ex.answer, FEW_SHOT.assistant]
-    .flatMap((s) => (JSON.parse(s) as { steps: { title: string }[] }).steps.map((x) => squash(x.title)))
+  const sameGoal = (g: string) => goal.includes(squash(g)) || squash(g).includes(goal);
+  // 지금 보여 준 예시와 예전 고정 예시(방 정리). 예시가 이 목표와 같은 목표면 따지지 않는다.
+  const exTitles = [ex, { goal: '방 정리하기', answer: FEW_SHOT.assistant }]
+    .filter((e) => !sameGoal(e.goal))
+    .flatMap((e) => (JSON.parse(e.answer) as { steps: { title: string }[] }).steps.map((x) => squash(x.title)))
     .filter((t) => t.length >= 4);
   const hits = drafts.filter((d) => {
     const t = squash(d.title);

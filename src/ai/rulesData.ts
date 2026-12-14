@@ -263,6 +263,8 @@ export interface SplitPattern {
   parts: [string, number][];
   /** 예상 시간이 이보다 길면 시간 묶음(25분 단위)으로 나눈다 (공부·읽기처럼 분량이 있는 일) */
   chunkOver?: number;
+  /** false면 사용자가 "더 나누기"를 눌렀을 때만 쓰고, 결과 검사(refine)에서 자동으로 붙이지 않는다 */
+  auto?: boolean;
 }
 
 export const SPLIT_PATTERNS: SplitPattern[] = [
@@ -301,6 +303,7 @@ export const SPLIT_PATTERNS: SplitPattern[] = [
   },
   {
     match: /만들기|제작|그리기|짜기|준비하기/,
+    auto: false,
     parts: [
       ['재료와 도구 꺼내 두기', 0.15],
       ['뼈대 만들기', 0.4],

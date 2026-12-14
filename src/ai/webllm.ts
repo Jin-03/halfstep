@@ -1,21 +1,23 @@
 /**
  * WebLLM (브라우저 안에서 WebGPU로 도는 모델). 사용자가 AI 설정에서 받을 때만 쓰는 선택 엔진이다.
- * - 모델: Qwen3.5-4B [결정 2026-11-23, 모델 비교 결과]. 약 2.3GB, 사실상 PC용.
+ * - 모델: Gemma 4 E2B [결정 2026-12-14, 모델 비교 결과]. 약 2.7GB, GPU 메모리 약 3.4GB라 사실상 PC용.
+ *   (2026-11-23~12-14에는 Qwen3.5-4B. 그 모델을 받은 사용자는 다시 받을 때 옛 모델이 지워진다)
  * - WebLLM 코드는 크므로 받기·나누기를 할 때만 불러온다(import()). 받았는지는 설정(webllmModel)으로 안다.
  * - 모델은 워커에서 돈다(AI가 생각하는 동안 화면이 멈추지 않도록).
  * - 지시문·응답 형식·답 해석은 Chrome 내장 AI와 같은 prompt.ts를 쓴다.
  */
 import type { StepDraft } from '../db/ops';
 import { getSetting, setSetting } from '../db/settings';
-import { DEFAULT_EXAMPLE } from './context';
-import { buildUserPrompt, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
+import { buildUserPrompt, exampleTurns, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
 import type { Availability, DecomposeRequest, Engine } from './types';
 
 type WebLLM = typeof import('@mlc-ai/web-llm');
 export type LoadedModel = import('@mlc-ai/web-llm').WebWorkerMLCEngine;
 
 /** GPU가 16비트 연산(shader-f16)을 지원하면 앞의 것, 아니면 뒤의 것 */
-export const WEBLLM_MODELS = { f16: 'Qwen3.5-4B-q4f16_1-MLC', f32: 'Qwen3.5-4B-q4f32_1-MLC' } as const;
+export const WEBLLM_MODELS = { f16: 'gemma-4-E2B-it-q4f16_1-MLC', f32: 'gemma-4-E2B-it-q4f32_1-MLC' } as const;
+
+const isCurrentModel = (id: string) => (Object.values(WEBLLM_MODELS) as string[]).includes(id);
 
 /** 마지막으로 쓴 뒤 이 시간이 지나면 모델을 GPU 메모리에서 내린다 */
 const IDLE_UNLOAD_MS = 10 * 60 * 1000;
@@ -103,7 +105,7 @@ export interface WebllmAnswer {
 
 /** 지시문 + 목표와 가까운 예시 한 쌍 + 요청으로 한 번 묻는다 */
 export async function askModel(model: LoadedModel, req: DecomposeRequest, signal?: AbortSignal): Promise<WebllmAnswer> {
-  const ex = req.context?.example ?? DEFAULT_EXAMPLE;
+  const ex = exampleTurns(req);
   const onAbort = () => model.interruptGenerate();
   signal?.addEventListener('abort', onAbort);
   try {
@@ -111,8 +113,8 @@ export async function askModel(model: LoadedModel, req: DecomposeRequest, signal
     const reply = await model.chat.completions.create({
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: buildUserPrompt({ kind: 'goal', goal: ex.goal }) },
-        { role: 'assistant', content: ex.answer },
+        { role: 'user', content: ex.user },
+        { role: 'assistant', content: ex.assistant },
         { role: 'user', content: buildUserPrompt(req) },
       ],
       response_format: { type: 'json_object', schema: JSON.stringify(responseSchema(req)) },
@@ -184,21 +186,30 @@ async function pickModelId(): Promise<string> {
 
 export const webllmEngine: Engine = {
   id: 'webllm',
-  label: 'WebLLM (Qwen3.5-4B)',
-  description: '받아 두면 인터넷 없이 기기 안에서 동작하는 AI예요. PC 권장, 처음 한 번 약 2.3GB를 받아요.',
+  label: 'WebLLM (Gemma 4 E2B)',
+  description: '받아 두면 인터넷 없이 기기 안에서 동작하는 AI예요. PC 권장, 처음 한 번 약 2.7GB를 받아요.',
 
   async available(): Promise<Availability> {
     const gpu = await webgpuStatus();
     if (!gpu.ok) return { status: 'unsupported', reason: gpu.reason };
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
-    if (await getSetting('webllmModel')) return { status: 'ready' };
+    const saved = await getSetting('webllmModel');
+    if (saved && isCurrentModel(saved)) return { status: 'ready' };
+    if (saved) return { status: 'needs-download', reason: '더 나은 모델로 바뀌었어요. 다시 받으면 예전 모델은 지워져요.' };
     return { status: 'needs-download', reason: '모델을 받은 뒤에 쓸 수 있어요.' };
   },
 
   async download(onProgress, signal) {
     const id = await pickModelId();
+    const old = await getSetting('webllmModel');
     downloading = true;
     try {
+      // 예전 모델(Qwen3.5-4B)이 남아 있으면 먼저 지운다 (두 모델을 함께 두면 5GB가 넘는다)
+      if (old && old !== id) {
+        await unload();
+        await deleteModel(old);
+        await setSetting('webllmModel', null);
+      }
       await getModel(id, onProgress, signal);
       await setSetting('webllmModel', id);
       // 받기만 하고 GPU 메모리는 비워 둔다. 처음 나눌 때 다시 올린다(몇 초).
@@ -224,7 +235,7 @@ export const webllmEngine: Engine = {
 
   async decompose(req: DecomposeRequest, signal?: AbortSignal): Promise<StepDraft[]> {
     const id = await getSetting('webllmModel');
-    if (!id) throw new Error('WebLLM 모델을 받지 않았어요.');
+    if (!id || !isCurrentModel(id)) throw new Error('WebLLM 모델을 받지 않았어요.');
     const model = await getModel(id, undefined, signal);
     try {
       return (await askModel(model, req, signal)).drafts;

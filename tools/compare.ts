@@ -34,14 +34,40 @@ const GOALS = [
   '기타로 노래 한 곡 치기',
 ];
 
+/** 시험 요청: 목표 20개 + 메모 있는 목표, 쪼개기, 더 제안 (2026-12-14 추가) */
+const CASES: DecomposeRequest[] = [
+  ...GOALS.map((goal) => ({ kind: 'goal' as const, goal })),
+  { kind: 'goal', goal: '토익 900점 받기', note: '지금 750점이고 평일 저녁 30분만 시간이 있다' },
+  { kind: 'goal', goal: '고양이 입양 준비하기', note: '사료와 모래는 이미 샀다' },
+  { kind: 'goal', goal: '유튜브 첫 영상 올리기', note: '편집 프로그램은 써 본 적 없고 휴대폰만 있다' },
+  { kind: 'split', goal: '토익 900점 받기', path: [], step: '기출 문제 풀기' },
+  { kind: 'split', goal: '유튜브 첫 영상 올리기', path: [], step: '영상 편집하기' },
+  { kind: 'split', goal: '이력서 고쳐서 회사 3곳 지원하기', path: [], step: '이력서 고치기' },
+  { kind: 'more', goal: '고양이 입양 준비하기', existing: ['입양할 곳 알아보기', '사료와 모래 사기'] },
+  { kind: 'more', goal: '운전면허 필기시험 합격하기', existing: ['필기시험 문제집 앱 받기', '매일 문제 풀기', '모의고사 보기'], doneRatio: 0.7 },
+];
+
+/** 표의 행 이름 */
+function labelOf(req: DecomposeRequest): string {
+  const note = req.note ? ` (메모: ${req.note})` : '';
+  if (req.kind === 'split') return `[쪼개기] ${req.goal} > ${req.step}`;
+  if (req.kind === 'more') return `[더 제안] ${req.goal} (있음: ${req.existing.join(', ')})`;
+  return req.goal + note;
+}
+
 const CANDIDATES = [
   { id: 'Qwen3.5-0.8B-q4f16_1-MLC', checked: false },
-  { id: 'Qwen3.5-2B-q4f16_1-MLC', checked: true },
+  { id: 'Qwen3.5-2B-q4f16_1-MLC', checked: false },
   { id: 'Qwen3.5-4B-q4f16_1-MLC', checked: true },
   { id: 'Qwen3-0.6B-q4f16_1-MLC', checked: false },
   { id: 'Qwen3-1.7B-q4f16_1-MLC', checked: false },
   { id: 'Qwen3-4B-q4f16_1-MLC', checked: false },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', checked: false },
+  // 2026-12-14 후보: 아직 비교하지 않은 모델
+  { id: 'gemma-4-E2B-it-q4f16_1-MLC', checked: false },
+  { id: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', checked: false },
+  { id: 'MiniCPM5-2B-q4f16_1-MLC', checked: false },
+  { id: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', checked: false },
 ];
 
 interface GoalResult {
@@ -80,15 +106,16 @@ async function storageMB(): Promise<number> {
   return (e.usage ?? 0) / 1024 / 1024;
 }
 
-async function requestFor(goal: string): Promise<DecomposeRequest> {
-  const req: DecomposeRequest = { kind: 'goal', goal };
+async function requestFor(c: DecomposeRequest): Promise<DecomposeRequest> {
+  const req = { ...c };
   return { ...req, context: await makeContext(req) };
 }
 
 async function runRules(): Promise<RunResult> {
   const run: RunResult = { id: '기본 규칙', goals: [] };
-  for (const goal of GOALS) {
-    const req = await requestFor(goal);
+  for (const c of CASES) {
+    const goal = labelOf(c);
+    const req = await requestFor(c);
     const t = performance.now();
     const drafts = refine(rulesPlan(req, req.context!).drafts, req);
     run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: drafts.length > 0, drafts });
@@ -103,9 +130,10 @@ async function runChrome(): Promise<RunResult> {
     run.error = `${a.status}: ${a.reason ?? ''}`;
     return run;
   }
-  for (const [i, goal] of GOALS.entries()) {
-    status(`Chrome 내장 AI: ${i + 1}/${GOALS.length} ${goal}`);
-    const req = await requestFor(goal);
+  for (const [i, c] of CASES.entries()) {
+    const goal = labelOf(c);
+    status(`Chrome 내장 AI: ${i + 1}/${CASES.length} ${goal}`);
+    const req = await requestFor(c);
     const t = performance.now();
     try {
       const d = await chromeEngine.decompose(req);
@@ -127,9 +155,10 @@ async function runModel(id: string): Promise<RunResult> {
     const model = await loadModel(id, (p, text) => status(`${id}: ${Math.round(p * 100)}% ${text}`));
     run.loadMs = Math.round(performance.now() - t0);
     run.storageDeltaMB = Math.round((await storageMB()) - before);
-    for (const [i, goal] of GOALS.entries()) {
-      status(`${id}: ${i + 1}/${GOALS.length} ${goal}`);
-      const req = await requestFor(goal);
+    for (const [i, c] of CASES.entries()) {
+      const goal = labelOf(c);
+      status(`${id}: ${i + 1}/${CASES.length} ${goal}`);
+      const req = await requestFor(c);
       const t = performance.now();
       try {
         const a = await askModel(model, req);
@@ -164,7 +193,7 @@ function render() {
       return `<th>${r.id}<div class="meta">읽힌 답 ${ok}/${r.goals.length} · 평균 ${avg}초${r.loadMs !== undefined ? ` · 불러오기 ${Math.round(r.loadMs / 1000)}초` : ''}${r.storageDeltaMB ? ` · +${r.storageDeltaMB}MB` : ''}</div>${r.error ? `<div class="fail">${r.error}</div>` : ''}</th>`;
     })
     .join('')}</tr>`;
-  const rows = GOALS.map((goal) => {
+  const rows = CASES.map(labelOf).map((goal) => {
     const cells = runs
       .map((r) => {
         const g = r.goals.find((x) => x.goal === goal);

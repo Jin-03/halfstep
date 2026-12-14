@@ -1,0 +1,31 @@
+Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36
+GPU: qualcomm adreno-7xx
+maxStorageBufferBindingSize: 128MB
+maxBufferSize: 2048MB
+shader-f16: 있음
+저장 공간: 24MB 사용 / 10264MB 가능
+LiteRT-LM 0.20.1
+
+[0.0s] 기기 정보
+Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36
+GPU: qualcomm adreno-7xx
+maxStorageBufferBindingSize: 128MB
+maxBufferSize: 2048MB
+shader-f16: 있음
+저장 공간: 24MB 사용 / 10264MB 가능
+LiteRT-LM 0.20.1
+[4.9s] 저장소 유지 요청: true
+[4.9s] LiteRT-LM 불러오는 중
+[6.0s] LiteRT-LM 불러옴
+[6.7s] 받을 주소: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/21e64a36ab9a90a19e4619e64f77a6fc786dad7a/gemma-4-E2B-it-gpu.litertlm
+[25.8s] 받기 오류: TypeError: network error
+[47.5s] 저장소 유지 요청: true
+[48.0s] 받을 주소: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/21e64a36ab9a90a19e4619e64f77a6fc786dad7a/gemma-4-E2B-it-gpu.litertlm
+[311.1s] 받기 끝: 2232MB, 262초
+[318.3s] 켜기 시작 (실행 방식: 자동)
+[328.8s] 켜짐: 10.5초, 실행 방식 번호 1
+[338.2s] 목표 "토익 800점 받기" → 7.5초, 첫 글자 1.1초 · 읽기 412토큰/초 · 쓰기 12.5토큰/초
+```json
+{"steps":[{"title":"현재 토익 점수 진단하기"},{"title":"목표 점수 달성을 위한 학습 계획 세우기"},{"title":"취약 파트별 집중 학습 자료 찾기"},{"title":"매일 정해진 분량만큼 토익 문제 풀기"},{"title":"모의고사로 실전 감각 익히기"}]}
+```
+

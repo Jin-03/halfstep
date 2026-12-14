@@ -12,11 +12,12 @@ export type StepSource =
 export type AiEngineId =
   | 'chrome' // 웹: Chrome 내장 AI
   | 'webllm' // 웹: WebLLM (선택해서 받기)
+  | 'litert' // 웹: LiteRT-LM (선택해서 받기, 휴대폰용)
   | 'gemini-nano' // 앱: Android 시스템의 Gemini Nano
   | 'native'; // 앱: 기기 내 AI (MediaPipe)
 
 export const STEP_SOURCES: readonly StepSource[] = ['ai', 'rules', 'template', 'manual', 'legacy'];
-export const AI_ENGINES: readonly AiEngineId[] = ['chrome', 'webllm', 'gemini-nano', 'native'];
+export const AI_ENGINES: readonly AiEngineId[] = ['chrome', 'webllm', 'litert', 'gemini-nano', 'native'];
 
 /** 단계의 출처: 방법 + (AI면) 엔진 */
 export interface StepOrigin {
@@ -116,7 +117,8 @@ export type SettingKey =
   | 'pinnedGoalId'
   | 'celebration'
   | 'webllmModel'
-  | 'webllmDiag';
+  | 'webllmDiag'
+  | 'litertModel';
 
 export interface Setting {
   key: SettingKey;

@@ -167,7 +167,7 @@ export function AiSettings() {
       </details>
 
       <p className="hint small">
-        모델은 받을 때만 인터넷을 써요. 목표와 단계 내용은 기기 밖으로 나가지 않아요. 휴대폰에서는 보통 기본 규칙으로 동작해요.
+        모델은 받을 때만 인터넷을 써요. 목표와 단계 내용은 기기 밖으로 나가지 않아요. 휴대폰에서는 LiteRT-LM을 받아 쓸 수 있어요.
       </p>
     </article>
   );

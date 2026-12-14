@@ -1,6 +1,6 @@
 /**
  * 분해 엔진 선택과 실행.
- * - 웹(PWA): Chrome 내장 AI → WebLLM(받아 둔 경우만) → 기본 규칙
+ * - 웹(PWA): Chrome 내장 AI → LiteRT-LM·WebLLM(받아 둔 경우만) → 기본 규칙
  * - 앱(6단계): Gemini Nano → 기기 내 모델 → 기본 규칙  (ENGINES 앞에 추가)
  * AI가 실패하거나, 너무 오래 걸리거나, 읽을 수 없는 답을 내면 기본 규칙으로 넘어가고 그 이유를 알려 준다.
  */
@@ -9,6 +9,7 @@ import type { StepOrigin } from '../db/schema';
 import { getSetting } from '../db/settings';
 import { describeAnalysis } from './analyze';
 import { chromeEngine } from './chrome';
+import { litertEngine } from './litert';
 import { webllmEngine } from './webllm';
 import { makeContext } from './context';
 import { refine } from './refine';
@@ -16,7 +17,7 @@ import { rulesEngine, rulesPlan } from './rules';
 import { EngineUnavailableError, originOf, type DecomposeRequest, type Engine } from './types';
 import { josa } from '../ui/format';
 
-export const ENGINES: readonly Engine[] = [chromeEngine, webllmEngine, rulesEngine];
+export const ENGINES: readonly Engine[] = [chromeEngine, litertEngine, webllmEngine, rulesEngine];
 
 export const AI_TIMEOUT_MS = 60_000;
 

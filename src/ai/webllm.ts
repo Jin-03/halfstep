@@ -23,6 +23,9 @@ const isCurrentModel = (id: string) => (Object.values(WEBLLM_MODELS) as string[]
 
 const MODEL_GONE = '받아 둔 WebLLM 모델이 기기에서 지워졌어요. AI 설정에서 다시 받아 주세요.';
 
+/** Gemma 4 E2B(MLC)가 한 번에 묶는 GPU 버퍼 크기. 휴대폰(128MB)은 모자라 LiteRT-LM을 쓴다 */
+const NEEDED_BINDING = 201_326_592;
+
 /** WebLLM이 쓰는 Cache Storage 이름들 */
 const WEBLLM_CACHES = ['webllm/model', 'webllm/config', 'webllm/wasm'];
 
@@ -42,17 +45,17 @@ const abortError = () => new DOMException('멈췄어요', 'AbortError');
 
 // ───────────── WebGPU ─────────────
 
-type GpuStatus = { ok: true; f16: boolean } | { ok: false; reason: string };
+type GpuStatus = { ok: true; f16: boolean; maxBinding: number } | { ok: false; reason: string };
 let gpuStatus: Promise<GpuStatus> | null = null;
 
 /** WebGPU를 쓸 수 있는지. 없으면 이유를 돌려준다 (한 번만 확인) */
 export function webgpuStatus(): Promise<GpuStatus> {
   return (gpuStatus ??= (async (): Promise<GpuStatus> => {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;
+    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string>; limits: { maxStorageBufferBindingSize: number } } | null> } }).gpu;
     if (!gpu) return { ok: false, reason: '이 브라우저는 WebGPU를 지원하지 않아요. 데스크톱 Chrome이나 Edge에서 쓸 수 있어요.' };
     const adapter = await gpu.requestAdapter().catch(() => null);
     if (!adapter) return { ok: false, reason: '이 기기의 GPU를 쓸 수 없어요.' };
-    return { ok: true, f16: adapter.features.has('shader-f16') };
+    return { ok: true, f16: adapter.features.has('shader-f16'), maxBinding: adapter.limits.maxStorageBufferBindingSize };
   })());
 }
 
@@ -304,6 +307,7 @@ export const webllmEngine: Engine = {
   async available(): Promise<Availability> {
     const gpu = await webgpuStatus();
     if (!gpu.ok) return { status: 'unsupported', reason: gpu.reason };
+    if (gpu.maxBinding < NEEDED_BINDING) return { status: 'unsupported', reason: '이 기기는 GPU 한도가 작아 쓸 수 없어요. LiteRT-LM을 써 주세요.' };
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
     const saved = await getSetting('webllmModel');
     // 브라우저가 저장 공간을 정리하거나 사용자가 사이트 데이터를 지우면 모델이 사라질 수 있다.

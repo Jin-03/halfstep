@@ -15,6 +15,15 @@ export interface SettingValues {
   webllmModel: string | null;
   /** WebLLM 모델을 마지막으로 메모리에 올려 본 기록 (휴대폰 등에서 실패 원인을 찾으려고) */
   webllmDiag: WebllmDiag | null;
+  /** 다 받아 둔 LiteRT-LM 모델 파일 (기기 안 OPFS). null이면 받지 않음 */
+  litertModel: LitertModel | null;
+}
+
+export interface LitertModel {
+  /** OPFS 안 파일 이름 */
+  file: string;
+  /** 바이트 수 (파일이 온전한지 확인용) */
+  size: number;
 }
 
 export interface WebllmDiag {
@@ -38,6 +47,7 @@ const DEFAULTS: SettingValues = {
   celebration: true,
   webllmModel: null,
   webllmDiag: null,
+  litertModel: null,
 };
 
 export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValues[K]> {

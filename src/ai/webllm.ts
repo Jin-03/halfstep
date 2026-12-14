@@ -9,7 +9,7 @@
 import type { StepDraft } from '../db/ops';
 import { getSetting, setSetting } from '../db/settings';
 import { buildUserPrompt, exampleTurns, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
-import type { Availability, DecomposeRequest, Engine } from './types';
+import { EngineUnavailableError, type Availability, type DecomposeRequest, type Engine } from './types';
 
 type WebLLM = typeof import('@mlc-ai/web-llm');
 export type LoadedModel = import('@mlc-ai/web-llm').WebWorkerMLCEngine;
@@ -18,6 +18,14 @@ export type LoadedModel = import('@mlc-ai/web-llm').WebWorkerMLCEngine;
 export const WEBLLM_MODELS = { f16: 'gemma-4-E2B-it-q4f16_1-MLC', f32: 'gemma-4-E2B-it-q4f32_1-MLC' } as const;
 
 const isCurrentModel = (id: string) => (Object.values(WEBLLM_MODELS) as string[]).includes(id);
+
+const MODEL_GONE = '받아 둔 WebLLM 모델이 기기에서 지워졌어요. AI 설정에서 다시 받아 주세요.';
+
+/** WebLLM 모델 캐시가 있는지 (Cache Storage 이름만 본다). Cache API가 없으면 있다고 본다 */
+async function modelCacheExists(): Promise<boolean> {
+  if (typeof caches === 'undefined') return true;
+  return caches.has('webllm/model');
+}
 
 /** 마지막으로 쓴 뒤 이 시간이 지나면 모델을 GPU 메모리에서 내린다 */
 const IDLE_UNLOAD_MS = 10 * 60 * 1000;
@@ -194,6 +202,11 @@ export const webllmEngine: Engine = {
     if (!gpu.ok) return { status: 'unsupported', reason: gpu.reason };
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
     const saved = await getSetting('webllmModel');
+    // 브라우저가 저장 공간을 정리하거나 사용자가 사이트 데이터를 지우면 모델이 사라질 수 있다.
+    // 그때 "받아 둠"으로 보고 나누면 2.7GB를 몰래 다시 받게 되므로, 캐시가 있는지 가볍게 본다 (WebLLM 코드는 불러오지 않음).
+    if (saved && isCurrentModel(saved) && !(await modelCacheExists())) {
+      return { status: 'needs-download', reason: MODEL_GONE };
+    }
     if (saved && isCurrentModel(saved)) return { status: 'ready' };
     if (saved) return { status: 'needs-download', reason: '더 나은 모델로 바뀌었어요. 다시 받으면 예전 모델은 지워져요.' };
     return { status: 'needs-download', reason: '모델을 받은 뒤에 쓸 수 있어요.' };
@@ -229,6 +242,8 @@ export const webllmEngine: Engine = {
   async warmup(signal) {
     const id = await getSetting('webllmModel');
     if (!id) throw new Error('WebLLM 모델을 받지 않았어요.');
+    // 메모리에 올리기 전에 실제로 받아져 있는지 본다. 없으면 몰래 받지 않고 기본 규칙으로 넘어간다.
+    if (current?.id !== id && !(await isModelCached(id))) throw new EngineUnavailableError(MODEL_GONE);
     await getModel(id, undefined, signal);
     touchIdle();
   },

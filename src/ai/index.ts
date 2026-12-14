@@ -13,7 +13,7 @@ import { webllmEngine } from './webllm';
 import { makeContext } from './context';
 import { refine } from './refine';
 import { rulesEngine, rulesPlan } from './rules';
-import { originOf, type DecomposeRequest, type Engine } from './types';
+import { EngineUnavailableError, originOf, type DecomposeRequest, type Engine } from './types';
 import { josa } from '../ui/format';
 
 export const ENGINES: readonly Engine[] = [chromeEngine, webllmEngine, rulesEngine];
@@ -150,7 +150,9 @@ async function decomposeOnce(
     if (signal?.aborted) throw new DOMException('멈췄어요', 'AbortError');
     console.warn(`[${engine.id}] 실패, 기본 규칙 사용`, err);
     return viaRules(
-      err instanceof TimeoutError
+      err instanceof EngineUnavailableError
+        ? err.message
+        : err instanceof TimeoutError
         ? `${josa(engine.label, '이')} 너무 오래 걸렸어요.`
         : `${engine.label} 실행 중 문제가 생겼어요.`,
     );

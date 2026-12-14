@@ -59,6 +59,9 @@ export interface Engine {
   decompose(req: DecomposeRequest, signal?: AbortSignal): Promise<StepDraft[]>;
 }
 
+/** 엔진을 지금 쓸 수 없는 이유를 사용자에게 그대로 보여 줄 오류 (예: 받아 둔 모델이 지워짐) */
+export class EngineUnavailableError extends Error {}
+
 /** 이 엔진이 만든 단계에 기록할 출처 */
 export function originOf(engine: Engine): StepOrigin {
   return engine.id === 'rules' ? { source: 'rules' } : { source: 'ai', engine: engine.id };

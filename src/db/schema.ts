@@ -115,7 +115,8 @@ export type SettingKey =
   | 'persistGranted'
   | 'pinnedGoalId'
   | 'celebration'
-  | 'webllmModel';
+  | 'webllmModel'
+  | 'webllmDiag';
 
 export interface Setting {
   key: SettingKey;

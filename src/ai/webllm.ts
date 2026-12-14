@@ -1,6 +1,7 @@
 /**
  * WebLLM (브라우저 안에서 WebGPU로 도는 모델). 사용자가 AI 설정에서 받을 때만 쓰는 선택 엔진이다.
- * - 모델: Gemma 4 E2B [결정 2026-12-14, 모델 비교 결과]. 약 2.7GB, GPU 메모리 약 3.4GB라 사실상 PC용.
+ * - 모델: Gemma 4 E2B [결정 2026-12-14, 모델 비교 결과]. 약 2.7GB, GPU 메모리 약 3.4GB.
+ *   휴대폰(갤럭시 S23 Ultra)에서 받은 뒤 실행에 실패해 원인을 찾는 중 → 메모리에 올릴 때마다 진단 기록(webllmDiag)을 남긴다.
  *   (2026-11-23~12-14에는 Qwen3.5-4B. 그 모델을 받은 사용자는 다시 받을 때 옛 모델이 지워진다)
  * - WebLLM 코드는 크므로 받기·나누기를 할 때만 불러온다(import()). 받았는지는 설정(webllmModel)으로 안다.
  * - 모델은 워커에서 돈다(AI가 생각하는 동안 화면이 멈추지 않도록).
@@ -8,7 +9,7 @@
  */
 import type { StepDraft } from '../db/ops';
 import { HalfStepError } from '../db/ops';
-import { getSetting, setSetting } from '../db/settings';
+import { getSetting, setSetting, type WebllmDiag } from '../db/settings';
 import { buildUserPrompt, exampleTurns, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
 import { EngineUnavailableError, type Availability, type DecomposeRequest, type Engine } from './types';
 
@@ -24,16 +25,6 @@ const MODEL_GONE = '받아 둔 WebLLM 모델이 기기에서 지워졌어요. AI
 
 /** WebLLM이 쓰는 Cache Storage 이름들 */
 const WEBLLM_CACHES = ['webllm/model', 'webllm/config', 'webllm/wasm'];
-
-/**
- * 휴대폰인지. Gemma 4 E2B는 GPU 메모리를 약 3.4GB 써서 휴대폰에서는 받은 뒤 메모리에 올리지 못했다
- * (2026-12-14 사용자 Android 휴대폰). 설계 문서의 기준("안 되면 휴대폰에서는 WebLLM을 숨긴다")대로 쓰지 않는다.
- */
-function isMobileDevice(): boolean {
-  const uaData = (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData;
-  if (typeof uaData?.mobile === 'boolean') return uaData.mobile;
-  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-}
 
 /** WebLLM 모델 캐시가 있는지 (Cache Storage 이름만 본다). Cache API가 없으면 있다고 본다 */
 async function modelCacheExists(): Promise<boolean> {
@@ -63,6 +54,103 @@ export function webgpuStatus(): Promise<GpuStatus> {
     if (!adapter) return { ok: false, reason: '이 기기의 GPU를 쓸 수 없어요.' };
     return { ok: true, f16: adapter.features.has('shader-f16') };
   })());
+}
+
+// ───────────── 진단 기록 ─────────────
+
+const shortError = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 200);
+
+/** 기기·브라우저·GPU 정보 (진단용). 기기 밖으로 보내지 않고 화면에만 보여 준다 */
+export async function deviceReport(modelId?: string): Promise<string> {
+  const lines: string[] = [];
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    userAgentData?: { getHighEntropyValues(h: string[]): Promise<Record<string, unknown>> };
+    gpu?: { requestAdapter(): Promise<GpuAdapterLike | null> };
+  };
+  try {
+    const hi = await nav.userAgentData?.getHighEntropyValues(['model', 'platform', 'platformVersion', 'fullVersionList']);
+    if (hi) {
+      const browsers = (hi.fullVersionList as { brand: string; version: string }[] | undefined)?.map((b) => `${b.brand} ${b.version}`).join(', ');
+      lines.push(`기기: ${hi.model || '?'} / ${hi.platform} ${hi.platformVersion}`, `브라우저: ${browsers}`);
+    } else lines.push(`UA: ${navigator.userAgent}`);
+  } catch {
+    lines.push(`UA: ${navigator.userAgent}`);
+  }
+  lines.push(`기기 메모리(대략): ${nav.deviceMemory ?? '?'}GB`);
+  try {
+    const est = await navigator.storage?.estimate();
+    if (est) lines.push(`저장 공간: 사용 ${mb(est.usage)} / 허용 ${mb(est.quota)}`);
+  } catch { /* 없으면 넘어감 */ }
+  try {
+    const adapter = await nav.gpu?.requestAdapter();
+    if (!adapter) lines.push('GPU: WebGPU 어댑터 없음');
+    else {
+      const info = adapter.info;
+      if (info) lines.push(`GPU: ${[info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' / ') || '?'}`);
+      lines.push(`shader-f16: ${adapter.features.has('shader-f16') ? '있음' : '없음'}`);
+      const l = adapter.limits;
+      lines.push(
+        `maxBufferSize: ${mb(l.maxBufferSize)}`,
+        `maxStorageBufferBindingSize: ${mb(l.maxStorageBufferBindingSize)}`,
+        `maxComputeWorkgroupStorageSize: ${l.maxComputeWorkgroupStorageSize}`,
+        `maxStorageBuffersPerShaderStage: ${l.maxStorageBuffersPerShaderStage}`,
+        `maxComputeInvocationsPerWorkgroup: ${l.maxComputeInvocationsPerWorkgroup}`,
+      );
+    }
+  } catch (err) {
+    lines.push(`GPU 정보 읽기 실패: ${shortError(err)}`);
+  }
+  if (modelId) {
+    lines.push(`모델: ${modelId}`);
+    try {
+      const rec = (await loadLib()).prebuiltAppConfig.model_list.find((m) => m.model_id === modelId);
+      if (rec) lines.push(`모델이 필요로 하는 것: GPU 메모리 ${Math.round(rec.vram_required_MB ?? 0)}MB, 버퍼 ${mb(rec.buffer_size_required_bytes)}${rec.required_features?.length ? `, 기능 ${rec.required_features.join(',')}` : ''}`);
+    } catch { /* 없으면 넘어감 */ }
+  }
+  return lines.join('\n');
+}
+
+interface GpuAdapterLike {
+  features: Set<string>;
+  limits: Record<string, number>;
+  info?: { vendor?: string; architecture?: string; device?: string; description?: string };
+}
+
+const mb = (n?: number) => (typeof n === 'number' ? `${Math.round(n / 1024 / 1024)}MB` : '?');
+
+/**
+ * 모델을 메모리에 올리는 동안의 기록. 시작할 때 running으로 저장해 두므로,
+ * 도중에 휴대폰이 탭을 끝내 페이지가 다시 시작되면 running이 남아 그 사실을 알 수 있다.
+ */
+function startDiag(modelId: string) {
+  let diag: WebllmDiag = { status: 'running', at: Date.now(), modelId, progress: '', device: '' };
+  let lastSave = 0;
+  let dropped = false;
+  const save = () => (dropped ? Promise.resolve() : setSetting('webllmDiag', diag).catch(() => {}));
+  void deviceReport(modelId).then((device) => {
+    diag = { ...diag, device };
+    void save();
+  });
+  return {
+    progress(text: string) {
+      diag = { ...diag, progress: text };
+      // 너무 자주 저장하지 않는다 (1초에 한 번)
+      if (Date.now() - lastSave > 1000) {
+        lastSave = Date.now();
+        void save();
+      }
+    },
+    end(result: 'ok' | 'failed' | 'aborted', err?: unknown) {
+      if (result === 'aborted') {
+        dropped = true;
+        return void setSetting('webllmDiag', null).catch(() => {});
+      }
+      const stack = err instanceof Error && err.stack ? `\n${err.stack.split('\n').slice(0, 4).join('\n')}` : '';
+      diag = { ...diag, status: result, ...(err !== undefined ? { error: shortError(err) + stack } : {}) };
+      void save();
+    },
+  };
 }
 
 // ───────────── 모델 받기·불러오기 ─────────────
@@ -166,8 +254,10 @@ function getModel(id: string, onProgress?: (ratio: number) => void, signal?: Abo
   if (!current || current.id !== id) {
     void unload();
     const ctrl = new AbortController();
-    const model = loadModel(id, (r) => onProgress?.(r), ctrl.signal);
+    const diag = startDiag(id);
+    const model = loadModel(id, (r, text) => { onProgress?.(r); diag.progress(text); }, ctrl.signal);
     current = { id, model, ctrl };
+    model.then(() => diag.end('ok'), (err) => diag.end(ctrl.signal.aborted ? 'aborted' : 'failed', err));
     model.catch(() => {
       if (current?.model === model) current = null;
     });
@@ -212,7 +302,6 @@ export const webllmEngine: Engine = {
   description: '받아 두면 인터넷 없이 기기 안에서 동작하는 AI예요. PC 권장, 처음 한 번 약 2.7GB를 받아요.',
 
   async available(): Promise<Availability> {
-    if (isMobileDevice()) return { status: 'unsupported', reason: '휴대폰은 메모리가 부족해 쓸 수 없어요. PC에서 써 주세요.' };
     const gpu = await webgpuStatus();
     if (!gpu.ok) return { status: 'unsupported', reason: gpu.reason };
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
@@ -242,9 +331,9 @@ export const webllmEngine: Engine = {
         await getModel(id, onProgress, signal);
       } catch (err) {
         if (signal?.aborted) throw err;
-        // 받기는 끝났는데 GPU 메모리에 올리지 못한 경우가 많다 (메모리 부족). 받은 파일은 남으므로 지우는 길을 알려 준다.
+        // 받기나 GPU 메모리에 올리기에 실패. 자세한 내용은 진단 기록(webllmDiag)에 남는다.
         console.error(err);
-        throw new HalfStepError('모델을 받았지만 이 기기에서 실행하지 못했어요. 메모리가 부족할 수 있어요. 저장 공간을 비우려면 “받은 파일 지우기”를 누르세요.');
+        throw new HalfStepError(`모델을 실행하지 못했어요: ${shortError(err)} 아래 “진단 정보”를 확인해 주세요.`);
       }
       await setSetting('webllmModel', id);
       // 받기만 하고 GPU 메모리는 비워 둔다. 처음 나눌 때 다시 올린다(몇 초).

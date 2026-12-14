@@ -119,8 +119,9 @@ describe('지시문을 되돌려 준 답 거르기', () => {
     const gift = { kind: 'goal' as const, goal: '다음 주까지 부모님 생신 선물 사기' };
     const req = { ...gift, context: contextFor(gift) };
     expect(parseAnswer('{"steps":[{"title":"사기·고르기·대상 부모님 생신 선물 사기"},{"title":"마감 다음 주 마감일 정하기"}]}', req)).toEqual([]);
-    const titles = parseAnswer('{"steps":[{"title":"다음 주까지 부모님 생신 선물 사기"},{"title":"예산 정하기","substeps":["목표치를 3~7개로 나누기","가격 비교하기"]}]}', req);
-    expect(titles).toEqual([{ title: '예산 정하기', children: [{ title: '가격 비교하기', minutes: 15 }] }]);
+    // 목표 나누기는 길잡이만 받으므로 하위 단계는 버린다
+    const titles = parseAnswer('{"steps":[{"title":"다음 주까지 부모님 생신 선물 사기"},{"title":"목표치를 3~7개로 나누기"},{"title":"예산 정하기","substeps":["가격 비교하기"]}]}', req);
+    expect(titles).toEqual([{ title: '예산 정하기', minutes: 5 }]);
     const volunteer = { kind: 'goal' as const, goal: '동네 봉사활동 시작하기' };
     const copied = '{"steps":[{"title":"집 근처 쓰레기봉투 찾기"},{"title":"집 근처 눈에 보이는 쓰레기 버리기"},{"title":"집 근처 바닥 닦기"}]}';
     expect(parseAnswer(copied, { ...volunteer, context: contextFor(volunteer) })).toEqual([]);
@@ -145,13 +146,14 @@ describe('지시문', () => {
     expect(buildUserPrompt({ kind: 'goal', goal: '이사' })).toContain('목표: 이사');
     const split = buildUserPrompt({ kind: 'split', goal: '글', step: '초안', path: ['쓰기'] });
     expect(split).toContain('쓰기 > 초안');
-    expect(split).toContain('substeps는 쓰지 마라');
+    expect(split).toContain('첫 행동은 5~15분');
+    expect(buildUserPrompt({ kind: 'goal', goal: '이사' })).toContain('큰 흐름');
     const more = buildUserPrompt({ kind: 'more', goal: '글', existing: ['a', 'b'] });
     expect(more).toContain('- a\n- b');
   });
 
-  it('쪼개기·더 제안 스키마에는 substeps가 없다', () => {
-    expect(JSON.stringify(responseSchema({ kind: 'goal', goal: 'x' }))).toContain('substeps');
+  it('스키마에는 substeps가 없다 (목표 나누기도 길잡이만)', () => {
+    expect(JSON.stringify(responseSchema({ kind: 'goal', goal: 'x' }))).not.toContain('substeps');
     expect(JSON.stringify(responseSchema({ kind: 'more', goal: 'x', existing: [] }))).not.toContain('substeps');
   });
 });
@@ -315,10 +317,25 @@ describe('엔진 선택과 기본 규칙으로 넘어가기', () => {
     const phases: string[] = [];
     const onPhase = (p: { stage: string }) => phases.push(p.stage);
     await decompose({ kind: 'goal', goal: 'x' }, undefined, { engines: [fake({ warmup: async () => {} }), rulesEngine], onPhase });
-    expect(phases).toEqual(['preparing', 'thinking']);
+    // 길잡이 한 번, 첫 흐름 나누기 한 번
+    expect(phases).toEqual(['preparing', 'thinking', 'preparing', 'thinking']);
     phases.length = 0;
     await decompose({ kind: 'goal', goal: 'x' }, undefined, { engines: [rulesEngine], onPhase });
     expect(phases).toEqual([]);
+  });
+
+  it('목표 나누기: AI 길잡이 → 첫 흐름만 AI로 쪼개고 나머지는 제목만', async () => {
+    const engine = fake({
+      decompose: async (req) =>
+        req.kind === 'goal'
+          ? [{ title: '실력 확인하기', minutes: 30 }, { title: '약한 파트 고르기', minutes: 10 }]
+          : [{ title: '모의고사 앱 설치하기', minutes: 5 }, { title: '파트 1 풀어 보기', minutes: 10 }],
+    });
+    const r = await decompose({ kind: 'goal', goal: '토익 900점 받기' }, undefined, { engines: [engine, rulesEngine] });
+    expect(r.drafts).toEqual([
+      { title: '실력 확인하기', children: [{ title: '모의고사 앱 설치하기', minutes: 5 }, { title: '파트 1 풀어 보기', minutes: 10 }] },
+      { title: '약한 파트 고르기' },
+    ]);
   });
 
   it('기본 규칙을 고르면 AI가 있어도 규칙', async () => {

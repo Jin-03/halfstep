@@ -72,23 +72,56 @@ function withTimeout<T>(p: Promise<T>, ms: number, ctrl: AbortController): Promi
   });
 }
 
+type DecomposeOpts = { engines?: readonly Engine[]; timeoutMs?: number; onPhase?: (phase: AiPhase) => void };
+
 /**
  * 고른 엔진으로 나누고, 안 되면 기본 규칙으로.
  * 사용자가 멈추면(signal) AbortError를 그대로 던진다.
+ *
+ * 목표 나누기는 두 번에 나눠 묻는다 [결정 2026-12-14, 길잡이]:
+ * 1) 길잡이: 큰 흐름 3~5개 (하위 단계 없음)
+ * 2) 첫 흐름만 쪼개기 요청으로 작은 행동으로 나눈다.
+ * 나머지 흐름은 그 흐름에 도착했을 때 사용자가 "작게 나누기"를 눌러 나눈다.
  */
-export async function decompose(
-  req: DecomposeRequest,
-  signal?: AbortSignal,
-  opts: { engines?: readonly Engine[]; timeoutMs?: number; onPhase?: (phase: AiPhase) => void } = {},
-): Promise<DecomposeResult> {
-  const { engine, reason } = await pickEngine(opts.engines);
+export async function decompose(req: DecomposeRequest, signal?: AbortSignal, opts: DecomposeOpts = {}): Promise<DecomposeResult> {
   // 목표 분석·템플릿·맞춤 예시를 한 번 만들어 모든 엔진이 함께 쓴다.
   const full = { ...req, context: req.context ?? (await makeContext(req)) };
+  const result = await decomposeOnce(full, signal, opts);
+  if (full.kind !== 'goal' || result.origin.source !== 'ai') return result;
+
+  const [first, ...rest] = result.drafts;
+  if (!first || first.children?.length) return result;
+  const split = await decomposeOnce(
+    { kind: 'split', goal: full.goal, note: full.note, step: first.title, minutes: first.minutes, path: [], context: full.context },
+    signal,
+    opts,
+  );
+  // AI가 못 나눠 기본 규칙으로 넘어갔는데 맞는 패턴이 없으면 "필요한 것 챙기기"처럼 뜻 없는 단계가 되므로 붙이지 않는다
+  const meaningless = split.origin.source === 'rules' && split.basis !== '단계 성격에 맞춘 쪼개기';
+  const children = meaningless ? [] : split.drafts.filter((d) => !d.children?.length);
+  return {
+    ...result,
+    drafts: [
+      children.length >= 2 ? { title: first.title, children } : first,
+      // 나머지 흐름은 대략적인 길잡이라 예상 시간을 적지 않는다 (나눌 때 정해진다)
+      ...rest.map((d) => ({ title: d.title })),
+    ],
+  };
+}
+
+async function decomposeOnce(
+  full: DecomposeRequest & { context: NonNullable<DecomposeRequest['context']> },
+  signal: AbortSignal | undefined,
+  opts: DecomposeOpts,
+): Promise<DecomposeResult> {
+  const { engine, reason } = await pickEngine(opts.engines);
   const understood = describeAnalysis(full.context.analysis);
   const viaRules = async (fallbackReason?: string): Promise<DecomposeResult> => {
     const plan = rulesPlan(full, full.context);
+    // 목표 나누기: 첫 단계만 하위 단계를 두고, 나머지 묶음은 길잡이처럼 제목만 남긴다
+    const drafts = full.kind === 'goal' ? plan.drafts.map((d, i) => (i === 0 || !d.children?.length ? d : { title: d.title })) : plan.drafts;
     return {
-      drafts: refine(plan.drafts, full),
+      drafts: refine(drafts, full),
       origin: originOf(rulesEngine),
       engineLabel: rulesEngine.label,
       basis: plan.basis,
@@ -111,7 +144,7 @@ export async function decompose(
     }
     opts.onPhase?.({ stage: 'thinking', engineLabel: engine.label });
     const drafts = await withTimeout(engine.decompose(full, ctrl.signal), opts.timeoutMs ?? AI_TIMEOUT_MS, ctrl);
-    if (drafts.length > 0) return { drafts: refine(drafts, full), origin: originOf(engine), engineLabel: engine.label, understood };
+    if (drafts.length > 0) return { drafts: refine(drafts, full, false), origin: originOf(engine), engineLabel: engine.label, understood };
     return viaRules(`${engine.label}의 답을 단계로 읽지 못했어요.`);
   } catch (err) {
     if (signal?.aborted) throw new DOMException('멈췄어요', 'AbortError');

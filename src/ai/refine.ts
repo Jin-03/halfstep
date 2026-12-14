@@ -16,9 +16,10 @@ function dropVague(list: StepDraft[]): StepDraft[] {
   return kept.length > 0 ? kept : list;
 }
 
-export function refine(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
+/** @param autoSplit false면 첫 단계를 규칙으로 쪼개지 않는다 (AI 길잡이: 첫 흐름은 AI에게 따로 쪼개 달라고 한다) */
+export function refine(drafts: StepDraft[], req: DecomposeRequest, autoSplit = true): StepDraft[] {
   const out = dropVague(structuredClone(drafts));
-  if (req.kind === 'goal') {
+  if (req.kind === 'goal' && autoSplit) {
     // 최상위 첫 단계만 본다. 하위 단계를 또 나누면 3단계 깊이가 되고 "어휘 외우기 > 앞부분 25분 하기"처럼 어색해진다.
     const first = out[0];
     // 단계 성격에 맞고 자동으로 붙여도 되는 패턴이 있을 때만 쪼갠다. "만들기"처럼 뜻이 넓은 패턴은

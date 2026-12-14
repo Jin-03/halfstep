@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { claimReward, setDone } from '../db/ops';
+import { decompose, type AiPhase } from '../ai';
+import { addSteps, claimReward, setDone } from '../db/ops';
 import { useGoalTree } from '../db/hooks';
 import type { Goal } from '../db/schema';
 import { setSetting } from '../db/settings';
@@ -8,6 +9,7 @@ import { nextAction, progress, type StepNode } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
 import { formatMinutes, josa } from './format';
+import { AiWait } from './AiWait';
 import { HalfMark } from './HalfMark';
 
 /**
@@ -33,9 +35,38 @@ export function Home({ state, activeCount, completedCount }: { state: HomeState;
 
 function Focus({ goal, others }: { goal: Goal; others: number }) {
   const tree = useGoalTree(goal.id);
-  const { run } = useActions();
+  const { run, notify } = useActions();
+  const [splitting, setSplitting] = useState(false);
+  const [phase, setPhase] = useState<AiPhase | null>(null);
   if (!tree) return <p className="loading">불러오는 중…</p>;
   const next = nextAction(tree);
+  // 길잡이의 큰 흐름(하위 단계 없는 최상위 단계)에 도착하면 "작게 나누기"를 보여 준다 [결정 2026-12-14]
+  const canSplit = !!next && next.path.length === 0;
+
+  const split = async () => {
+    if (!next || splitting) return;
+    const node = next.node;
+    setSplitting(true);
+    try {
+      const result = await run(
+        '작게 나누기',
+        goal.id,
+        () => decompose({ kind: 'split', goal: goal.title, note: goal.note, step: node.title, minutes: node.minutes, path: [] }, undefined, { onPhase: setPhase }),
+        { skipUndo: true },
+      );
+      if (!result) return;
+      if (result.drafts.length === 0) {
+        notify('더 나눌 방법을 찾지 못했어요. 일 페이지에서 하위 단계를 직접 추가해 보세요.');
+        return;
+      }
+      await run('작게 나누기', goal.id, () => addSteps(goal.id, node.id, result.drafts, result.origin), {
+        notify: `단계 ${result.drafts.length}개로 나눴어요${result.fallbackReason ? ' (기본 규칙 사용)' : ''}`,
+      });
+    } finally {
+      setSplitting(false);
+      setPhase(null);
+    }
+  };
   const href = `#/goal/${encodeURIComponent(goal.id)}`;
 
   const complete = () => {
@@ -67,10 +98,18 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
           )}
         </a>
         {next && (
-          <button type="button" className="primary focus-done" onClick={complete}>
-            끝냈어요
-          </button>
+          <div className="focus-buttons">
+            <button type="button" className="primary focus-done" onClick={complete} disabled={splitting}>
+              끝냈어요
+            </button>
+            {canSplit && (
+              <button type="button" className="secondary focus-split" onClick={() => void split()} disabled={splitting}>
+                {splitting ? '나누는 중…' : '작게 나누기'}
+              </button>
+            )}
+          </div>
         )}
+        {splitting && <AiWait phase={phase} />}
       </div>
       <div className="home-actions">
         <a className="secondary" href="#/new">

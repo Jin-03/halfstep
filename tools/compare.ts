@@ -4,10 +4,9 @@
  */
 import type { StepDraft } from '../src/db/ops';
 import { chromeEngine } from '../src/ai/chrome';
-import { makeContext } from '../src/ai/context';
-import { refine } from '../src/ai/refine';
-import { rulesPlan } from '../src/ai/rules';
-import type { DecomposeRequest } from '../src/ai/types';
+import { decompose } from '../src/ai';
+import { rulesEngine } from '../src/ai/rules';
+import type { DecomposeRequest, Engine } from '../src/ai/types';
 import { askModel, isModelCached, loadModel, webgpuStatus } from '../src/ai/webllm';
 
 const GOALS = [
@@ -106,22 +105,29 @@ async function storageMB(): Promise<number> {
   return (e.usage ?? 0) / 1024 / 1024;
 }
 
-async function requestFor(c: DecomposeRequest): Promise<DecomposeRequest> {
-  const req = { ...c };
-  return { ...req, context: await makeContext(req) };
-}
 
-async function runRules(): Promise<RunResult> {
-  const run: RunResult = { id: '기본 규칙', goals: [] };
-  for (const c of CASES) {
+/**
+ * 앱과 같은 decompose()로 모든 시험 요청을 나눈다 (목표 나누기는 길잡이 → 첫 흐름 쪼개기, 2026-12-14).
+ * AI가 실패해 기본 규칙으로 넘어간 답은 "읽지 못함"으로 센다.
+ */
+async function runVia(run: RunResult, engine: Engine): Promise<RunResult> {
+  for (const [i, c] of CASES.entries()) {
     const goal = labelOf(c);
-    const req = await requestFor(c);
+    status(`${run.id}: ${i + 1}/${CASES.length} ${goal}`);
     const t = performance.now();
-    const drafts = refine(rulesPlan(req, req.context!).drafts, req);
-    run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: drafts.length > 0, drafts });
+    try {
+      const r = await decompose(c, undefined, { engines: [engine] });
+      const ok = engine.id === 'rules' || r.origin.source === 'ai';
+      run.goals.push({ goal, ms: Math.round(performance.now() - t), ok, drafts: ok ? r.drafts : [], error: r.fallbackReason });
+    } catch (err) {
+      run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: false, drafts: [], error: String(err) });
+    }
+    render();
   }
   return run;
 }
+
+const runRules = () => runVia({ id: '기본 규칙', goals: [] }, rulesEngine);
 
 async function runChrome(): Promise<RunResult> {
   const run: RunResult = { id: 'Chrome 내장 AI', goals: [] };
@@ -130,20 +136,7 @@ async function runChrome(): Promise<RunResult> {
     run.error = `${a.status}: ${a.reason ?? ''}`;
     return run;
   }
-  for (const [i, c] of CASES.entries()) {
-    const goal = labelOf(c);
-    status(`Chrome 내장 AI: ${i + 1}/${CASES.length} ${goal}`);
-    const req = await requestFor(c);
-    const t = performance.now();
-    try {
-      const d = await chromeEngine.decompose(req);
-      const drafts = d.length ? refine(d, req) : [];
-      run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: drafts.length > 0, drafts });
-    } catch (err) {
-      run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: false, drafts: [], error: String(err) });
-    }
-  }
-  return run;
+  return runVia(run, chromeEngine);
 }
 
 async function runModel(id: string): Promise<RunResult> {
@@ -155,20 +148,14 @@ async function runModel(id: string): Promise<RunResult> {
     const model = await loadModel(id, (p, text) => status(`${id}: ${Math.round(p * 100)}% ${text}`));
     run.loadMs = Math.round(performance.now() - t0);
     run.storageDeltaMB = Math.round((await storageMB()) - before);
-    for (const [i, c] of CASES.entries()) {
-      const goal = labelOf(c);
-      status(`${id}: ${i + 1}/${CASES.length} ${goal}`);
-      const req = await requestFor(c);
-      const t = performance.now();
-      try {
-        const a = await askModel(model, req);
-        const drafts = a.drafts.length ? refine(a.drafts, req) : [];
-        run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: drafts.length > 0, drafts, raw: a.raw, finishReason: a.finishReason });
-      } catch (err) {
-        run.goals.push({ goal, ms: Math.round(performance.now() - t), ok: false, drafts: [], error: String(err) });
-      }
-      render();
-    }
+    const engine: Engine = {
+      id: 'webllm',
+      label: id,
+      description: '',
+      available: async () => ({ status: 'ready' }),
+      decompose: async (req) => (await askModel(model, req)).drafts,
+    };
+    await runVia(run, engine);
     await model.unload();
   } catch (err) {
     run.error = String(err);

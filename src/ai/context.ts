@@ -6,13 +6,15 @@ import type { StepDraft } from '../db/ops';
 import { listUserTemplates } from '../db/templates';
 import { TEMPLATES } from '../model/templates';
 import { analyzeGoal, templateFor, withNote, type GoalAnalysis } from './analyze';
-import { TYPE_EXAMPLES } from './examples';
+import { TYPE_EXAMPLES, type HandExample } from './examples';
 import type { DecomposeRequest, RuleTemplate } from './types';
 
 export interface Example {
   goal: string;
-  /** AI 답 형식(JSON)으로 쓴 예시 답 */
+  /** 길잡이(큰 흐름, 하위 단계 없음)를 AI 답 형식(JSON)으로 쓴 예시 답 */
   answer: string;
+  /** 같은 예시의 첫 흐름을 나눈 답 (쪼개기 예시로 쓴다). 없으면 기본 쪼개기 예시 */
+  split?: { step: string; steps: string[] };
 }
 
 export interface DecomposeContext {
@@ -34,7 +36,15 @@ export function toAnswer(drafts: readonly StepDraft[]): string {
 }
 
 /** 유형을 못 정했을 때의 예시 (손으로 쓴 일반 예시) */
-export const DEFAULT_EXAMPLE: Example = { goal: TYPE_EXAMPLES.general.goal, answer: toAnswer(TYPE_EXAMPLES.general.steps) };
+export const DEFAULT_EXAMPLE: Example = handExample(TYPE_EXAMPLES.general);
+
+function handExample(ex: HandExample): Example {
+  return {
+    goal: ex.goal,
+    answer: toAnswer(ex.stages.map((title) => ({ title }))),
+    split: { step: ex.stages[0], steps: ex.first },
+  };
+}
 
 /**
  * AI에게 보여 줄 예시: 맞는 내 템플릿 → 유형별로 손으로 쓴 예시 (src/ai/examples.ts).
@@ -43,9 +53,15 @@ export const DEFAULT_EXAMPLE: Example = { goal: TYPE_EXAMPLES.general.goal, answ
  */
 export function exampleFor(a: GoalAnalysis, templates: readonly RuleTemplate[]): Example {
   const t = templateFor(a, templates.filter((x) => x.mine));
-  if (t) return { goal: t.title, answer: toAnswer(t.steps) };
-  const ex = TYPE_EXAMPLES[a.type];
-  return { goal: ex.goal, answer: toAnswer(ex.steps) };
+  if (t) {
+    const first = t.steps[0];
+    return {
+      goal: t.title,
+      answer: toAnswer(t.steps.map((s) => ({ title: s.title }))),
+      ...(first?.children?.length ? { split: { step: first.title, steps: first.children.map((c) => c.title) } } : {}),
+    };
+  }
+  return handExample(TYPE_EXAMPLES[a.type]);
 }
 
 export function contextFor(req: DecomposeRequest, templates: readonly RuleTemplate[] = BUILTIN): DecomposeContext {

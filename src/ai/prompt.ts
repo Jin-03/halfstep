@@ -26,7 +26,7 @@ export const SYSTEM_PROMPT = `너는 큰 목표를 지금 바로 실행할 수 �
 규칙:
 - 한국어로 답한다.
 - 각 단계는 "참고할 글 찾기"처럼 동사로 끝나는 짧은 행동이다. 20자 이내.
-- 첫 단계는 5~15분이면 끝나는, 지금 바로 시작할 수 있는 아주 작은 행동이다. 시험이나 자격증처럼 큰 목표도 첫 단계는 작게 시작한다.
+- 첫 단계는 지금 바로 시작할 수 있는 것이다. 시험이나 자격증처럼 큰 목표도 첫 단계는 작게 시작한다.
 - 단계에는 이 목표의 대상(물건, 사람, 과목 이름)을 넣어 구체적으로 쓴다.
 - 목표를 이루려는 사람 본인이 할 행동만 적는다.
 - 목표 문장을 그대로 단계로 쓰지 않는다.
@@ -35,7 +35,7 @@ export const SYSTEM_PROMPT = `너는 큰 목표를 지금 바로 실행할 수 �
 - 예시는 다른 목표의 답이다. 예시의 단계를 옮기지 말고 이 목표에 맞게 새로 쓴다.
 - 순서대로 실행할 수 있게 적는다.
 - JSON만 출력한다. 설명, 머리말, 코드 블록 표시는 쓰지 않는다.
-형식: {"steps":[{"title":"단계","substeps":["하위 단계"]}]}`;
+형식: {"steps":[{"title":"단계"}]}`;
 
 /** 예시 한 쌍. 형식과 단계 크기를 보여 준다 */
 export const FEW_SHOT = {
@@ -79,16 +79,15 @@ export function buildUserPrompt(req: DecomposeRequest): string {
         `목표: ${req.goal}`,
         ...noteLines(req),
         ...analysisLines(req),
-        '3~7개 단계로 나눠라. 큰 단계에만 substeps를 2~4개 붙여라.' +
-          (req.context?.analysis.deadline ? ' 마감에 맞춰 일정을 정하는 단계를 넣어라.' : '') +
-          ' 첫 단계는 15분 안에 끝나는 작은 행동으로 써라.',
+        '이 목표를 이루는 큰 흐름을 3~5개 단계로 적어라. 대략적인 길잡이면 된다.' +
+          (req.context?.analysis.deadline ? ' 마감에 맞춰 일정을 정하는 단계를 넣어라.' : ''),
       ].join('\n');
     case 'split':
       return [
         `목표: ${req.goal}`,
         ...noteLines(req),
         `나눌 단계: ${[...req.path, req.step].join(' > ')}`,
-        '이 단계 하나를 3~5개의 더 작은 행동으로 나눠라. substeps는 쓰지 마라.',
+        '이 단계 하나를 3~5개의 더 작은 행동으로 나눠라. 첫 행동은 5~15분 안에 끝나는, 지금 바로 할 수 있는 것으로 써라.',
       ].join('\n');
     case 'more':
       return [
@@ -109,9 +108,11 @@ export function buildUserPrompt(req: DecomposeRequest): string {
  */
 export function exampleTurns(req: DecomposeRequest): { user: string; assistant: string } {
   if (req.kind === 'split') {
-    const e = SPLIT_EXAMPLE;
+    // 목표와 같은 유형의 예시가 있으면 그 예시의 첫 흐름 나누기를, 없으면 기본 쪼개기 예시를 쓴다
+    const ex = req.context?.example;
+    const e = ex?.split ? { goal: ex.goal, ...ex.split } : SPLIT_EXAMPLE;
     return {
-      user: buildUserPrompt({ kind: 'split', goal: e.goal, path: e.path, step: e.step }),
+      user: buildUserPrompt({ kind: 'split', goal: e.goal, path: [], step: e.step }),
       assistant: JSON.stringify({ steps: e.steps.map((title) => ({ title })) }),
     };
   }
@@ -126,22 +127,15 @@ export function exampleTurns(req: DecomposeRequest): { user: string; assistant: 
   return { user: buildUserPrompt({ kind: 'goal', goal: ex.goal }), assistant: ex.answer };
 }
 
-/** 응답 형식을 강제할 수 있는 엔진용 JSON 스키마 */
+/**
+ * 응답 형식을 강제할 수 있는 엔진용 JSON 스키마. 모든 요청이 하위 단계 없는 목록이다
+ * (목표 나누기는 길잡이만 받고, 첫 흐름은 decompose()가 쪼개기로 따로 묻는다).
+ */
 export function responseSchema(req: DecomposeRequest): Record<string, unknown> {
-  const flat = req.kind !== 'goal';
-  const item = flat
-    ? { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] }
-    : {
-        type: 'object',
-        properties: {
-          title: { type: 'string' },
-          substeps: { type: 'array', items: { type: 'string' }, maxItems: LIMITS.children },
-        },
-        required: ['title'],
-      };
+  const item = { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] };
   return {
     type: 'object',
-    properties: { steps: { type: 'array', items: item, minItems: 1, maxItems: flat ? 5 : 7 } },
+    properties: { steps: { type: 'array', items: item, minItems: 1, maxItems: req.kind === 'goal' ? 6 : 5 } },
     required: ['steps'],
   };
 }
@@ -325,7 +319,7 @@ export function isEcho(text: string): boolean {
 /** AI 답변 → 예상 시간까지 채운 단계. 쓸 수 없는 답이면 빈 배열 (호출하는 쪽이 기본 규칙으로 넘어감) */
 export function parseAnswer(text: string, req: DecomposeRequest): StepDraft[] {
   if (isEcho(text)) return [];
-  let drafts = parseSteps(text, req.kind !== 'goal');
+  let drafts = parseSteps(text, true);
   // 더 제안: 이미 있는 단계를 다시 내놓으면 뺀다
   if (req.kind === 'more') {
     const have = new Set(req.existing.map((t) => t.replace(/\s/g, '')));
@@ -340,7 +334,7 @@ export function parseAnswer(text: string, req: DecomposeRequest): StepDraft[] {
 const squash = (s: string) => s.replace(/\s/g, '').replace(/하기$/, '');
 
 /** 지시문 문구가 단계로 새어 나온 것 */
-const INSTRUCTION_LEAK = /3~7개|2~4개|substeps|나눠라|제안하라|종류:|메모에 이미|메모의 조건/i;
+const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|적어라|길잡이|큰 흐름|종류:|메모에 이미|메모의 조건/i;
 
 /**
  * 단계로 쓸 수 없는 것을 뺀다 (하위 단계도):

@@ -5,6 +5,7 @@
  *   #/goal/<id>           일 페이지
  *   #/new                 새 목표
  *   #/archive             완료된 일 보관함
+ *   #/log                 해 본 기록
  *   #/settings/ai         AI 설정
  *   #/settings/templates  템플릿 설정 (#/settings/templates/<id|new> 편집)
  *   #/settings/data       백업과 저장 공간
@@ -19,6 +20,7 @@ export type Route =
   | { name: 'goal'; id: string }
   | { name: 'new' }
   | { name: 'archive' }
+  | { name: 'log' }
   | { name: 'ai' }
   | { name: 'data' }
   | { name: 'display' }
@@ -39,6 +41,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'new' };
     case 'archive':
       return { name: 'archive' };
+    case 'log':
+      return { name: 'log' };
     case 'settings':
       if (parts[1] === 'ai') return { name: 'ai' };
       if (parts[1] === 'data') return { name: 'data' };
@@ -67,6 +71,8 @@ export function routeToHash(r: Route): string {
       return '#/new';
     case 'archive':
       return '#/archive';
+    case 'log':
+      return '#/log';
     case 'ai':
       return '#/settings/ai';
     case 'data':
@@ -104,7 +110,7 @@ export function useRoute(): Route {
 }
 
 /** 사이드바에서 어느 메뉴에 속하는지 */
-export function section(r: Route): 'home' | 'goals' | 'archive' | 'ai' | 'templates' | 'data' | 'display' | 'history' {
+export function section(r: Route): 'home' | 'goals' | 'archive' | 'log' | 'ai' | 'templates' | 'data' | 'display' | 'history' {
   switch (r.name) {
     case 'goal':
     case 'new':

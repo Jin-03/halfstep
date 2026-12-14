@@ -44,3 +44,15 @@ export function useOpenSession(): WorkSession | null | undefined {
 export function useGoalSessions(goalId: string | null): WorkSession[] | undefined {
   return useLiveQuery(async () => (goalId ? db.sessions.where('goalId').equals(goalId).sortBy('startedAt') : []), [goalId]);
 }
+
+/** 해 본 기록 페이지: 최근 기록과 그 단계·목표 제목. 로딩 중에는 undefined */
+export function useSessionLog(limit = 500) {
+  return useLiveQuery(async () => {
+    const sessions = await db.sessions.orderBy('startedAt').reverse().limit(limit).toArray();
+    const steps = await db.steps.bulkGet([...new Set(sessions.map((s) => s.stepId))]);
+    const goals = await db.goals.bulkGet([...new Set(sessions.map((s) => s.goalId))]);
+    const stepTitle = new Map(steps.filter((s) => !!s).map((s) => [s!.id, s!.title]));
+    const goalTitle = new Map(goals.filter((g) => !!g).map((g) => [g!.id, g!.title]));
+    return { sessions, stepTitle, goalTitle };
+  }, [limit]);
+}

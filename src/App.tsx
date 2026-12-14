@@ -12,6 +12,7 @@ import { AiSettings } from './ui/AiSettings';
 import { DataSettings } from './ui/DataSettings';
 import { DisplaySettings } from './ui/DisplaySettings';
 import { HistorySettings } from './ui/HistorySettings';
+import { SessionLog } from './ui/SessionLog';
 import { ActiveGoals, Archive } from './ui/GoalLists';
 import { GoalView } from './ui/GoalView';
 import { HalfMark } from './ui/HalfMark';
@@ -39,6 +40,7 @@ const TITLES: Record<Route['name'], string> = {
   goal: '진행 중인 일',
   new: '새 목표',
   archive: '완료된 일 보관함',
+  log: '해 본 기록',
   ai: 'AI 설정',
   templates: '템플릿 설정',
   template: '템플릿 설정',
@@ -188,6 +190,8 @@ function Page({
       );
     case 'archive':
       return <Archive goals={completed} summaries={summaries} />;
+    case 'log':
+      return <SessionLog />;
     case 'ai':
       return <AiSettings />;
     case 'templates':

@@ -74,3 +74,17 @@ it('실행 취소 기록은 저장해 두었다가 다시 불러온다', async (
   await loaded.undo();
   expect((await db.steps.get(g.a))!.doneAt).toBeNull();
 });
+
+it('해 본 기록: 날짜별로 묶고, 끝난 시각을 아는 기록만 시간에 더한다', async () => {
+  const { groupByDay, weekSummary } = await import('../src/model/sessionLog');
+  const day = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
+  const rows = [
+    { id: '1', goalId: 'g', stepId: 'a', startedAt: day(13, 20), endedAt: day(13, 20, 15), outcome: 'paused' as const },
+    { id: '2', goalId: 'g', stepId: 'a', startedAt: day(14, 9), endedAt: day(14, 9, 20), outcome: 'done' as const },
+    { id: '3', goalId: 'g', stepId: 'b', startedAt: day(14, 21), outcome: 'done' as const },
+  ];
+  const days = groupByDay(rows);
+  expect(days.map((d) => d.rows.map((r) => r.session.id))).toEqual([['3', '2'], ['1']]);
+  expect(days.map((d) => d.minutes)).toEqual([20, 15]);
+  expect(weekSummary(rows, day(14, 23))).toEqual({ days: 2, minutes: 35 });
+});

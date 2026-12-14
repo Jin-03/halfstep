@@ -9,6 +9,7 @@ describe('주소', () => {
     ['#/goal/abc-1', { name: 'goal', id: 'abc-1' }],
     ['#/new', { name: 'new' }],
     ['#/archive', { name: 'archive' }],
+    ['#/log', { name: 'log' }],
     ['#/settings/ai', { name: 'ai' }],
     ['#/settings/templates', { name: 'templates' }],
     ['#/settings/templates/new?from=exam', { name: 'template', id: 'new', from: 'exam' }],

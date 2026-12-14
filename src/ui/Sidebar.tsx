@@ -5,6 +5,7 @@ const MAIN = [
   { key: 'home', href: '#/', label: '홈' },
   { key: 'goals', href: '#/goals', label: '진행 중인 일' },
   { key: 'archive', href: '#/archive', label: '완료된 일 보관함' },
+  { key: 'log', href: '#/log', label: '해 본 기록' },
 ] as const;
 
 const SETTINGS = [

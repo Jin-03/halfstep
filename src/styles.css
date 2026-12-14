@@ -599,3 +599,20 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 .diag { margin-top: 1rem; }
 .diag summary { cursor: pointer; color: var(--muted, #666); font-size: 0.9rem; }
 .diag-text { white-space: pre-wrap; word-break: break-all; font-size: 0.75rem; background: var(--surface-2, rgba(127,127,127,.08)); padding: 0.6rem; border-radius: 6px; max-height: 18rem; overflow: auto; }
+
+/* ── 해 본 기록 ── */
+.log-week { margin: 0 0 4px; font-size: 16px; }
+.log-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.log-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.log-time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.log-body { display: flex; flex-direction: column; min-width: 0; }
+.log-step { font-weight: 600; overflow-wrap: anywhere; }
+.log-body .meta a { color: inherit; }
+.log-outcome { font-size: 14px; white-space: nowrap; text-align: right; }
+.log-outcome.is-done { color: var(--done); font-weight: 600; }
+.log-outcome.is-paused { color: var(--muted); }
+.log-outcome.is-open { color: var(--ink); font-weight: 600; }
+@media (max-width: 480px) {
+  .log-list li { grid-template-columns: 1fr auto; }
+  .log-time { grid-column: 1 / -1; }
+}

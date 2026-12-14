@@ -16,7 +16,8 @@ it('DB 버전 1 → 2: 기존 목표·단계·설정이 그대로 남고 템플�
 
   const v2 = new HalfStepDB(name);
   await v2.open();
-  expect(v2.verno).toBe(3);
+  expect(v2.verno).toBe(4);
+  expect(await v2.sessions.count()).toBe(0);
   expect(await v2.goals.get('g1')).toMatchObject({ title: '옛 목표' });
   expect(await v2.steps.where('doneAt').above(0).count()).toBe(1);
   expect(await v2.settings.get('enginePref')).toMatchObject({ value: 'rules' });

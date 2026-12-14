@@ -2,7 +2,8 @@
  * 백업 내보내기/가져오기.
  *
  * 형식 v2 (지금):
- *   { format: 'halfstep', version: 2, exportedAt, goals: Goal[], steps: StepRow[], templates: UserTemplate[] }
+ *   { format: 'halfstep', version: 2, exportedAt, goals: Goal[], steps: StepRow[], templates: UserTemplate[], sessions?: WorkSession[] }
+ *   (sessions는 2026-12-14에 더함. 없는 예전 백업도 그대로 읽는다)
  * 형식 v1 (예전 앱, 트리 배열): 목표마다 steps(또는 children)에 단계 트리가 들어 있는 배열.
  *   정확한 모양을 모르므로 흔한 키 이름을 너그럽게 읽는다.
  *
@@ -12,7 +13,7 @@
  * - 한 트랜잭션: 중간에 실패하면 아무것도 들어가지 않는다
  */
 import { HalfStepError } from './ops';
-import { db, newId, ORDER_GAP, type Goal, type StepRow, readOrigin, type TemplateStep, type UserTemplate } from './schema';
+import { db, newId, ORDER_GAP, type Goal, type StepRow, readOrigin, type TemplateStep, type UserTemplate, type WorkSession } from './schema';
 import { getSetting, setSetting } from './settings';
 
 export const BACKUP_FORMAT = 'halfstep';
@@ -25,15 +26,17 @@ export interface BackupV2 {
   goals: Goal[];
   steps: StepRow[];
   templates: UserTemplate[];
+  sessions: WorkSession[];
 }
 
 // ───────────── 내보내기 ─────────────
 
 export async function exportBackup(now = Date.now()): Promise<BackupV2> {
-  const data = await db.transaction('r', db.goals, db.steps, db.templates, async () => ({
+  const data = await db.transaction('r', db.goals, db.steps, db.templates, db.sessions, async () => ({
     goals: await db.goals.toArray(),
     steps: await db.steps.toArray(),
     templates: await db.templates.toArray(),
+    sessions: await db.sessions.toArray(),
   }));
   await setSetting('lastBackupAt', now);
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, ...data };
@@ -56,6 +59,7 @@ export interface ParsedBackup {
   goals: Goal[];
   steps: StepRow[];
   templates: UserTemplate[];
+  sessions: WorkSession[];
   /** 고치거나 버린 것에 대한 설명 */
   warnings: string[];
 }
@@ -172,7 +176,21 @@ function parseV2(data: Obj, now: number): ParsedBackup {
     });
   }
 
-  return { version: 2, goals, steps: repairSteps(steps, warnings), templates, warnings };
+  const sessions: WorkSession[] = [];
+  for (const s of Array.isArray(data.sessions) ? data.sessions : []) {
+    if (!isObj(s)) continue;
+    const id = str(s.id);
+    const goalId = str(s.goalId);
+    const stepId = str(s.stepId);
+    const startedAt = time(s.startedAt);
+    if (!id || !goalId || !goalIds.has(goalId) || !stepId || startedAt === undefined) continue;
+    const endedAt = time(s.endedAt);
+    // 가져온 기록은 모두 닫힌 것으로 본다 (하던 중인 기록이 다른 기기에서 넘어오지 않게)
+    const outcome = s.outcome === 'done' ? 'done' : 'paused';
+    sessions.push({ id, goalId, stepId, startedAt, ...(endedAt !== undefined ? { endedAt } : {}), outcome });
+  }
+
+  return { version: 2, goals, steps: repairSteps(steps, warnings), templates, sessions, warnings };
 }
 
 function templateSteps(v: unknown): TemplateStep[] {
@@ -237,7 +255,7 @@ function parseV1(list: unknown[], now: number): ParsedBackup {
     walk(pick(g, V1_CHILDREN), null);
   }
   if (goals.length) warnings.push('예전 형식이라 완료 시각은 목표의 마지막 수정 시각으로 넣었어요.');
-  return { version: 1, goals, steps: repairSteps(steps, warnings), templates: [], warnings };
+  return { version: 1, goals, steps: repairSteps(steps, warnings), templates: [], sessions: [], warnings };
 }
 
 /** 백업 파일 내용 → 고친 데이터. 읽을 수 없으면 HalfStepError */
@@ -300,7 +318,7 @@ export interface ImportResult {
 
 /** 가져오기 (한 트랜잭션). 이미 있는 목표·템플릿은 건너뛰고, 단계 id가 겹치면 새 id로 바꾼다 */
 export async function applyImport(parsed: ParsedBackup): Promise<ImportResult> {
-  return db.transaction('rw', db.goals, db.steps, db.templates, async () => {
+  return db.transaction('rw', db.goals, db.steps, db.templates, db.sessions, async () => {
     const existingGoals = new Set(await db.goals.toCollection().primaryKeys());
     const existingSteps = new Set(await db.steps.toCollection().primaryKeys());
     const existingTemplates = new Set(await db.templates.toCollection().primaryKeys());
@@ -321,6 +339,12 @@ export async function applyImport(parsed: ParsedBackup): Promise<ImportResult> {
     await db.goals.bulkAdd(goals);
     await db.steps.bulkAdd(steps);
     await db.templates.bulkAdd(templates);
+    const existingSessions = new Set(await db.sessions.toCollection().primaryKeys());
+    await db.sessions.bulkAdd(
+      parsed.sessions
+        .filter((s) => goalIds.has(s.goalId) && !existingSessions.has(s.id))
+        .map((s) => ({ ...s, stepId: remap.get(s.stepId) ?? s.stepId })),
+    );
     return { goals: goals.length, steps: steps.length, templates: templates.length };
   });
 }

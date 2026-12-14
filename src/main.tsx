@@ -4,6 +4,7 @@ import App from './App';
 import { setupPwa } from './pwa';
 import { migrateLegacyLocalStorage } from './db/backup';
 import { ensurePersisted } from './db/storage';
+import { undoStack } from './model/undo';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -14,3 +15,4 @@ createRoot(document.getElementById('root')!).render(
 setupPwa();
 void ensurePersisted();
 void migrateLegacyLocalStorage();
+void undoStack.load().catch(console.error);

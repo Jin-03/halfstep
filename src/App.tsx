@@ -11,6 +11,7 @@ import { ActionsProvider, useActions } from './ui/actions';
 import { AiSettings } from './ui/AiSettings';
 import { DataSettings } from './ui/DataSettings';
 import { DisplaySettings } from './ui/DisplaySettings';
+import { HistorySettings } from './ui/HistorySettings';
 import { ActiveGoals, Archive } from './ui/GoalLists';
 import { GoalView } from './ui/GoalView';
 import { HalfMark } from './ui/HalfMark';
@@ -43,13 +44,14 @@ const TITLES: Record<Route['name'], string> = {
   template: '템플릿 설정',
   data: '백업과 저장 공간',
   display: '화면 설정',
+  history: '되돌리기',
 };
 
 function Shell() {
   const route = useRoute();
   const goals = useGoals();
   const summaries = useGoalSummaries();
-  const { undo, redo, undoLabel, redoLabel, toast, dismiss } = useActions();
+  const { undo, redo, toast, dismiss } = useActions();
   const updateAvailable = useUpdateAvailable();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -89,30 +91,7 @@ function Shell() {
         <span className="topbar-title">
           {route.name === 'home' && <HalfMark size={18} />} {TITLES[route.name]}
         </span>
-        <div className="history-btns">
-          <button
-            type="button"
-            className="undo-btn"
-            disabled={!undoLabel}
-            onClick={() => void undo()}
-            aria-label={undoLabel ? `실행 취소: ${undoLabel}` : '실행 취소 (되돌릴 작업이 없어요)'}
-            title={undoLabel ? `실행 취소: ${undoLabel} (Ctrl+Z)` : '되돌릴 작업이 없어요'}
-          >
-            <span aria-hidden="true">↶</span>
-            <span className="history-text">실행 취소</span>
-          </button>
-          <button
-            type="button"
-            className="undo-btn"
-            disabled={!redoLabel}
-            onClick={() => void redo()}
-            aria-label={redoLabel ? `다시 실행: ${redoLabel}` : '다시 실행 (다시 할 작업이 없어요)'}
-            title={redoLabel ? `다시 실행: ${redoLabel} (Ctrl+Shift+Z)` : '다시 할 작업이 없어요'}
-          >
-            <span aria-hidden="true">↷</span>
-            <span className="history-text">다시 실행</span>
-          </button>
-        </div>
+        {/* 실행 취소·다시 실행 버튼은 설정 > 되돌리기로 옮겼다 (2026-12-14) */}
       </header>
 
       <div className="backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
@@ -217,6 +196,8 @@ function Page({
       return <DataSettings />;
     case 'display':
       return <DisplaySettings />;
+    case 'history':
+      return <HistorySettings />;
     case 'template':
       return <TemplateEditor key={`${route.id}:${route.from ?? ''}`} id={route.id} from={route.from} />;
   }

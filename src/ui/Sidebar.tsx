@@ -12,6 +12,7 @@ const SETTINGS = [
   { key: 'templates', href: '#/settings/templates', label: '템플릿 설정' },
   { key: 'data', href: '#/settings/data', label: '백업과 저장 공간' },
   { key: 'display', href: '#/settings/display', label: '화면 설정' },
+  { key: 'history', href: '#/settings/history', label: '되돌리기' },
 ] as const;
 
 export function Sidebar({

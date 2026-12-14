@@ -9,6 +9,7 @@
  *   #/settings/templates  템플릿 설정 (#/settings/templates/<id|new> 편집)
  *   #/settings/data       백업과 저장 공간
  *   #/settings/display    화면 설정 (축하 효과)
+ *   #/settings/history    되돌리기 (실행 취소·다시 실행)
  */
 import { useSyncExternalStore } from 'react';
 
@@ -21,6 +22,7 @@ export type Route =
   | { name: 'ai' }
   | { name: 'data' }
   | { name: 'display' }
+  | { name: 'history' }
   | { name: 'templates' }
   | { name: 'template'; id: string | 'new'; from?: string };
 
@@ -41,6 +43,7 @@ export function parseRoute(hash: string): Route {
       if (parts[1] === 'ai') return { name: 'ai' };
       if (parts[1] === 'data') return { name: 'data' };
       if (parts[1] === 'display') return { name: 'display' };
+      if (parts[1] === 'history') return { name: 'history' };
       if (parts[1] === 'templates') {
         if (!parts[2]) return { name: 'templates' };
         const from = params.get('from') ?? undefined;
@@ -70,6 +73,8 @@ export function routeToHash(r: Route): string {
       return '#/settings/data';
     case 'display':
       return '#/settings/display';
+    case 'history':
+      return '#/settings/history';
     case 'templates':
       return '#/settings/templates';
     case 'template':
@@ -99,7 +104,7 @@ export function useRoute(): Route {
 }
 
 /** 사이드바에서 어느 메뉴에 속하는지 */
-export function section(r: Route): 'home' | 'goals' | 'archive' | 'ai' | 'templates' | 'data' | 'display' {
+export function section(r: Route): 'home' | 'goals' | 'archive' | 'ai' | 'templates' | 'data' | 'display' | 'history' {
   switch (r.name) {
     case 'goal':
     case 'new':

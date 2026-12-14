@@ -28,3 +28,17 @@ export function josa(word: string, kind: '이' | '을' | '은' | '으로'): stri
       return word + (has && !isRieul ? '으로' : '로');
   }
 }
+
+/** 시각을 "오후 8:12"처럼 */
+export function formatClock(t: number): string {
+  return new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+}
+
+/** 시각을 오늘/어제/날짜와 함께: "오후 8:12", "어제 오후 8:12", "12월 3일 오후 8:12" */
+export function formatWhen(t: number, now = Date.now()): string {
+  const day = (x: number) => new Date(x).toDateString();
+  if (day(t) === day(now)) return formatClock(t);
+  if (day(t) === day(now - 86_400_000)) return `어제 ${formatClock(t)}`;
+  const d = new Date(t);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${formatClock(t)}`;
+}

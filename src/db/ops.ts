@@ -2,7 +2,7 @@
  * 모든 쓰기는 이 파일의 함수로만 한다. 각 함수는 한 트랜잭션 안에서
  * db-design.md의 불변식 1~6을 지키고 goals.updatedAt을 갱신한다.
  */
-import { db, newId, ORDER_GAP, type Goal, type StepRow, type StepOrigin } from './schema';
+import { db, newId, ORDER_GAP, type Goal, type StepRow, type StepOrigin, type WorkSession } from './schema';
 import { childrenMap, descendantIds, leafIds } from '../model/tree';
 
 const MANUAL: StepOrigin = { source: 'manual' };
@@ -23,7 +23,7 @@ export function setClock(fn: () => number): void {
 }
 
 function rw<T>(fn: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', db.goals, db.steps, fn);
+  return db.transaction('rw', db.goals, db.steps, db.sessions, fn);
 }
 
 async function requireGoal(goalId: string): Promise<Goal> {
@@ -233,6 +233,13 @@ export function setDone(stepId: string, done: boolean): Promise<void> {
       .filter((id) => (byId.get(id)!.doneAt !== null) !== done)
       .map((key) => ({ key, changes: { doneAt: done ? t : null } }));
     if (updates.length) await db.steps.bulkUpdate(updates);
+    // 하던 중인 단계를 끝내면 해 본 기록도 끝낸 것으로 닫는다
+    if (done) {
+      const ids = new Set(updates.map((u) => u.key));
+      await db.sessions
+        .filter((s) => !s.outcome && ids.has(s.stepId))
+        .modify({ outcome: 'done', endedAt: t });
+    }
     await touch(step.goalId, t);
   });
 }
@@ -326,4 +333,52 @@ export function outdentStep(stepId: string): Promise<boolean> {
     await touch(step.goalId, clock());
     return true;
   });
+}
+
+// ───────────── 해 본 기록 (시작·끝 시각) ─────────────
+
+/** 시작해 두고 이보다 오래 지나면, 다음에 열 때 어떻게 됐는지 묻는다 */
+export const STALE_SESSION_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * 단계를 시작한다. 한 번에 하나만: 하던 중인 다른 기록은 "여기까지"로 닫는다.
+ * @returns 새 기록의 id
+ */
+export function startSession(goalId: string, stepId: string): Promise<string> {
+  return rw(async () => {
+    const t = clock();
+    await db.sessions.filter((s) => !s.outcome).modify({ outcome: 'paused', endedAt: t });
+    const id = newId();
+    await db.sessions.add({ id, goalId, stepId, startedAt: t });
+    return id;
+  });
+}
+
+/** 하던 중인 기록을 "여기까지"로 닫는다 */
+export function pauseSession(sessionId: string): Promise<void> {
+  return rw(async () => {
+    await db.sessions.where('id').equals(sessionId).filter((s) => !s.outcome).modify({ outcome: 'paused', endedAt: clock() });
+  });
+}
+
+/**
+ * 오래전에 시작해 둔 기록에 답한다. 끝난 시각은 모르므로 적지 않는다.
+ * done이면 그 단계도 끝낸 것으로 한다(단계가 남아 있고 아직 안 끝났을 때).
+ */
+export function resolveStaleSession(sessionId: string, outcome: 'done' | 'paused'): Promise<void> {
+  return rw(async () => {
+    const s = await db.sessions.get(sessionId);
+    if (!s || s.outcome) return;
+    await db.sessions.update(sessionId, { outcome });
+    if (outcome === 'done') {
+      const step = await db.steps.get(s.stepId);
+      if (step && step.doneAt === null) await setDone(s.stepId, true);
+    }
+  });
+}
+
+/** 기록 하나의 걸린 시간(분). 끝난 시각을 모르면 undefined */
+export function sessionMinutes(s: Pick<WorkSession, 'startedAt' | 'endedAt'>): number | undefined {
+  if (s.endedAt === undefined) return undefined;
+  return Math.max(0, Math.round((s.endedAt - s.startedAt) / 60000));
 }

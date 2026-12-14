@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
-import { addSteps, claimReward, setDone } from '../db/ops';
-import { useGoalTree } from '../db/hooks';
-import type { Goal } from '../db/schema';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { addSteps, claimReward, pauseSession, resolveStaleSession, sessionMinutes, setDone, STALE_SESSION_MS, startSession } from '../db/ops';
+import { useGoalSessions, useGoalTree, useOpenSession } from '../db/hooks';
+import { db, type Goal, type WorkSession } from '../db/schema';
 import { setSetting } from '../db/settings';
 import type { HomeState } from '../model/goals';
 import { nextAction, progress, type StepNode } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
-import { formatMinutes, josa } from './format';
+import { formatClock, formatMinutes, formatWhen, josa } from './format';
 import { AiWait } from './AiWait';
 import { HalfMark } from './HalfMark';
 
@@ -17,6 +18,9 @@ import { HalfMark } from './HalfMark';
  * 홈에 보이는 일은 다 끝내거나 다른 일을 고를 때까지 바뀌지 않고, 다 끝내면 축하 페이지에서 다음 일을 고른다.
  */
 export function Home({ state, activeCount, completedCount }: { state: HomeState; activeCount: number; completedCount: number }) {
+  const open = useOpenSession();
+  // 시작해 두고 오래 지난 기록이 있으면 먼저 어떻게 됐는지 묻는다 [결정 2026-12-14]
+  if (open && Date.now() - open.startedAt > STALE_SESSION_MS) return <StalePrompt session={open} />;
   if (state.kind === 'finished') return <Finished goal={state.goal} next={state.next} />;
   if (state.kind === 'focus') return <Focus goal={state.goal} others={activeCount - 1} />;
   return (
@@ -36,10 +40,21 @@ export function Home({ state, activeCount, completedCount }: { state: HomeState;
 function Focus({ goal, others }: { goal: Goal; others: number }) {
   const tree = useGoalTree(goal.id);
   const { run, notify } = useActions();
+  const open = useOpenSession();
   const [splitting, setSplitting] = useState(false);
   const [phase, setPhase] = useState<AiPhase | null>(null);
   if (!tree) return <p className="loading">불러오는 중…</p>;
   const next = nextAction(tree);
+  // 지금 이 단계를 하는 중인지 (시작 시각만 보여 준다. 흘러가는 시간은 보여 주지 않는다 [결정 2026-12-14])
+  const started = open && next && open.stepId === next.node.id ? open : null;
+  const start = () => {
+    if (!next) return;
+    void run('시작', goal.id, () => startSession(goal.id, next.node.id), { skipUndo: true });
+  };
+  const pause = () => {
+    if (!started) return;
+    void run('여기까지', goal.id, () => pauseSession(started.id), { skipUndo: true });
+  };
   // 길잡이의 큰 흐름(하위 단계 없는 최상위 단계)에 도착하면 "작게 나누기"를 보여 준다 [결정 2026-12-14]
   const canSplit = !!next && next.path.length === 0;
 
@@ -47,6 +62,8 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
     if (!next || splitting) return;
     const node = next.node;
     setSplitting(true);
+    // 하던 단계를 나누면 그 기록은 여기까지로 닫는다 (나눈 작은 단계부터 다시 시작)
+    if (started) await pauseSession(started.id);
     try {
       const result = await run(
         '작게 나누기',
@@ -88,7 +105,11 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
             <span className="focus-next" key={next.node.id}>
               {next.path.length > 0 && <span className="focus-path">{next.path.join(' › ')}</span>}
               <span className="focus-step">{next.node.title}</span>
-              {next.node.minutes ? <span className="focus-meta">{formatMinutes(next.node.minutes)}</span> : null}
+              {started ? (
+                <span className="focus-meta focus-started">{formatClock(started.startedAt)}에 시작했어요</span>
+              ) : next.node.minutes ? (
+                <span className="focus-meta">{formatMinutes(next.node.minutes)}</span>
+              ) : null}
             </span>
           ) : (
             <span className="focus-next">
@@ -99,14 +120,34 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
         </a>
         {next && (
           <div className="focus-buttons">
-            <button type="button" className="primary focus-done" onClick={complete} disabled={splitting}>
-              끝냈어요
-            </button>
-            {canSplit && (
-              <button type="button" className="secondary focus-split" onClick={() => void split()} disabled={splitting}>
-                {splitting ? '나누는 중…' : '작게 나누기'}
+            {started ? (
+              <button type="button" className="primary focus-done" onClick={complete} disabled={splitting}>
+                끝냈어요
+              </button>
+            ) : (
+              <button type="button" className="primary focus-done" onClick={start} disabled={splitting}>
+                시작하기
               </button>
             )}
+            <div className="focus-more">
+              {started ? (
+                <button type="button" className="link-btn" onClick={pause} disabled={splitting}>
+                  여기까지 하기
+                </button>
+              ) : (
+                <button type="button" className="link-btn" onClick={complete} disabled={splitting}>
+                  끝냈어요
+                </button>
+              )}
+              {canSplit && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" className="link-btn" onClick={() => void split()} disabled={splitting}>
+                    {splitting ? '나누는 중…' : '작게 나누기'}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
         {splitting && <AiWait phase={phase} />}
@@ -119,6 +160,52 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
       </div>
     </section>
   );
+}
+
+/** 시작해 두고 오래 지난 기록: 어떻게 됐는지 묻는다. 끝난 시각은 모르므로 적지 않는다 */
+function StalePrompt({ session }: { session: WorkSession }) {
+  const { run } = useActions();
+  const info = useLiveQuery(async () => ({ goal: await db.goals.get(session.goalId), step: await db.steps.get(session.stepId) }), [session.id]);
+  const gone = !!info && (!info.goal || !info.step);
+  // 단계나 목표가 지워졌으면 묻지 않고 조용히 닫는다
+  useEffect(() => {
+    if (gone) void resolveStaleSession(session.id, 'paused').catch(console.error);
+  }, [gone, session.id]);
+  if (!info || !info.goal || !info.step) return <p className="loading">불러오는 중…</p>;
+  // 끝냈어요: 보통 완료처럼 실행 취소할 수 있고, 마지막 단계면 축하한다
+  const answer = (outcome: 'done' | 'paused') =>
+    outcome === 'done'
+      ? void run('완료', session.goalId, () => withCelebration(session.goalId, () => resolveStaleSession(session.id, 'done')))
+      : void run('여기까지', session.goalId, () => resolveStaleSession(session.id, 'paused'), { skipUndo: true });
+  return (
+    <section className="home">
+      <div className="focus">
+        <div className="focus-link">
+          <span className="focus-goal">{info.goal.title}</span>
+          <span className="focus-next">
+            <span className="focus-step">{info.step.title}</span>
+            <span className="focus-meta">{formatWhen(session.startedAt)}에 시작한 일, 어떻게 됐어요?</span>
+          </span>
+        </div>
+        <div className="focus-buttons">
+          <button type="button" className="primary focus-done" onClick={() => answer('done')}>
+            끝냈어요
+          </button>
+          <button type="button" className="secondary" onClick={() => answer('paused')}>
+            여기까지 했어요
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** 해 본 기록 요약: 며칠 동안, 실제로 걸린 시간 (끝난 시각을 아는 것만) */
+function workSummary(sessions: readonly WorkSession[]): string {
+  if (sessions.length === 0) return '';
+  const days = new Set(sessions.map((s) => new Date(s.startedAt).toDateString())).size;
+  const minutes = sessions.reduce((n, s) => n + (sessionMinutes(s) ?? 0), 0);
+  return `${days}일 동안 해 왔어요${minutes ? ` · 실제 ${formatMinutes(minutes)}` : ''}`;
 }
 
 /** 리프 단계 수와 예상 시간 합 */
@@ -141,8 +228,10 @@ function totals(nodes: readonly StepNode[]): { count: number; minutes: number } 
 /** 홈에 보이던 일을 다 끝냈을 때: 다음 일로 저절로 넘어가지 않고 여기서 고른다 */
 function Finished({ goal, next }: { goal: Goal; next: Goal[] }) {
   const tree = useGoalTree(goal.id);
+  const sessions = useGoalSessions(goal.id);
   const [choosing, setChoosing] = useState(false);
-  if (!tree) return <p className="loading">불러오는 중…</p>;
+  if (!tree || !sessions) return <p className="loading">불러오는 중…</p>;
+  const worked = workSummary(sessions);
   const { count, minutes } = totals(tree);
   const claimed = !!goal.rewardClaimedAt;
 
@@ -155,6 +244,7 @@ function Finished({ goal, next }: { goal: Goal; next: Goal[] }) {
         <p className="finished-stats">
           단계 {count}개{minutes ? ` · 약 ${formatMinutes(minutes)}` : ''}
         </p>
+        {worked && <p className="finished-stats">{worked}</p>}
         {goal.reward && (
           <div className="finished-reward">
             <span className="finished-reward-label">나에게 주는 보상</span>

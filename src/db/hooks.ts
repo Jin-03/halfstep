@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type Goal, type StepRow } from './schema';
+import { db, type Goal, type StepRow, type WorkSession } from './schema';
 import { buildTree, progress, type StepNode } from '../model/tree';
 import type { GoalSummary } from '../model/goals';
 
@@ -33,4 +33,14 @@ export function useGoalSummaries(): Map<string, GoalSummary> | undefined {
       }),
     );
   }, []);
+}
+
+/** 하던 중인 기록 (없으면 null). 로딩 중에는 undefined */
+export function useOpenSession(): WorkSession | null | undefined {
+  return useLiveQuery(async () => (await db.sessions.filter((s) => !s.outcome).first()) ?? null, []);
+}
+
+/** 한 목표의 해 본 기록 (시작 순). 로딩 중에는 undefined */
+export function useGoalSessions(goalId: string | null): WorkSession[] | undefined {
+  return useLiveQuery(async () => (goalId ? db.sessions.where('goalId').equals(goalId).sortBy('startedAt') : []), [goalId]);
 }

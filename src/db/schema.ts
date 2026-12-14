@@ -74,6 +74,22 @@ export interface StepRow {
   createdAt: number;
 }
 
+/**
+ * 한 단계를 한 번 해 본 기록 (2026-12-14, DB 버전 4). 단계 하나를 여러 번에 나눠 할 수 있다.
+ * - outcome이 없으면 아직 하는 중 (한 번에 하나만)
+ * - 끝난 시각을 모르면(시작해 두고 잊었다가 나중에 답한 경우) endedAt이 없다
+ * 실행 취소와는 따로 간다: 되돌려도 해 본 기록은 지우지 않는다.
+ */
+export interface WorkSession {
+  id: string;
+  goalId: string;
+  stepId: string;
+  startedAt: number;
+  endedAt?: number;
+  /** done: 이 단계를 끝냄, paused: 여기까지 함 */
+  outcome?: 'done' | 'paused';
+}
+
 /** 사용자가 만든 템플릿. 단계는 초안 트리 그대로 저장한다 */
 export interface UserTemplate {
   id: string;
@@ -111,6 +127,9 @@ export class HalfStepDB extends Dexie {
   steps!: EntityTable<StepRow, 'id'>;
   settings!: EntityTable<Setting, 'key'>;
   templates!: EntityTable<UserTemplate, 'id'>;
+  sessions!: EntityTable<WorkSession, 'id'>;
+  /** 실행 취소 기록 (앱을 닫아도 남도록, key 'stack' 한 줄) */
+  undoState!: EntityTable<{ key: string; stack: unknown[]; redo: unknown[] }, 'key'>;
 
   constructor(name = 'halfstep') {
     super(name);
@@ -137,6 +156,11 @@ export class HalfStepDB extends Dexie {
             if (o.engine) s.engine = o.engine;
           }),
       );
+    // v4 (2026-12-14): 해 본 기록(시작·끝 시각), 실행 취소 기록 저장
+    this.version(4).stores({
+      sessions: 'id, goalId, stepId, startedAt',
+      undoState: 'key',
+    });
   }
 }
 

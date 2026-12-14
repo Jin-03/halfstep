@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
 import { AiWait } from './AiWait';
-import { addStep, addSteps, deleteStep, indentStep, moveStep, outdentStep, toggleDone, updateStep } from '../db/ops';
+import { addStep, addSteps, deleteStep, indentStep, moveStep, outdentStep, sessionMinutes, toggleDone, updateStep } from '../db/ops';
+import { useGoalSessions } from '../db/hooks';
 import { isDone, isLeaf, progress, type StepNode } from '../model/tree';
 import { useSetting } from '../db/settings';
 import { withCelebration } from '../reward/complete';
@@ -32,6 +33,8 @@ interface TreeState {
   /** 하위 단계 입력란이 열린 단계 */
   addingId: string | null;
   setAddingId: (id: string | null) => void;
+  /** 단계별 실제로 걸린 시간(분, 끝난 시각을 아는 기록만) */
+  actual: Map<string, number>;
 }
 
 export function StepTree({
@@ -54,6 +57,12 @@ export function StepTree({
   const [splittingId, setSplittingId] = useState<string | null>(null);
   const [splitPhase, setSplitPhase] = useState<AiPhase | null>(null);
   const celebrate = useSetting('celebration') ?? true;
+  const sessions = useGoalSessions(goalId);
+  const actual = new Map<string, number>();
+  for (const s of sessions ?? []) {
+    const m = sessionMinutes(s);
+    if (m !== undefined) actual.set(s.stepId, (actual.get(s.stepId) ?? 0) + m);
+  }
 
   // 편집을 끝내면 열린 메뉴와 하위 단계 입력란을 닫는다
   useEffect(() => {
@@ -63,7 +72,7 @@ export function StepTree({
     }
   }, [editing]);
 
-  const state: TreeState = { editing, goalId, goalTitle, goalNote, nextId, celebrate, openId, setOpenId, addingId, setAddingId, splittingId, setSplittingId, splitPhase, setSplitPhase };
+  const state: TreeState = { editing, goalId, goalTitle, goalNote, nextId, celebrate, openId, setOpenId, addingId, setAddingId, splittingId, setSplittingId, splitPhase, setSplitPhase, actual };
   return (
     <ul className="tree" role="list">
       {nodes.map((n, i) => (
@@ -157,7 +166,13 @@ function StepItem({
           <span className="step-title">{node.title}</span>
         )}
         {splitting ? <span className="meta" role="status">나누는 중…</span> : null}
-        {leaf && !splitting && node.minutes ? <span className="meta">{formatMinutes(node.minutes)}</span> : null}
+        {leaf && !splitting && done && state.actual.has(node.id) ? (
+          <span className="meta" title={node.minutes ? `예상 ${formatMinutes(node.minutes)}` : undefined}>
+            실제 {state.actual.get(node.id)! < 1 ? '1분 미만' : formatMinutes(state.actual.get(node.id)!)}
+          </span>
+        ) : leaf && !splitting && node.minutes ? (
+          <span className="meta">{formatMinutes(node.minutes)}</span>
+        ) : null}
         {p ? (
           <button
             type="button"

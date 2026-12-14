@@ -54,6 +54,8 @@ export interface Engine {
   download?(onProgress: (ratio: number) => void, signal?: AbortSignal): Promise<void>;
   /** 받아 둔 모델을 지워 저장 공간을 되찾는다 */
   remove?(): Promise<void>;
+  /** 기기에 받은 파일이 남아 있는지 (쓸 수 없는 상태여도 지우기 버튼을 보여 주려고) */
+  hasStoredFiles?(): Promise<boolean>;
   /** 나누기 전에 모델을 메모리에 올린다. 시간 제한(AI_TIMEOUT_MS)에 들어가지 않는다 */
   warmup?(signal?: AbortSignal): Promise<void>;
   decompose(req: DecomposeRequest, signal?: AbortSignal): Promise<StepDraft[]>;

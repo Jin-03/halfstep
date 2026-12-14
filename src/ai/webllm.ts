@@ -7,6 +7,7 @@
  * - 지시문·응답 형식·답 해석은 Chrome 내장 AI와 같은 prompt.ts를 쓴다.
  */
 import type { StepDraft } from '../db/ops';
+import { HalfStepError } from '../db/ops';
 import { getSetting, setSetting } from '../db/settings';
 import { buildUserPrompt, exampleTurns, parseAnswer, responseSchema, SYSTEM_PROMPT } from './prompt';
 import { EngineUnavailableError, type Availability, type DecomposeRequest, type Engine } from './types';
@@ -20,6 +21,19 @@ export const WEBLLM_MODELS = { f16: 'gemma-4-E2B-it-q4f16_1-MLC', f32: 'gemma-4-
 const isCurrentModel = (id: string) => (Object.values(WEBLLM_MODELS) as string[]).includes(id);
 
 const MODEL_GONE = '받아 둔 WebLLM 모델이 기기에서 지워졌어요. AI 설정에서 다시 받아 주세요.';
+
+/** WebLLM이 쓰는 Cache Storage 이름들 */
+const WEBLLM_CACHES = ['webllm/model', 'webllm/config', 'webllm/wasm'];
+
+/**
+ * 휴대폰인지. Gemma 4 E2B는 GPU 메모리를 약 3.4GB 써서 휴대폰에서는 받은 뒤 메모리에 올리지 못했다
+ * (2026-12-14 사용자 Android 휴대폰). 설계 문서의 기준("안 되면 휴대폰에서는 WebLLM을 숨긴다")대로 쓰지 않는다.
+ */
+function isMobileDevice(): boolean {
+  const uaData = (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData;
+  if (typeof uaData?.mobile === 'boolean') return uaData.mobile;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+}
 
 /** WebLLM 모델 캐시가 있는지 (Cache Storage 이름만 본다). Cache API가 없으면 있다고 본다 */
 async function modelCacheExists(): Promise<boolean> {
@@ -198,6 +212,7 @@ export const webllmEngine: Engine = {
   description: '받아 두면 인터넷 없이 기기 안에서 동작하는 AI예요. PC 권장, 처음 한 번 약 2.7GB를 받아요.',
 
   async available(): Promise<Availability> {
+    if (isMobileDevice()) return { status: 'unsupported', reason: '휴대폰은 메모리가 부족해 쓸 수 없어요. PC에서 써 주세요.' };
     const gpu = await webgpuStatus();
     if (!gpu.ok) return { status: 'unsupported', reason: gpu.reason };
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
@@ -223,7 +238,14 @@ export const webllmEngine: Engine = {
         await deleteModel(old);
         await setSetting('webllmModel', null);
       }
-      await getModel(id, onProgress, signal);
+      try {
+        await getModel(id, onProgress, signal);
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        // 받기는 끝났는데 GPU 메모리에 올리지 못한 경우가 많다 (메모리 부족). 받은 파일은 남으므로 지우는 길을 알려 준다.
+        console.error(err);
+        throw new HalfStepError('모델을 받았지만 이 기기에서 실행하지 못했어요. 메모리가 부족할 수 있어요. 저장 공간을 비우려면 “받은 파일 지우기”를 누르세요.');
+      }
       await setSetting('webllmModel', id);
       // 받기만 하고 GPU 메모리는 비워 둔다. 처음 나눌 때 다시 올린다(몇 초).
       await unload();
@@ -232,11 +254,19 @@ export const webllmEngine: Engine = {
     }
   },
 
+  async hasStoredFiles() {
+    if (typeof caches === 'undefined') return false;
+    return (await Promise.all(WEBLLM_CACHES.map((n) => caches.has(n)))).some(Boolean);
+  },
+
   async remove() {
     const id = (await getSetting('webllmModel')) ?? (await pickModelId());
     await unload();
-    await deleteModel(id);
+    // WebLLM 코드를 불러오지 못해도(오프라인 등) 아래에서 캐시를 직접 지우므로 실패해도 넘어간다
+    await deleteModel(id).catch((err) => console.warn('[webllm] deleteModel 실패, 캐시를 직접 지움', err));
     await setSetting('webllmModel', null);
+    // 받다가 실패했거나 다른 버전(f16·f32)이 남았을 수 있으므로 WebLLM 캐시를 모두 지운다 (WebLLM은 모델 하나만 쓴다)
+    if (typeof caches !== 'undefined') await Promise.all(WEBLLM_CACHES.map((n) => caches.delete(n)));
   },
 
   async warmup(signal) {

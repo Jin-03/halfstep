@@ -16,12 +16,16 @@ export function AiSettings() {
   const pref = useSetting('enginePref');
   const { run } = useActions();
   const [status, setStatus] = useState<Record<string, Availability>>({});
+  /** 쓸 수 없는 상태여도 받은 파일이 남아 있는 엔진 (지우기 버튼) */
+  const [stored, setStored] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState<{ id: string; ratio: number } | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   const refresh = useCallback(async () => {
     const entries = await Promise.all(ENGINES.map(async (e) => [e.id, await e.available()] as const));
     setStatus(Object.fromEntries(entries));
+    const files = await Promise.all(ENGINES.map(async (e) => [e.id, (await e.hasStoredFiles?.()) ?? false] as const));
+    setStored(Object.fromEntries(files));
   }, []);
 
   useEffect(() => {
@@ -104,14 +108,24 @@ export function AiSettings() {
                     </span>
                   </span>
                 )}
-                {!downloading && a?.status === 'needs-download' && e.download && (
+                {!downloading && a?.status === 'needs-download' && e.download && !stored[e.id] && (
                   <button type="button" className="secondary small" onClick={(ev) => { ev.preventDefault(); void download(e); }}>
                     모델 받기
+                  </button>
+                )}
+                {!downloading && a?.status === 'needs-download' && e.download && stored[e.id] && (
+                  <button type="button" className="secondary small" onClick={(ev) => { ev.preventDefault(); void download(e); }}>
+                    이어서 받기
                   </button>
                 )}
                 {!downloading && a?.status === 'ready' && e.remove && (
                   <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); void remove(e); }}>
                     모델 지우기 (저장 공간 비우기)
+                  </button>
+                )}
+                {!downloading && a?.status !== 'ready' && e.remove && stored[e.id] && (
+                  <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); void remove(e); }}>
+                    받은 파일 지우기 (저장 공간 비우기)
                   </button>
                 )}
               </span>

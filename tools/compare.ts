@@ -7,7 +7,8 @@ import { chromeEngine } from '../src/ai/chrome';
 import { decompose } from '../src/ai';
 import { rulesEngine } from '../src/ai/rules';
 import type { DecomposeRequest, Engine } from '../src/ai/types';
-import { askModel, isModelCached, loadModel, webgpuStatus } from '../src/ai/webllm';
+import { askModel, deleteModel, deviceReport, isModelCached, loadModel, webgpuStatus } from '../src/ai/webllm';
+import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 const GOALS = [
   '다음 주까지 부모님 생신 선물 사기',
@@ -54,20 +55,35 @@ function labelOf(req: DecomposeRequest): string {
   return req.goal + note;
 }
 
+/**
+ * 2026-12-14 4차: 휴대폰(갤럭시 S23 Ultra)은 maxStorageBufferBindingSize가 128MB라 Gemma 4 E2B(192MB 필요)가 돌지 않았다.
+ * 128MB 안에 드는 모델 중 휴대폰용을 고른다. Gemma 4 E2B는 PC 기준으로 함께 돌린다.
+ */
 const CANDIDATES = [
-  { id: 'Qwen3.5-0.8B-q4f16_1-MLC', checked: false },
-  { id: 'Qwen3.5-2B-q4f16_1-MLC', checked: false },
+  { id: 'gemma-4-E2B-it-q4f16_1-MLC', checked: true },
+  { id: 'gemma-2-2b-it-q4f16_1-MLC', checked: true },
+  { id: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', checked: true },
   { id: 'Qwen3.5-4B-q4f16_1-MLC', checked: true },
-  { id: 'Qwen3-0.6B-q4f16_1-MLC', checked: false },
-  { id: 'Qwen3-1.7B-q4f16_1-MLC', checked: false },
   { id: 'Qwen3-4B-q4f16_1-MLC', checked: false },
-  { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', checked: false },
-  // 2026-12-14 후보: 아직 비교하지 않은 모델
-  { id: 'gemma-4-E2B-it-q4f16_1-MLC', checked: false },
-  { id: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', checked: false },
-  { id: 'MiniCPM5-2B-q4f16_1-MLC', checked: false },
-  { id: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', checked: false },
+  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', checked: false },
+  { id: 'gemma3-1b-it-q4f16_1-MLC', checked: false },
+  { id: 'Qwen3.5-2B-q4f16_1-MLC', checked: false },
 ];
+
+/** 휴대폰에서 흔한 WebGPU 한도 */
+const PHONE_BINDING_LIMIT = 128 * 1024 * 1024;
+
+/** 모델이 필요로 하는 것 (WebLLM 설정). 버퍼 요구가 없으면 128MB 기본값 안에 든다 */
+function needsOf(id: string) {
+  const rec = prebuiltAppConfig.model_list.find((m) => m.model_id === id);
+  const buffer = rec?.buffer_size_required_bytes;
+  return {
+    vramMB: rec ? Math.round(rec.vram_required_MB ?? 0) : undefined,
+    bufferMB: buffer ? Math.round(buffer / 1048576) : undefined,
+    phoneOk: !buffer || buffer <= PHONE_BINDING_LIMIT,
+    known: !!rec,
+  };
+}
 
 interface GoalResult {
   goal: string;
@@ -80,6 +96,11 @@ interface GoalResult {
 }
 interface RunResult {
   id: string;
+  /** 휴대폰 한도(128MB) 안에 드는지, GPU 메모리 */
+  phoneOk?: boolean;
+  vramMB?: number;
+  /** 다 돌린 뒤 받은 파일을 지웠는지 */
+  deletedAfter?: boolean;
   cachedBefore?: boolean;
   loadMs?: number;
   storageDeltaMB?: number;
@@ -140,7 +161,8 @@ async function runChrome(): Promise<RunResult> {
 }
 
 async function runModel(id: string): Promise<RunResult> {
-  const run: RunResult = { id, goals: [] };
+  const need = needsOf(id);
+  const run: RunResult = { id, goals: [], phoneOk: need.phoneOk, vramMB: need.vramMB };
   try {
     run.cachedBefore = await isModelCached(id);
     const before = await storageMB();
@@ -160,6 +182,11 @@ async function runModel(id: string): Promise<RunResult> {
   } catch (err) {
     run.error = String(err);
   }
+  // 디스크를 아끼려고, 이번에 처음 받은 모델은 다 돌린 뒤 지운다 (앱에서 쓰는 Gemma 4 E2B는 남긴다)
+  const cleanup = ($('cleanup') as HTMLInputElement | null)?.checked;
+  if (cleanup && run.cachedBefore === false && !id.startsWith('gemma-4-E2B')) {
+    await deleteModel(id).then(() => (run.deletedAfter = true)).catch(() => {});
+  }
   return run;
 }
 
@@ -177,7 +204,7 @@ function render() {
     .map((r) => {
       const ok = r.goals.filter((g) => g.ok).length;
       const avg = r.goals.length ? Math.round(r.goals.reduce((s, g) => s + g.ms, 0) / r.goals.length / 100) / 10 : 0;
-      return `<th>${r.id}<div class="meta">읽힌 답 ${ok}/${r.goals.length} · 평균 ${avg}초${r.loadMs !== undefined ? ` · 불러오기 ${Math.round(r.loadMs / 1000)}초` : ''}${r.storageDeltaMB ? ` · +${r.storageDeltaMB}MB` : ''}</div>${r.error ? `<div class="fail">${r.error}</div>` : ''}</th>`;
+      return `<th>${r.id}${r.phoneOk === undefined ? '' : r.phoneOk ? ' 📱' : ' 💻'}<div class="meta">읽힌 답 ${ok}/${r.goals.length} · 평균 ${avg}초${r.loadMs !== undefined ? ` · 불러오기 ${Math.round(r.loadMs / 1000)}초` : ''}${r.storageDeltaMB ? ` · +${r.storageDeltaMB}MB` : ''}</div>${r.error ? `<div class="fail">${r.error}</div>` : ''}</th>`;
     })
     .join('')}</tr>`;
   const rows = CASES.map(labelOf).map((goal) => {
@@ -231,11 +258,15 @@ Object.assign(window, { cmpRunModels: (ids: string[]) => guarded(() => runModels
 
 async function init() {
   const gpu = await webgpuStatus();
-  results.env = { ua: navigator.userAgent, gpu, date: new Date().toISOString() };
+  results.env = { ua: navigator.userAgent, gpu, device: await deviceReport(), date: new Date().toISOString() };
   $('env').textContent = `WebGPU: ${gpu.ok ? `있음 (shader-f16 ${gpu.f16 ? '지원' : '미지원'})` : gpu.reason}`;
   for (const c of CANDIDATES) {
     const label = document.createElement('label');
-    label.innerHTML = `<input type="checkbox" value="${c.id}" ${c.checked ? 'checked' : ''}/> ${c.id} `;
+    const n = needsOf(c.id);
+    const note = !n.known
+      ? '<span class="fail">WebLLM 목록에 없음</span>'
+      : `<span class="meta">${n.phoneOk ? '📱 휴대폰 한도 안' : `💻 버퍼 ${n.bufferMB}MB 필요 (휴대폰 안 됨)`} · GPU 메모리 ${n.vramMB}MB</span>`;
+    label.innerHTML = `<input type="checkbox" value="${c.id}" ${c.checked ? 'checked' : ''}/> ${c.id} ${note}`;
     $('models').append(label, document.createElement('br'));
   }
   $('run').onclick = () =>

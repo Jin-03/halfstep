@@ -23,8 +23,43 @@ const WASM_URL = `https://cdn.jsdelivr.net/npm/@litert-lm/core@${LITERT_VERSION}
 const MODEL_URI = 'hf://litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it-gpu.litertlm';
 /** OPFS 안 파일 이름 */
 export const LITERT_FILE = 'gemma-4-E2B-it-gpu.litertlm';
-/** 받던 파일의 주소와 전체 크기 (이어 받을 때 같은 파일인지 확인용) */
+/**
+ * 받는(받은) 파일의 주소와 전체 크기. 이어 받을 때 같은 파일인지 확인하고, 앱을 다시 열었을 때 얼마나 받았는지 알려 주는 데 쓴다.
+ * 다 받은 뒤에도 남겨 둔다: 설정 기록만 없어진 경우 다시 누르면 받지 않고 확인만 한다. 모델을 지울 때 함께 지운다.
+ */
 const PARTIAL_KEY = 'halfstep-litert-partial';
+type DownloadRecord = { url: string; total: number };
+
+function readRecord(): DownloadRecord | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(PARTIAL_KEY) ?? 'null') as DownloadRecord | null;
+    return r && typeof r.url === 'string' && r.total > 0 ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+const gb = (n: number) => `${(n / 1024 ** 3).toFixed(1)}GB`;
+
+/**
+ * 앱을 다시 열었을 때 받아 둔 파일 상태를 설명한다 (모델을 쓸 수 없는 경우만).
+ * @param saved 다 받고 확인까지 끝났다는 설정 기록
+ * @param size OPFS에 있는 파일 크기 (없으면 0)
+ * @param record 받기 시작할 때 남긴 전체 크기 기록
+ */
+export function storedReason(saved: { size: number } | null, size: number, record: { total: number } | null): string {
+  if (saved) {
+    if (size === 0) return MODEL_GONE;
+    return `받아 둔 모델 파일이 온전하지 않아요 (${gb(size)} / ${gb(saved.size)}). "이어서 받기"를 누르면 고쳐요.`;
+  }
+  if (size > 0 && record && size >= record.total) {
+    return '모델은 다 받았지만 확인하기 전에 앱이 닫혔어요. "이어서 받기"를 누르면 다시 받지 않고 확인만 해요.';
+  }
+  if (size > 0 && record) {
+    return `${gb(size)} / ${gb(record.total)}까지 받다가 멈췄어요. 받는 동안 앱을 닫거나 다른 앱으로 넘어가면 휴대폰이 받기를 멈춰요. "이어서 받기"를 누르면 받은 데부터 받아요.`;
+  }
+  return '모델을 받은 뒤에 쓸 수 있어요.';
+}
 
 const MODEL_GONE = '받아 둔 LiteRT-LM 모델이 기기에서 지워졌어요. AI 설정에서 다시 받아 주세요.';
 const IDLE_UNLOAD_MS = 10 * 60 * 1000;
@@ -89,7 +124,7 @@ async function downloadFile(onProgress: (ratio: number) => void, signal?: AbortS
   const url = typeof resolved.model === 'string' ? resolved.model : (resolved.model as { url: string }).url;
 
   // 받던 파일이 다른 판(revision)이면 처음부터 받는다
-  const partial = JSON.parse(localStorage.getItem(PARTIAL_KEY) ?? 'null') as { url: string; total: number } | null;
+  const partial = readRecord();
   const h = await fileHandle(true);
   if (!h) throw new HalfStepError('이 브라우저는 모델 파일을 저장할 수 없어요.');
   let total = partial?.url === url ? partial.total : 0;
@@ -139,6 +174,34 @@ async function downloadFile(onProgress: (ratio: number) => void, signal?: AbortS
 async function truncate(h: FileSystemFileHandle): Promise<void> {
   const w = await h.createWritable();
   await w.close();
+}
+
+type Sentinel = { release(): Promise<void> };
+type WakeLockNav = Navigator & { wakeLock?: { request(type: 'screen'): Promise<Sentinel> } };
+
+/**
+ * 화면 꺼짐 막기(Screen Wake Lock). 다른 앱으로 넘어갔다 돌아오면 브라우저가 풀어 버리므로 돌아올 때 다시 건다.
+ * 지원하지 않거나 거절되면 아무것도 하지 않는다.
+ */
+async function keepScreenOn(): Promise<{ release(): void }> {
+  const nav = navigator as WakeLockNav;
+  if (!nav.wakeLock || typeof document === 'undefined') return { release() {} };
+  let lock: Sentinel | null = null;
+  let done = false;
+  const acquire = async () => {
+    if (done || document.visibilityState !== 'visible') return;
+    lock = await nav.wakeLock!.request('screen').catch(() => null);
+  };
+  const onVisible = () => void acquire();
+  document.addEventListener('visibilitychange', onVisible);
+  await acquire();
+  return {
+    release() {
+      done = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      void lock?.release().catch(() => {});
+    },
+  };
 }
 
 // ───────────── 엔진 불러오기 ─────────────
@@ -236,12 +299,13 @@ export const litertEngine: Engine = {
     if (downloading) return { status: 'downloading', reason: '모델을 받는 중이에요.' };
     const saved = await getSetting('litertModel');
     if (saved && (await completeFile())) return { status: 'ready' };
-    if (saved) return { status: 'needs-download', reason: MODEL_GONE };
-    return { status: 'needs-download', reason: '모델을 받은 뒤에 쓸 수 있어요.' };
+    return { status: 'needs-download', reason: storedReason(saved, await storedSize(), readRecord()) };
   },
 
   async download(onProgress, signal) {
     downloading = true;
+    // 받는 동안 화면이 꺼지면 휴대폰이 받기를 멈추므로 화면을 켜 둔다 (지원하는 브라우저만)
+    const wake = await keepScreenOn();
     try {
       await unload();
       await setSetting('litertModel', null);
@@ -267,10 +331,10 @@ export const litertEngine: Engine = {
       } finally {
         await unload();
       }
-      localStorage.removeItem(PARTIAL_KEY);
       onProgress(1);
     } finally {
       downloading = false;
+      wake.release();
     }
   },
 

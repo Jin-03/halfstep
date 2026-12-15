@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { decompose, pickEngine } from '../src/ai';
+import { decompose, pickEngine, prewarm } from '../src/ai';
 import { chromeEngine, resetChromeEngine } from '../src/ai/chrome';
 import {
   buildUserPrompt,
@@ -287,6 +287,21 @@ describe('엔진 선택과 기본 규칙으로 넘어가기', () => {
     available: async () => ({ status: 'ready' }),
     decompose: async () => [{ title: 'AI 단계', minutes: 5 }],
     ...over,
+  });
+
+  it('미리 불러오기: 쓸 엔진의 warmup을 부르고, 동시에 여러 번 불러도 한 번만', async () => {
+    let warmed = 0;
+    const e = fake({ warmup: async () => { warmed++; } });
+    await Promise.all([prewarm([e, rulesEngine]), prewarm([e, rulesEngine])]);
+    expect(warmed).toBe(1);
+    await prewarm([e, rulesEngine]);
+    expect(warmed).toBe(2);
+  });
+
+  it('미리 불러오기: 실패해도 오류를 던지지 않는다', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(prewarm([fake({ warmup: async () => { throw new Error('GPU 없음'); } }), rulesEngine])).resolves.toBeUndefined();
+    warn.mockRestore();
   });
 
   it('자동: 쓸 수 있는 첫 엔진', async () => {

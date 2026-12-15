@@ -48,26 +48,6 @@ export async function pickEngine(engines: readonly Engine[] = ENGINES): Promise<
   return { engine: rulesEngine };
 }
 
-let prewarming: Promise<void> | null = null;
-
-/**
- * 나누기 전에 쓸 AI 모델을 미리 메모리에 올려 둔다 (휴대폰 LiteRT-LM은 약 10초 걸린다).
- * 목표를 적기 시작할 때 부른다. 기다리지 않고, 실패해도 조용히 넘어간다(나눌 때 다시 시도한다).
- * 쓰지 않으면 엔진이 정한 시간 뒤에 메모리를 비운다.
- */
-export function prewarm(engines: readonly Engine[] = ENGINES): Promise<void> {
-  return (prewarming ??= (async () => {
-    try {
-      const { engine } = await pickEngine(engines);
-      await engine.warmup?.();
-    } catch (err) {
-      console.warn('[prewarm] 미리 불러오기 실패', err);
-    } finally {
-      prewarming = null;
-    }
-  })());
-}
-
 /**
  * AI가 지금 무엇을 하는지 (화면의 기다림 안내용). 기본 규칙만 쓸 때는 알리지 않는다(바로 끝나므로).
  * - preparing: 모델을 메모리에 올리는 중 (WebLLM. 시간 제한 밖)

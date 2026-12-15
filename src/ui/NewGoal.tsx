@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { decompose as runDecompose, isAbort, prewarm, type AiPhase } from '../ai';
+import { decompose as runDecompose, isAbort, type AiPhase } from '../ai';
 import { AiWait } from './AiWait';
 import { createGoal, type StepDraft } from '../db/ops';
 import type { StepOrigin } from '../db/schema';
@@ -132,11 +132,7 @@ export function NewGoal({ onCreated, onCancel }: { onCreated: (goalId: string) =
         <input
           className="goal-input"
           value={title}
-          onChange={(e) => {
-            // 글자를 쓰기 시작하면 AI 모델을 미리 불러와, 나누기를 누를 때 기다리지 않게 한다
-            if (!title && e.target.value) void prewarm();
-            setTitle(e.target.value);
-          }}
+          onChange={(e) => setTitle(e.target.value)}
           placeholder="예: 블로그 글 한 편 쓰기"
           autoFocus
           enterKeyHint="next"

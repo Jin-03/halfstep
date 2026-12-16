@@ -43,13 +43,14 @@ export function TemplateList() {
         </ul>
       )}
 
-      <h2 className="list-heading">기본 템플릿</h2>
+      <h2 className="list-heading">
+        기본 템플릿 <span className="list-meta">(눌러서 복사해 고치기)</span>
+      </h2>
       <ul className="title-list" role="list">
         {TEMPLATES.map((t) => (
           <li key={t.id}>
             <a href={editHref('new', t.id)}>
               <span>{t.title}</span>
-              <span className="list-meta">복사해서 고치기</span>
             </a>
           </li>
         ))}

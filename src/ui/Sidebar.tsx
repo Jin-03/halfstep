@@ -1,5 +1,4 @@
 import { section, type Route } from '../router';
-import { HalfMark } from './HalfMark';
 
 const MAIN = [
   { key: 'home', href: '#/', label: '홈' },
@@ -48,8 +47,7 @@ export function Sidebar({
   return (
     <nav className="sidebar" aria-label="메뉴">
       <a className="brand" href="#/" onClick={onNavigate}>
-        <HalfMark />
-        <span>반걸음</span>
+        반걸음
       </a>
       <ul className="nav" role="list">
         {MAIN.map(link)}

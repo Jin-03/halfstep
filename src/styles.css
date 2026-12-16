@@ -85,6 +85,7 @@ button:disabled { cursor: default; opacity: 0.4; }
   .app { grid-template-columns: 1fr; }
   .topbar {
     grid-column: 1;
+    min-width: 0; /* 긴 일 제목이 화면을 옆으로 넓히지 않게 */
     position: sticky;
     top: 0;
     z-index: 5;
@@ -96,10 +97,11 @@ button:disabled { cursor: default; opacity: 0.4; }
     background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
-  .menu-btn, .topbar-title { display: inline-flex; }
+  .menu-btn { display: inline-flex; }
   /* 누르는 칸은 44px 그대로, 아이콘의 왼쪽 끝만 본문(16px)에 맞춘다 */
   .menu-btn { align-items: center; justify-content: center; margin-left: -4px; }
-  .topbar-title { align-items: center; gap: 6px; font-weight: 700; margin-right: auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .topbar-title { display: block; font-weight: 700; margin-right: auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: opacity 0.15s ease, visibility 0.15s; }
+  .topbar-title.is-hidden { opacity: 0; visibility: hidden; }
   .main { grid-column: 1; padding: 12px 16px calc(120px + env(safe-area-inset-bottom, 0px)); }
   .sidebar {
     position: fixed;
@@ -145,7 +147,7 @@ a.text-btn { display: inline-flex; align-items: center; text-decoration: none; }
 }
 
 /* ── 사이드바 ── */
-.brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0 4px 24px; color: inherit; text-decoration: none; }
+.brand { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0 4px 24px; color: inherit; text-decoration: none; }
 .half-mark { flex: none; }
 .add-step { display: flex; gap: 6px; }
 .add-step input {

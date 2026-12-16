@@ -15,12 +15,12 @@ import { HistorySettings } from './ui/HistorySettings';
 import { SessionLog } from './ui/SessionLog';
 import { ActiveGoals, Archive } from './ui/GoalLists';
 import { GoalView } from './ui/GoalView';
-import { HalfMark } from './ui/HalfMark';
 import { Home } from './ui/Home';
 import { NewGoal } from './ui/NewGoal';
 import { Rewards } from './ui/Rewards';
 import { Sidebar } from './ui/Sidebar';
 import { TemplateEditor, TemplateList } from './ui/TemplateSettings';
+import { useScrolledPastHeading } from './ui/useScrolledPastHeading';
 import './styles.css';
 
 export default function App() {
@@ -63,6 +63,10 @@ function Shell() {
   const rewards = useMemo(() => splitRewards(goals ?? [], split?.completed ?? []), [goals, split]);
   const goalDone = route.name === 'goal' && !!split?.completed.some((g) => g.id === route.id);
   const title = goalDone ? '완료된 일' : TITLES[route.name];
+  // 휴대폰 맨 위 줄: 본문에 큰 제목이 보이는 동안은 비워 두고, 내려서 안 보이면 나타난다 (2026-12-16). 홈은 늘 "반걸음"
+  const barTitle = route.name === 'goal' ? (goals?.find((g) => g.id === route.id)?.title ?? '') : title;
+  const pastHeading = useScrolledPastHeading(`${route.name}:${'id' in route ? route.id : ''}`);
+  const showBarTitle = route.name === 'home' || pastHeading;
 
   // 화면이 바뀌면 서랍을 닫고 맨 위로
   useEffect(() => {
@@ -98,9 +102,7 @@ function Shell() {
             <path d="M1 4h18M1 10h18M1 16h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <span className="topbar-title">
-          {route.name === 'home' && <HalfMark size={18} />} {title}
-        </span>
+        <span className={`topbar-title ${showBarTitle ? '' : 'is-hidden'}`}>{barTitle}</span>
         {/* 실행 취소·다시 실행 버튼은 설정 > 되돌리기로 옮겼다 (2026-12-14) */}
       </header>
 

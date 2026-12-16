@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGoalSummaries, useGoals } from './db/hooks';
 import type { Goal } from './db/schema';
-import { homeState, splitGoals } from './model/goals';
+import { homeState, splitGoals, splitRewards } from './model/goals';
 import { setSetting, useSetting } from './db/settings';
-import { claimReward, markCelebrated } from './db/ops';
+import { markCelebrated } from './db/ops';
 import { Celebration } from './reward/Celebration';
 import { navigate, useRoute, type Route } from './router';
 import { dismissUpdate, reloadToUpdate, useUpdateAvailable } from './pwa';
@@ -18,6 +18,7 @@ import { GoalView } from './ui/GoalView';
 import { HalfMark } from './ui/HalfMark';
 import { Home } from './ui/Home';
 import { NewGoal } from './ui/NewGoal';
+import { Rewards } from './ui/Rewards';
 import { Sidebar } from './ui/Sidebar';
 import { TemplateEditor, TemplateList } from './ui/TemplateSettings';
 import './styles.css';
@@ -40,6 +41,7 @@ const TITLES: Record<Route['name'], string> = {
   goal: '진행 중인 일',
   new: '새 목표',
   archive: '완료된 일 보관함',
+  rewards: '보상',
   log: '해 본 기록',
   ai: 'AI 설정',
   templates: '템플릿 설정',
@@ -58,6 +60,9 @@ function Shell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const split = useMemo(() => (goals && summaries ? splitGoals(goals, summaries) : null), [goals, summaries]);
+  const rewards = useMemo(() => splitRewards(goals ?? [], split?.completed ?? []), [goals, split]);
+  const goalDone = route.name === 'goal' && !!split?.completed.some((g) => g.id === route.id);
+  const title = goalDone ? '완료된 일' : TITLES[route.name];
 
   // 화면이 바뀌면 서랍을 닫고 맨 위로
   useEffect(() => {
@@ -66,8 +71,8 @@ function Shell() {
   }, [route.name, 'id' in route ? route.id : null]);
 
   useEffect(() => {
-    document.title = route.name === 'home' ? '반걸음' : `${TITLES[route.name]} · 반걸음`;
-  }, [route.name]);
+    document.title = route.name === 'home' ? '반걸음' : `${title} · 반걸음`;
+  }, [route.name, title]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -94,7 +99,7 @@ function Shell() {
           </svg>
         </button>
         <span className="topbar-title">
-          {route.name === 'home' && <HalfMark size={18} />} {TITLES[route.name]}
+          {route.name === 'home' && <HalfMark size={18} />} {title}
         </span>
         {/* 실행 취소·다시 실행 버튼은 설정 > 되돌리기로 옮겼다 (2026-12-14) */}
       </header>
@@ -102,12 +107,13 @@ function Shell() {
       <div className="backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
       <Sidebar
         route={route}
-        counts={{ active: split.active.length, completed: split.completed.length }}
+        goalDone={goalDone}
+        counts={{ active: split.active.length, completed: split.completed.length, rewards: rewards.pending.length }}
         onNavigate={() => setDrawerOpen(false)}
       />
 
       <main className={`main main-${route.name}`}>
-        <Page route={route} goals={goals} active={split.active} completed={split.completed} summaries={summaries} />
+        <Page route={route} goals={goals} active={split.active} completed={split.completed} rewards={rewards} summaries={summaries} />
       </main>
 
       <div className="toast-area" aria-live="polite">
@@ -154,10 +160,7 @@ function Shell() {
         )}
       </div>
 
-      <Celebration
-        onClaimReward={(id) => void claimReward(id).catch(console.error)}
-        onDismissGoal={(id) => void markCelebrated(id).catch(console.error)}
-      />
+      <Celebration onDismissGoal={(id) => void markCelebrated(id).catch(console.error)} />
     </div>
   );
 }
@@ -167,12 +170,14 @@ function Page({
   goals,
   active,
   completed,
+  rewards,
   summaries,
 }: {
   route: Route;
   goals: Goal[];
   active: Goal[];
   completed: Goal[];
+  rewards: ReturnType<typeof splitRewards>;
   summaries: Parameters<typeof Archive>[0]['summaries'];
 }) {
   switch (route.name) {
@@ -193,6 +198,8 @@ function Page({
       );
     case 'archive':
       return <Archive goals={completed} summaries={summaries} />;
+    case 'rewards':
+      return <Rewards {...rewards} />;
     case 'log':
       return <SessionLog />;
     case 'ai':

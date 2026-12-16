@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeState, isCompleted, splitGoals, type GoalSummary } from '../src/model/goals';
+import { homeState, isCompleted, splitGoals, splitRewards, type GoalSummary } from '../src/model/goals';
 
 describe('진행 중 / 완료 구분', () => {
   const g = (id: string, updatedAt: number) => ({ id, title: id, createdAt: 0, updatedAt });
@@ -26,6 +26,15 @@ describe('진행 중 / 완료 구분', () => {
     const { active, completed } = splitGoals(goals, sums);
     expect(active.map((x) => x.id)).toEqual(['b', 'a', 'e']);
     expect(completed.map((x) => x.id)).toEqual(['d', 'c']);
+  });
+
+  it('보상: 다 끝낸 일의 받지 않은 보상과, 최근에 받은 순의 받은 보상', () => {
+    const done = [{ ...g('a', 1), reward: '빵' }, g('b', 1), { ...g('c', 1), reward: '영화', rewardClaimedAt: 5 }];
+    // 받은 뒤 다시 연 일(d)의 보상은 받은 것으로 남고, 진행 중인 일(e)의 보상은 나오지 않는다
+    const goals = [...done, { ...g('d', 1), reward: '커피', rewardClaimedAt: 9 }, { ...g('e', 1), reward: '여행' }];
+    const r = splitRewards(goals, done);
+    expect(r.pending.map((x) => x.id)).toEqual(['a']);
+    expect(r.claimed.map((x) => x.id)).toEqual(['d', 'c']);
   });
 
   it('홈: 고정한 일을 끝낼 때까지 그대로, 끝내면 축하 페이지, 고정이 없으면 최근 일을 고정', () => {

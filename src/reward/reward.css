@@ -86,7 +86,7 @@
   color: var(--hs-cel-muted);
 }
 
-/* 보상은 쿠폰처럼: 점선 테두리, 받으면 도장 */
+/* 보상은 쿠폰처럼: 점선 테두리 */
 .hs-cel-reward {
   position: relative;
   display: grid;
@@ -104,23 +104,8 @@
 .hs-cel-reward-text {
   font-size: 1.25rem;
   font-weight: 700;
-  padding-right: 4.5rem;
   overflow-wrap: anywhere;
 }
-.hs-cel-stamp {
-  position: absolute;
-  right: 0.9rem;
-  top: 50%;
-  padding: 0.15rem 0.55rem;
-  border: 3px solid var(--hs-cel-stamp);
-  border-radius: 0.45rem;
-  color: var(--hs-cel-stamp);
-  font-size: 1.15rem;
-  font-weight: 800;
-  transform: translateY(-50%) rotate(-12deg);
-  animation: hs-stamp 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
 .hs-cel-button {
   display: block;
   width: 100%;
@@ -168,7 +153,7 @@
   from { transform: translateY(100%); }
 }
 @keyframes hs-stamp {
-  from { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.2); }
+  from { opacity: 0; transform: rotate(-8deg) scale(1.5); }
 }
 @keyframes hs-toast {
   0% { opacity: 0; transform: translate(-50%, 0.75rem); }
@@ -187,7 +172,7 @@
   .hs-cel-title {
     animation: hs-fade 0.6s 0.2s ease-out both;
   }
-  .hs-cel-stamp {
+  .reward-stamp.is-new {
     animation: hs-fade 0.3s ease-out;
   }
   .hs-cel-toast {

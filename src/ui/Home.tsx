@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
-import { addSteps, claimReward, pauseSession, resolveStaleSession, sessionMinutes, setDone, startSession } from '../db/ops';
+import { addSteps, pauseSession, resolveStaleSession, sessionMinutes, setDone, startSession } from '../db/ops';
 import { useGoalSessions, useGoalTree, useOpenSession, useStaleWork, type StaleWork } from '../db/hooks';
 import type { Goal, WorkSession } from '../db/schema';
 import { setSetting } from '../db/settings';
@@ -219,9 +219,9 @@ function Finished({ goal, next }: { goal: Goal; next: Goal[] }) {
             {claimed ? (
               <span className="finished-claimed">받음</span>
             ) : (
-              <button type="button" className="secondary small" onClick={() => void claimReward(goal.id).catch(console.error)}>
-                보상 받기
-              </button>
+              <a className="secondary small" href="#/rewards">
+                보상 보러 가기
+              </a>
             )}
           </div>
         )}

@@ -5,6 +5,7 @@ const MAIN = [
   { key: 'home', href: '#/', label: '홈' },
   { key: 'goals', href: '#/goals', label: '진행 중인 일' },
   { key: 'archive', href: '#/archive', label: '완료된 일 보관함' },
+  { key: 'rewards', href: '#/rewards', label: '보상' },
   { key: 'log', href: '#/log', label: '해 본 기록' },
 ] as const;
 
@@ -18,16 +19,19 @@ const SETTINGS = [
 
 export function Sidebar({
   route,
+  goalDone,
   counts,
   onNavigate,
 }: {
   route: Route;
-  counts: { active: number; completed: number };
+  /** 보고 있는 일을 다 끝냈는지 */
+  goalDone: boolean;
+  counts: { active: number; completed: number; rewards: number };
   /** 메뉴를 누른 뒤 (휴대폰 서랍 닫기) */
   onNavigate: () => void;
 }) {
-  const current = section(route);
-  const count = (key: string) => (key === 'goals' ? counts.active : key === 'archive' ? counts.completed : null);
+  const current = section(route, goalDone);
+  const count = (key: string) => (key === 'goals' ? counts.active : key === 'archive' ? counts.completed : key === 'rewards' ? counts.rewards : null);
 
   const link = (item: { key: string; href: string; label: string }) => {
     const n = count(item.key);

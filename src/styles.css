@@ -311,8 +311,10 @@ span.step-title { overflow-wrap: anywhere; }
   background: var(--bg);
   text-align: right;
 }
-.step.adding { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
-.step.adding .add-step { flex: 1; }
+/* 깊은 단계에서 자리가 모자라면 "닫기"가 아래로 내려간다 (화면이 옆으로 넘치지 않게) */
+.step.adding { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 0; }
+.step.adding .add-step { flex: 1 1 160px; min-width: 0; }
+.step.adding .text-btn { flex: none; }
 .steps > .add-step { margin-top: 12px; }
 
 .goal-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -653,3 +655,30 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 .confirm-body p { margin: 0; color: var(--muted); }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .primary.confirm-danger { background: var(--danger); color: var(--surface); }
+
+/* ── 보상 ── */
+.reward-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.reward-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px dashed var(--next);
+  border-radius: 14px;
+  background: var(--next-soft);
+}
+.reward-list.is-claimed li { border: 1px solid var(--line); background: var(--surface); }
+.reward-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.reward-text { font-size: 17px; font-weight: 700; }
+.reward-list .primary { flex: none; }
+.reward-stamp {
+  flex: none;
+  padding: 1px 8px;
+  border: 2px solid var(--danger);
+  border-radius: 7px;
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 800;
+  transform: rotate(-8deg);
+}
+.reward-stamp.is-new { animation: hs-stamp 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }

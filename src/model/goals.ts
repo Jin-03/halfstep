@@ -24,6 +24,13 @@ export function splitGoals(goals: readonly Goal[], summaries: ReadonlyMap<string
   return { active, completed };
 }
 
+/** 보상 화면: 받을 보상(다 끝낸 일, 최근에 끝낸 순)과 받은 보상(최근에 받은 순). 받은 뒤 일을 다시 열어도 받은 것은 남는다 */
+export function splitRewards(goals: readonly Goal[], completed: readonly Goal[]) {
+  const pending = completed.filter((g) => g.reward && !g.rewardClaimedAt);
+  const claimed = goals.filter((g) => g.reward && g.rewardClaimedAt).sort((a, b) => b.rewardClaimedAt! - a.rewardClaimedAt!);
+  return { pending, claimed };
+}
+
 /**
  * 홈의 상태 [결정 2026-11-23]. 홈에 보이는 일은 다 끝내거나 사용자가 다른 일을 고를 때까지 바뀌지 않는다.
  * - focus: 고정한 일(진행 중)의 다음 단계. 고정이 없으면 가장 최근에 손댄 일을 보여 주고 autoPin으로 고정하게 한다

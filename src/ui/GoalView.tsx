@@ -84,7 +84,7 @@ export function GoalView({ goal }: { goal: Goal }) {
           onSave={(t) => void run('메모 수정', goal.id, () => updateGoal(goal.id, { note: t }))}
         />
         <div className="goal-reward">
-          <span className="goal-reward-label">{goal.rewardClaimedAt ? '받은 보상' : '다 끝내면'}</span>
+          <span className="goal-reward-label">{goal.rewardClaimedAt ? '받은 보상' : p.total > 0 && p.done === p.total ? '받을 보상' : '다 끝내면'}</span>
           <EditableText
             label="다 끝내면 나에게 줄 보상"
             allowEmpty

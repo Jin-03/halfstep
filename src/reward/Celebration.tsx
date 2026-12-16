@@ -1,4 +1,4 @@
-// 앱 루트에 한 번만 둔다: <Celebration onClaimReward={...} onDismissGoal={...} />
+// 앱 루트에 한 번만 둔다: <Celebration onDismissGoal={...} />
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CELEBRATE_EVENT, type CelebrationDetail } from './celebrate';
 import './reward.css';
@@ -189,8 +189,6 @@ function Confetti({ trigger }: { trigger: number }) {
 }
 
 interface Props {
-  /** "보상 받기"를 눌렀을 때: goal.rewardClaimedAt = Date.now() 저장 */
-  onClaimReward?: (goalId: string) => void;
   /** 축하 창을 닫을 때: goal.celebratedAt = Date.now() 저장 */
   onDismissGoal?: (goalId: string) => void;
 }
@@ -201,9 +199,8 @@ function timeText(d: CelebrationDetail): string {
   return d.minutes ? `예상 ${formatMinutes(d.minutes)}` : '';
 }
 
-export function Celebration({ onClaimReward, onDismissGoal }: Props) {
+export function Celebration({ onDismissGoal }: Props) {
   const [goal, setGoal] = useState<CelebrationDetail | null>(null);
-  const [claimed, setClaimed] = useState(false);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<{ key: number; text: string } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -212,8 +209,9 @@ export function Celebration({ onClaimReward, onDismissGoal }: Props) {
     const onCelebrate = (e: Event) => {
       const d = (e as CustomEvent<CelebrationDetail>).detail;
       if (d.level === 'goal') {
-        setClaimed(false);
         setGoal(d);
+        // 휴대폰의 뒤로 가기가 화면을 옮기지 않고 이 창만 닫게, 같은 주소로 기록을 하나 쌓아 둔다
+        history.pushState({ celebration: true }, '');
         setBurst((n) => n + 1);
       } else if (d.level === 'branch') {
         setToast({ key: Date.now(), text: d.stepTitle ? `‘${d.stepTitle}’ 완료` : '한 묶음 완료' });
@@ -229,27 +227,28 @@ export function Celebration({ onClaimReward, onDismissGoal }: Props) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const close = useCallback(() => {
+  const dismiss = useCallback(() => {
     if (goal && !goal.preview) onDismissGoal?.(goal.goalId);
     setGoal(null);
   }, [goal, onDismissGoal]);
+
+  const close = useCallback(() => {
+    dismiss();
+    // 창을 열 때 쌓은 기록을 치운다
+    if ((history.state as { celebration?: boolean } | null)?.celebration) history.back();
+  }, [dismiss]);
 
   useEffect(() => {
     if (!goal) return;
     buttonRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [goal, close]);
-
-  const claim = () => {
-    if (!goal) return;
-    setClaimed(true);
-    if (!goal.preview) onClaimReward?.(goal.goalId);
-  };
-
-  const hasReward = !!goal?.reward;
-  const showClaim = hasReward && !claimed;
+    window.addEventListener('popstate', dismiss);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('popstate', dismiss);
+    };
+  }, [goal, close, dismiss]);
 
   return (
     <>
@@ -273,16 +272,16 @@ export function Celebration({ onClaimReward, onDismissGoal }: Props) {
               </p>
             )}
 
-            {hasReward && (
-              <div className={`hs-cel-reward${claimed ? ' is-claimed' : ''}`}>
+            {goal.reward && (
+              <div className="hs-cel-reward">
                 <span className="hs-cel-reward-label">나에게 약속한 보상</span>
                 <strong className="hs-cel-reward-text">{goal.reward}</strong>
-                {claimed && <span className="hs-cel-stamp" aria-label="받음">받음</span>}
+                <span className="hs-cel-reward-label">‘보상’에 넣어 뒀어요</span>
               </div>
             )}
 
-            <button ref={buttonRef} type="button" className="hs-cel-button" onClick={showClaim ? claim : close}>
-              {showClaim ? '보상 받기' : '닫기'}
+            <button ref={buttonRef} type="button" className="hs-cel-button" onClick={close}>
+              닫기
             </button>
           </section>
         </div>

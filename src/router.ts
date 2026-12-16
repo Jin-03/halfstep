@@ -7,6 +7,7 @@
  *   #/archive             완료된 일 보관함
  *   #/rewards             보상
  *   #/log                 해 본 기록
+ *   #/settings            설정 목록
  *   #/settings/ai         AI 설정
  *   #/settings/templates  템플릿 설정 (#/settings/templates/<id|new> 편집)
  *   #/settings/data       백업과 저장 공간
@@ -23,6 +24,7 @@ export type Route =
   | { name: 'archive' }
   | { name: 'rewards' }
   | { name: 'log' }
+  | { name: 'settings' }
   | { name: 'ai' }
   | { name: 'data' }
   | { name: 'display' }
@@ -57,7 +59,7 @@ export function parseRoute(hash: string): Route {
         const from = params.get('from') ?? undefined;
         return { name: 'template', id: parts[2], ...(from ? { from } : {}) };
       }
-      return { name: 'ai' };
+      return { name: 'settings' };
     default:
       return { name: 'home' };
   }
@@ -79,6 +81,8 @@ export function routeToHash(r: Route): string {
       return '#/rewards';
     case 'log':
       return '#/log';
+    case 'settings':
+      return '#/settings';
     case 'ai':
       return '#/settings/ai';
     case 'data':
@@ -116,14 +120,19 @@ export function useRoute(): Route {
 }
 
 /** 사이드바에서 어느 메뉴에 속하는지. goalDone: 보고 있는 일을 다 끝냈으면 true (보관함에 속한다) */
-export function section(r: Route, goalDone = false): 'home' | 'goals' | 'archive' | 'rewards' | 'log' | 'ai' | 'templates' | 'data' | 'display' | 'history' {
+export function section(r: Route, goalDone = false): 'home' | 'goals' | 'archive' | 'rewards' | 'log' | 'settings' {
   switch (r.name) {
     case 'goal':
       return goalDone ? 'archive' : 'goals';
     case 'new':
       return 'goals';
+    case 'ai':
+    case 'templates':
     case 'template':
-      return 'templates';
+    case 'data':
+    case 'display':
+    case 'history':
+      return 'settings';
     default:
       return r.name;
   }

@@ -11,7 +11,6 @@ import { useActions } from './actions';
 import { formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
 import { GoalPicker } from './GoalPicker';
-import { HalfMark } from './HalfMark';
 import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
 /**
@@ -40,7 +39,6 @@ export function Home({
   return (
     <section className="home">
       <div className="home-empty">
-        <HalfMark size={56} ratio={completedCount > 0 ? 1 : 0.5} />
         <h1>{completedCount > 0 ? '진행 중인 일을 모두 끝냈어요.' : '큰 목표도 반걸음씩.'}</h1>
         <p>이루고 싶은 일을 적으면 지금 바로 할 수 있는 작은 단계로 나눠 드려요.</p>
         <a className="primary" href="#/new">
@@ -235,7 +233,6 @@ function Finished({ goal, next, summaries }: { goal: Goal; next: Goal[]; summari
   return (
     <section className="home">
       <div className="finished">
-        <HalfMark size={56} ratio={1} />
         <p className="finished-kicker">끝까지 왔어요</p>
         <h1 className="finished-title">{goal.title}</h1>
         <p className="finished-stats">

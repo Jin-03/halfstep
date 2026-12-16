@@ -8,13 +8,8 @@ const MAIN = [
   { key: 'log', href: '#/log', label: '해 본 기록' },
 ] as const;
 
-const SETTINGS = [
-  { key: 'ai', href: '#/settings/ai', label: 'AI 설정' },
-  { key: 'templates', href: '#/settings/templates', label: '템플릿 설정' },
-  { key: 'data', href: '#/settings/data', label: '백업과 저장 공간' },
-  { key: 'display', href: '#/settings/display', label: '화면 설정' },
-  { key: 'history', href: '#/settings/history', label: '되돌리기' },
-] as const;
+/** 설정은 "설정" 하나로 묶어 맨 아래에 둔다 [결정 2026-12-16]. 안의 다섯 가지는 SettingsList */
+const SETTINGS = { key: 'settings', href: '#/settings', label: '설정' };
 
 export function Sidebar({
   route,
@@ -52,11 +47,8 @@ export function Sidebar({
       <ul className="nav" role="list">
         {MAIN.map(link)}
       </ul>
-      <p className="nav-group" id="nav-settings">
-        설정
-      </p>
-      <ul className="nav" role="list" aria-labelledby="nav-settings">
-        {SETTINGS.map(link)}
+      <ul className="nav nav-bottom" role="list">
+        {link(SETTINGS)}
       </ul>
     </nav>
   );

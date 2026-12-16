@@ -13,17 +13,16 @@ import { withCelebration } from '../reward/complete';
 import { setSetting, useSetting } from '../db/settings';
 import { AddStepInput } from './AddStepInput';
 import { EditableText } from './EditableText';
+import { EditToggle } from './EditToggle';
 import { formatClock, formatMinutes } from './format';
-import { HalfMark } from './HalfMark';
 import { StepTree } from './StepTree';
 import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
-export function GoalView({ goal }: { goal: Goal }) {
+export function GoalView({ goal, editing, onEditing }: { goal: Goal; editing: boolean; onEditing: (next: boolean) => void }) {
   const tree = useGoalTree(goal.id);
   const { run, notify } = useActions();
   const [suggesting, setSuggesting] = useState(false);
   const [phase, setPhase] = useState<AiPhase | null>(null);
-  const [editing, setEditing] = useState(false);
   const pinnedId = useSetting('pinnedGoalId');
   const open = useOpenSession();
   const staleWork = useStaleWork();
@@ -36,6 +35,7 @@ export function GoalView({ goal }: { goal: Goal }) {
   // 지금 이 단계를 하는 중인지, 이 일에 시작해 두고 오래 지난 기록이 있는지
   const started = open && next && open.stepId === next.node.id ? open : null;
   const stale = staleWork?.step && staleWork.session.goalId === goal.id ? staleWork : null;
+  const rewardLabel = goal.rewardClaimedAt ? '받은 보상' : p.total > 0 && p.done === p.total ? '받을 보상' : '다 끝내면';
   const add = (title: string) => run('단계 추가', goal.id, () => addStep(goal.id, null, { title }), { detail: title });
 
   const suggestMore = async () => {
@@ -68,32 +68,54 @@ export function GoalView({ goal }: { goal: Goal }) {
 
   return (
     <article className="goal">
-      <header className="goal-head">
-        <EditableText
-          className="goal-title"
-          label="목표 제목"
-          value={goal.title}
-          onSave={(t) => void run('목표 이름 수정', goal.id, () => updateGoal(goal.id, { title: t }))}
-        />
-        <EditableText
-          className="goal-note"
-          label="메모"
-          multiline
-          allowEmpty
-          placeholder="메모 추가"
-          value={goal.note ?? ''}
-          onSave={(t) => void run('메모 수정', goal.id, () => updateGoal(goal.id, { note: t }))}
-        />
-        <div className="goal-reward">
-          <span className="goal-reward-label">{goal.rewardClaimedAt ? '받은 보상' : p.total > 0 && p.done === p.total ? '받을 보상' : '다 끝내면'}</span>
-          <EditableText
-            label="다 끝내면 나에게 줄 보상"
-            allowEmpty
-            placeholder="나에게 줄 보상 정하기"
-            value={goal.reward ?? ''}
-            onSave={(t) => void run('보상 수정', goal.id, () => updateGoal(goal.id, { reward: t }))}
-          />
-        </div>
+      <header className={`goal-head ${editing ? 'is-editing' : ''}`}>
+        {/* 제목·메모·보상은 편집 중에만 고친다. 비어 있는 메모와 보상은 평소에 보이지 않는다 [결정 2026-12-16] */}
+        {editing ? (
+          <>
+            <div className="goal-title-row">
+              <EditableText
+                className="goal-title"
+                label="목표 제목"
+                value={goal.title}
+                onSave={(t) => void run('목표 이름 수정', goal.id, () => updateGoal(goal.id, { title: t }))}
+              />
+              <EditToggle className="in-page" editing onChange={onEditing} />
+            </div>
+            <EditableText
+              className="goal-note"
+              label="메모"
+              multiline
+              allowEmpty
+              placeholder="메모 추가"
+              value={goal.note ?? ''}
+              onSave={(t) => void run('메모 수정', goal.id, () => updateGoal(goal.id, { note: t }))}
+            />
+            <div className="goal-reward">
+              <span className="goal-reward-label">{rewardLabel}</span>
+              <EditableText
+                label="다 끝내면 나에게 줄 보상"
+                allowEmpty
+                placeholder="나에게 줄 보상 정하기"
+                value={goal.reward ?? ''}
+                onSave={(t) => void run('보상 수정', goal.id, () => updateGoal(goal.id, { reward: t }))}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="goal-title-row">
+              <h1 className="goal-title">{goal.title}</h1>
+              <EditToggle className="in-page" editing={false} onChange={onEditing} />
+            </div>
+            {goal.note && <p className="goal-note">{goal.note}</p>}
+            {goal.reward && (
+              <p className="goal-reward">
+                <span className="goal-reward-label">{rewardLabel}</span>
+                <span>{goal.reward}</span>
+              </p>
+            )}
+          </>
+        )}
         {p.total > 0 && (
           <div className="progress">
             <div
@@ -117,7 +139,6 @@ export function GoalView({ goal }: { goal: Goal }) {
 
       {p.total > 0 && (
         <section className={`next ${next ? '' : 'is-complete'}`} aria-label="다음 할 일">
-          <HalfMark size={28} ratio={next ? 0.5 : 1} />
           {stale ? (
             <div className="next-body" key={stale.session.id}>
               <p className="next-title">{stale.step?.title}</p>
@@ -161,14 +182,7 @@ export function GoalView({ goal }: { goal: Goal }) {
       )}
 
       <section className={`steps ${editing ? 'is-editing' : ''}`} aria-label="단계">
-        {tree.length > 0 && (
-          <div className="steps-head">
-            {editing && <span className="editing-note">편집 중 · 단계를 눌러 이름을 고치고, ⋯로 옮기거나 지울 수 있어요</span>}
-            <button type="button" className={editing ? 'primary small' : 'secondary small'} aria-pressed={editing} onClick={() => setEditing(!editing)}>
-              {editing ? '편집 끝내기' : '편집'}
-            </button>
-          </div>
-        )}
+        {editing && tree.length > 0 && <p className="editing-note">단계를 눌러 이름을 고치고, ⋯로 옮기거나 지울 수 있어요</p>}
         {tree.length === 0 && (
           <p className="empty">첫 단계를 적어 보세요. 지금 바로 시작할 수 있을 만큼 작게요.</p>
         )}

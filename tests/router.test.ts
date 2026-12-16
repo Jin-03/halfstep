@@ -11,6 +11,7 @@ describe('주소', () => {
     ['#/archive', { name: 'archive' }],
     ['#/rewards', { name: 'rewards' }],
     ['#/log', { name: 'log' }],
+    ['#/settings', { name: 'settings' }],
     ['#/settings/ai', { name: 'ai' }],
     ['#/settings/templates', { name: 'templates' }],
     ['#/settings/templates/new?from=exam', { name: 'template', id: 'new', from: 'exam' }],
@@ -25,6 +26,7 @@ describe('주소', () => {
     expect(section({ name: 'goal', id: 'a' })).toBe('goals');
     expect(section({ name: 'goal', id: 'a' }, true)).toBe('archive');
     expect(section({ name: 'rewards' })).toBe('rewards');
+    expect(section({ name: 'template', id: 'new' })).toBe('settings');
   });
 
   it('모르는 주소는 홈, 빠진 id는 목록', () => {

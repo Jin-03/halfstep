@@ -1,6 +1,6 @@
 import { useSessionLog } from '../db/hooks';
 import { groupByDay, weekSummary } from '../model/sessionLog';
-import { formatClock, formatMinutes } from './format';
+import { formatClock, formatClockRange, formatMinutes } from './format';
 
 /**
  * 해 본 기록 (2026-12-14): 홈에서 "시작하기"를 누를 때마다 생기는 기록을 날짜별로 보여 준다.
@@ -22,7 +22,7 @@ export function SessionLog() {
         <>
           <p className="log-week">
             최근 7일 동안 <strong>{week.days}일</strong> 시작했어요
-            {week.minutes > 0 && <> · 실제 {formatMinutes(week.minutes)}</>}
+            {week.minutes > 0 && <> · <span className="nowrap">실제 {formatMinutes(week.minutes)}</span></>}
           </p>
           {days.map((d) => (
             <div key={d.day}>
@@ -36,8 +36,7 @@ export function SessionLog() {
                   return (
                     <li key={s.id}>
                       <span className="log-time">
-                        {formatClock(s.startedAt)}
-                        {s.endedAt !== undefined && ` – ${formatClock(s.endedAt)}`}
+                        {s.endedAt === undefined ? formatClock(s.startedAt) : formatClockRange(s.startedAt, s.endedAt)}
                       </span>
                       <span className="log-body">
                         <span className="log-step">{stepTitle.get(s.stepId) ?? '(지운 단계)'}</span>

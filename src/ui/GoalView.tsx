@@ -143,56 +143,58 @@ export function GoalView({ goal }: { goal: Goal }) {
         )}
         <StepTree nodes={tree} goalId={goal.id} goalTitle={goal.title} goalNote={goal.note} nextId={next?.node.id ?? null} editing={editing} />
         <AddStepInput placeholder="단계 추가" onAdd={add} autoFocus={tree.length === 0} />
-        <button type="button" className="text-btn suggest-btn" disabled={suggesting} onClick={() => void suggestMore()}>
+        <button type="button" className="text-btn flush suggest-btn" disabled={suggesting} onClick={() => void suggestMore()}>
           {suggesting ? '제안하는 중…' : '단계 더 제안받기'}
         </button>
         {suggesting && <AiWait phase={phase} />}
       </section>
 
       <footer className="goal-foot">
-        {/* 홈에 보이는 일은 다 끝내거나 여기서 다른 일을 고를 때까지 바뀌지 않는다. 끝낸 일은 홈에 올리지 않는다 */}
-        {p.total > 0 && p.done === p.total ? null : isPinned ? (
-          <span className="goal-pinned">지금 홈에 보이는 일이에요</span>
-        ) : (
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => {
-              void setSetting('pinnedGoalId', goal.id);
-              notify('홈에 이 일을 띄웠어요.');
-            }}
-          >
-            홈에서 이 일 하기
-          </button>
-        )}
-        {tree.length > 0 && (
-          <button
-            type="button"
-            className="text-btn"
-            onClick={async () => {
-              const id = await run('템플릿으로 저장', null, () => templateFromGoal(goal.id), { skipUndo: true });
-              if (id) {
-                notify('템플릿으로 저장했어요. 키워드를 넣어 두면 자동 나누기에도 쓰여요.');
-                navigate({ name: 'template', id });
-              }
-            }}
-          >
-            템플릿으로 저장
-          </button>
-        )}
-        {/* 삭제는 편집 모드에서만 */}
-        {editing && (
-          <button
-            type="button"
-            className="text-btn danger"
-            onClick={async () => {
-              await run('목표 삭제', goal.id, () => deleteGoal(goal.id), { notify: '목표를 삭제했어요' });
-              navigate({ name: 'goals' }, { replace: true });
-            }}
-          >
-            이 목표 삭제
-          </button>
-        )}
+        <div className="goal-foot-actions">
+          {/* 홈에 보이는 일은 다 끝내거나 여기서 다른 일을 고를 때까지 바뀌지 않는다. 끝낸 일은 홈에 올리지 않는다 */}
+          {p.total > 0 && p.done === p.total ? null : isPinned ? (
+            <span className="goal-pinned">지금 홈에 보이는 일이에요</span>
+          ) : (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={() => {
+                void setSetting('pinnedGoalId', goal.id);
+                notify('홈에 이 일을 띄웠어요.');
+              }}
+            >
+              홈에서 이 일 하기
+            </button>
+          )}
+          {tree.length > 0 && (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={async () => {
+                const id = await run('템플릿으로 저장', null, () => templateFromGoal(goal.id), { skipUndo: true });
+                if (id) {
+                  notify('템플릿으로 저장했어요. 키워드를 넣어 두면 자동 나누기에도 쓰여요.');
+                  navigate({ name: 'template', id });
+                }
+              }}
+            >
+              템플릿으로 저장
+            </button>
+          )}
+          {/* 삭제는 편집 모드에서만 */}
+          {editing && (
+            <button
+              type="button"
+              className="text-btn danger"
+              onClick={async () => {
+                await run('목표 삭제', goal.id, () => deleteGoal(goal.id), { notify: '목표를 삭제했어요' });
+                navigate({ name: 'goals' }, { replace: true });
+              }}
+            >
+              이 목표 삭제
+            </button>
+          )}
+        </div>
       </footer>
     </article>
   );

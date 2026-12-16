@@ -158,12 +158,12 @@ export function AiSettings() {
         {device ? (
           <>
             <pre className="diag-text">{device}</pre>
-            <button type="button" className="text-btn small" onClick={() => void navigator.clipboard?.writeText(device)}>
+            <button type="button" className="text-btn flush small" onClick={() => void navigator.clipboard?.writeText(device)}>
               복사
             </button>
           </>
         ) : (
-          <button type="button" className="text-btn small" onClick={() => void deviceReport().then(setDevice)}>
+          <button type="button" className="text-btn flush small" onClick={() => void deviceReport().then(setDevice)}>
             보기
           </button>
         )}

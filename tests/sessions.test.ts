@@ -1,4 +1,5 @@
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { formatClockRange } from '../src/ui/format';
 import { applyImport, exportBackup, parseBackup } from '../src/db/backup';
 import { createGoal, pauseSession, resolveStaleSession, sessionMinutes, setClock, setDone, startSession } from '../src/db/ops';
 import { db } from '../src/db/schema';
@@ -87,4 +88,14 @@ it('해 본 기록: 날짜별로 묶고, 끝난 시각을 아는 기록만 시�
   expect(days.map((d) => d.rows.map((r) => r.session.id))).toEqual([['3', '2'], ['1']]);
   expect(days.map((d) => d.minutes)).toEqual([20, 15]);
   expect(weekSummary(rows, day(14, 23))).toEqual({ days: 2, minutes: 35 });
+});
+
+describe('formatClockRange: 해 본 기록의 시작–끝 시각', () => {
+  const at = (h: number, m: number) => new Date(2026, 11, 16, h, m).getTime();
+  it('오전/오후가 같으면 한 번만 쓴다', () => {
+    expect(formatClockRange(at(21, 5), at(21, 17))).toBe('오후 9:05 – 9:17');
+  });
+  it('오전에서 오후로 넘어가면 둘 다 쓴다', () => {
+    expect(formatClockRange(at(11, 50), at(12, 10))).toBe('오전 11:50 – 오후 12:10');
+  });
 });

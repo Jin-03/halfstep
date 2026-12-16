@@ -34,6 +34,14 @@ export function formatClock(t: number): string {
   return new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 }
 
+/** 시작–끝 시각. 오전/오후가 같으면 한 번만 쓴다: "오후 9:05 – 9:17", "오전 11:50 – 오후 12:10" */
+export function formatClockRange(start: number, end: number): string {
+  const a = formatClock(start);
+  const b = formatClock(end);
+  const [period, time] = b.split(' ');
+  return `${a} – ${time && a.startsWith(`${period} `) ? time : b}`;
+}
+
 /** 시각을 오늘/어제/날짜와 함께: "오후 8:12", "어제 오후 8:12", "12월 3일 오후 8:12" */
 export function formatWhen(t: number, now = Date.now()): string {
   const day = (x: number) => new Date(x).toDateString();

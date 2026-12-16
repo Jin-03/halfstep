@@ -88,7 +88,10 @@ function Shell() {
           aria-expanded={drawerOpen}
           onClick={() => setDrawerOpen(true)}
         >
-          <span aria-hidden="true">☰</span>
+          {/* 글자(☰)는 글꼴마다 높이가 달라 제목과 어긋나므로 그림으로 그린다 */}
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M1 4h18M1 10h18M1 16h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
         <span className="topbar-title">
           {route.name === 'home' && <HalfMark size={18} />} {TITLES[route.name]}

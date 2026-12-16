@@ -202,7 +202,7 @@ export function NewGoal({ onCreated, onCancel }: { onCreated: (goalId: string) =
                   {auto.basis && ` (${auto.basis})`}
                 </p>
                 {auto.understood && <p className="hint small">읽어 낸 정보: {auto.understood}</p>}
-                <button type="button" className="text-btn" onClick={() => editAsText(auto.drafts, auto.origin)}>
+                <button type="button" className="text-btn flush" onClick={() => editAsText(auto.drafts, auto.origin)}>
                   고쳐서 쓰기
                 </button>
               </>
@@ -234,7 +234,7 @@ export function NewGoal({ onCreated, onCancel }: { onCreated: (goalId: string) =
             {template && (
               <div ref={templatePreview}>
                 <DraftPreview drafts={template.steps} />
-                <button type="button" className="text-btn" onClick={() => editAsText(template.steps, { source: 'template' })}>
+                <button type="button" className="text-btn flush" onClick={() => editAsText(template.steps, { source: 'template' })}>
                   고쳐서 쓰기
                 </button>
               </div>

@@ -184,7 +184,7 @@ function Page({
     case 'home':
       return <HomePage goals={goals} active={active} completed={completed} summaries={summaries} />;
     case 'goals':
-      return <ActiveGoals goals={active} />;
+      return <ActiveGoals goals={active} summaries={summaries} />;
     case 'goal': {
       const goal = goals.find((g) => g.id === route.id);
       return goal ? <GoalView key={goal.id} goal={goal} /> : <GoalGone />;

@@ -108,7 +108,7 @@ function StepItem({
   const [pop, setPop] = useState(false);
 
   const act = (label: string, write: () => Promise<unknown>, notify?: string) => {
-    void run(label, goalId, write, { notify });
+    void run(label, goalId, write, { detail: node.title, notify });
   };
   const splitting = state.splittingId === node.id;
 
@@ -131,6 +131,7 @@ function StepItem({
         return;
       }
       await run('더 쪼개기', goalId, () => addSteps(goalId, node.id, result.drafts, result.origin), {
+        detail: node.title,
         notify: `단계 ${result.drafts.length}개로 나눴어요${result.fallbackReason ? ' (기본 규칙 사용)' : ''}`,
       });
     } finally {
@@ -253,7 +254,7 @@ function StepItem({
                 autoFocus
                 placeholder={`"${node.title}"의 하위 단계`}
                 onCancel={() => state.setAddingId(null)}
-                onAdd={(title) => run('하위 단계 추가', goalId, () => addStep(goalId, node.id, { title }))}
+                onAdd={(title) => run('하위 단계 추가', goalId, () => addStep(goalId, node.id, { title }), { detail: title })}
               />
               <button type="button" className="text-btn" onClick={() => state.setAddingId(null)}>
                 닫기

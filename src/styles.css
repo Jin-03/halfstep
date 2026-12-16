@@ -506,6 +506,10 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
   overflow-wrap: anywhere;
 }
 .list-meta { font-size: 13px; font-weight: 400; color: var(--muted); }
+.list-progress { display: flex; align-items: center; gap: 12px; }
+.list-progress .bar { flex: 1; min-width: 0; }
+/* 숫자 자릿수가 달라도 막대 길이가 같게 */
+.list-progress .bar + .list-meta { min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
 @media (hover: hover) {
   .title-list a:hover { background: color-mix(in srgb, var(--line) 50%, transparent); }
 }
@@ -561,7 +565,8 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 .history-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .history-list li { padding: 4px 0; color: var(--muted); }
 .history-list li.is-next { color: var(--ink); font-weight: 600; }
-.history-list .meta { margin-left: 8px; }
+.history-list .meta { display: block; font-weight: 400; }
+.history-label { overflow-wrap: anywhere; }
 /* ── 화면 설정 ── */
 .toggle-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .toggle-row input { margin: 0; width: 20px; height: 20px; accent-color: var(--done); }

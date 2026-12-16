@@ -1,10 +1,11 @@
 import type { Goal } from '../db/schema';
 import type { GoalSummary } from '../model/goals';
+import { progressText } from './format';
 
 const goalHref = (g: Goal) => `#/goal/${encodeURIComponent(g.id)}`;
 
-/** 진행 중인 일: 제목만 */
-export function ActiveGoals({ goals }: { goals: Goal[] }) {
+/** 진행 중인 일: 제목과 진행바 */
+export function ActiveGoals({ goals, summaries }: { goals: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   return (
     <section className="list-page">
       <header className="page-head">
@@ -17,11 +18,25 @@ export function ActiveGoals({ goals }: { goals: Goal[] }) {
         <p className="empty">진행 중인 일이 없어요. 새 목표를 만들어 보세요.</p>
       ) : (
         <ul className="title-list" role="list">
-          {goals.map((g) => (
-            <li key={g.id}>
-              <a href={goalHref(g)}>{g.title}</a>
-            </li>
-          ))}
+          {goals.map((g) => {
+            const p = summaries.get(g.id)?.progress;
+            return (
+              <li key={g.id}>
+                <a href={goalHref(g)}>
+                  <span>{g.title}</span>
+                  <span className="list-progress">
+                    {/* 옆의 글자가 같은 내용을 읽어 주므로 막대는 화면 낭독기에서 숨긴다 */}
+                    {p && p.total > 0 && (
+                      <span className="bar" aria-hidden="true">
+                        <span style={{ width: `${p.ratio * 100}%` }} />
+                      </span>
+                    )}
+                    <span className="list-meta">{progressText(p)}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

@@ -77,6 +77,7 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
         return;
       }
       await run('작게 나누기', goal.id, () => addSteps(goal.id, node.id, result.drafts, result.origin), {
+        detail: node.title,
         notify: `단계 ${result.drafts.length}개로 나눴어요${result.fallbackReason ? ' (기본 규칙 사용)' : ''}`,
       });
     } finally {
@@ -92,6 +93,7 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
     const last = p.done + 1 === p.total;
     // 마지막 단계면 축하하고, 홈은 다음 일로 넘어가지 않고 축하 페이지가 된다
     void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)), {
+      detail: next.node.title,
       notify: last ? `${josa(goal.title, '을')} 모두 끝냈어요. 보관함으로 옮겼어요.` : undefined,
     });
   };

@@ -16,6 +16,8 @@ export interface Toast {
 }
 
 interface RunOptions {
+  /** 무엇에 한 작업인지 (단계 이름). 되돌리기 목록과 알림에 보인다 */
+  detail?: string;
   /** 완료 후 이 문구로 실행 취소 버튼이 있는 알림을 띄운다 (삭제처럼 되돌릴 일이 잦은 작업) */
   notify?: string;
   /** 실행 취소 기록을 남기지 않는다 (접기 같은 화면 상태) */
@@ -32,6 +34,11 @@ interface Actions {
   dismiss(): void;
   undoLabel: string | null;
   redoLabel: string | null;
+}
+
+/** "완료 · 오답 노트 정리" */
+export function withDetail(e: { label: string; detail?: string }): string {
+  return e.detail ? `${e.label} · ${e.detail}` : e.label;
 }
 
 const Ctx = createContext<Actions | null>(null);
@@ -69,7 +76,7 @@ export function ActionsProvider({
       try {
         let result: T;
         if (opts.skipUndo) result = await write();
-        else if (goalId) result = await undoStack.record(label, goalId, write);
+        else if (goalId) result = await undoStack.record(label, goalId, write, opts.detail);
         else result = (await undoStack.recordCreate(label, write as () => Promise<string>)) as T;
         if (opts.notify) show({ text: opts.notify, kind: 'info', canUndo: true });
         return result;
@@ -89,7 +96,7 @@ export function ActionsProvider({
     try {
       const r = await undoStack.undo();
       if (!r) return;
-      show({ text: `되돌렸어요: ${r.label}`, kind: 'info', canRedo: true });
+      show({ text: `되돌렸어요: ${withDetail(r)}`, kind: 'info', canRedo: true });
       onUndone?.(r.goalId, r.goalExists);
     } catch (err) {
       console.error(err);
@@ -101,7 +108,7 @@ export function ActionsProvider({
     try {
       const r = await undoStack.redo();
       if (!r) return;
-      show({ text: `다시 했어요: ${r.label}`, kind: 'info' });
+      show({ text: `다시 했어요: ${withDetail(r)}`, kind: 'info' });
       onUndone?.(r.goalId, r.goalExists);
     } catch (err) {
       console.error(err);

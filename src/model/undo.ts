@@ -11,6 +11,8 @@ export const UNDO_LIMIT = 30;
 
 interface Snapshot {
   label: string;
+  /** 무엇에 한 작업인지 (단계 이름). 2026-12-16 이전 기록에는 없다 */
+  detail?: string;
   goalId: string;
   /** 그 시점의 목표 행. 목표가 없던 시점(새로 만들기 전)이면 null → 복원하면 목표 삭제 */
   goal: Goal | null;
@@ -20,6 +22,8 @@ interface Snapshot {
 /** 설정 화면에 보여 줄 기록 한 줄 */
 export interface UndoEntry {
   label: string;
+  /** 단계 이름 */
+  detail?: string;
   goalId: string;
   /** 그 시점의 목표 제목 (새로 만들기 전이면 없음) */
   goalTitle?: string;
@@ -27,6 +31,7 @@ export interface UndoEntry {
 
 export interface UndoResult {
   label: string;
+  detail?: string;
   goalId: string;
   /** 복원한 뒤 목표가 있는지 */
   goalExists: boolean;
@@ -59,8 +64,8 @@ export class UndoStack {
   }
 
   /** 기존 목표에 대한 쓰기를 실행하고, 성공하면 쓰기 전 상태를 스택에 쌓는다. */
-  async record<T>(label: string, goalId: string, write: () => Promise<T>): Promise<T> {
-    const before = await snapshot(label, goalId);
+  async record<T>(label: string, goalId: string, write: () => Promise<T>, detail?: string): Promise<T> {
+    const before = await snapshot(label, goalId, detail);
     const result = await write();
     this.push(before);
     await this.save();
@@ -96,12 +101,12 @@ export class UndoStack {
   private async move(from: Snapshot[], to: Snapshot[]): Promise<UndoResult | null> {
     const snap = from.pop();
     if (!snap) return null;
-    const current = await snapshot(snap.label, snap.goalId);
+    const current = await snapshot(snap.label, snap.goalId, snap.detail);
     await restore(snap);
     pushLimited(to, current);
     this.emit();
     await this.save();
-    return { label: snap.label, goalId: snap.goalId, goalExists: snap.goal !== null };
+    return { label: snap.label, ...(snap.detail ? { detail: snap.detail } : {}), goalId: snap.goalId, goalExists: snap.goal !== null };
   }
 
   get size(): number {
@@ -134,7 +139,12 @@ export class UndoStack {
   };
 
   private emit() {
-    this.entriesCache = [...this.stack].reverse().map((s) => ({ label: s.label, goalId: s.goalId, ...(s.goal ? { goalTitle: s.goal.title } : {}) }));
+    this.entriesCache = [...this.stack].reverse().map((s) => ({
+      label: s.label,
+      goalId: s.goalId,
+      ...(s.detail ? { detail: s.detail } : {}),
+      ...(s.goal ? { goalTitle: s.goal.title } : {}),
+    }));
     for (const fn of this.listeners) fn();
   }
 }
@@ -144,9 +154,10 @@ function pushLimited(stack: Snapshot[], snap: Snapshot) {
   if (stack.length > UNDO_LIMIT) stack.shift();
 }
 
-async function snapshot(label: string, goalId: string): Promise<Snapshot> {
+async function snapshot(label: string, goalId: string, detail?: string): Promise<Snapshot> {
   return db.transaction('r', db.goals, db.steps, async () => ({
     label,
+    ...(detail ? { detail } : {}),
     goalId,
     goal: (await db.goals.get(goalId)) ?? null,
     steps: await db.steps.where('goalId').equals(goalId).toArray(),

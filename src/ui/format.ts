@@ -50,3 +50,8 @@ export function formatWhen(t: number, now = Date.now()): string {
   const d = new Date(t);
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${formatClock(t)}`;
 }
+
+/** 얼마나 했는지: "2/6단계". 단계가 없으면 "아직 단계가 없어요" */
+export function progressText(p: { done: number; total: number } | undefined): string {
+  return p && p.total > 0 ? `${p.done}/${p.total}단계` : '아직 단계가 없어요';
+}

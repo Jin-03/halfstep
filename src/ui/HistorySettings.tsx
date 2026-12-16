@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { undoStack } from '../model/undo';
-import { useActions } from './actions';
+import { useActions, withDetail } from './actions';
 
 /**
  * 설정 > 되돌리기 (2026-12-14): 실행 취소·다시 실행을 화면 위에서 빼고 여기로 옮겼다.
@@ -33,7 +33,7 @@ export function HistorySettings() {
           <ol className="history-list">
             {entries.map((e, i) => (
               <li key={i} className={i === 0 ? 'is-next' : undefined}>
-                <span className="history-label">{e.label}</span>
+                <span className="history-label">{withDetail(e)}</span>
                 {e.goalTitle && <span className="meta">{e.goalTitle}</span>}
               </li>
             ))}

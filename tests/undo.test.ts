@@ -112,3 +112,13 @@ describe('다시 실행', () => {
     expect(u.peekRedoLabel()).toBeNull();
   });
 });
+
+it('되돌리기 목록에 단계 이름이 남고, 되돌리거나 다시 해도 따라간다', async () => {
+  const id = await createGoal({ title: '토익', steps: [{ title: '오답 노트 정리' }] });
+  const step = (await db.steps.where('goalId').equals(id).first())!;
+  const stack = new UndoStack();
+  await stack.record('완료', id, () => setDone(step.id, true), step.title);
+  expect(stack.entries()).toEqual([{ label: '완료', detail: '오답 노트 정리', goalId: id, goalTitle: '토익' }]);
+  expect(await stack.undo()).toMatchObject({ label: '완료', detail: '오답 노트 정리' });
+  expect(await stack.redo()).toMatchObject({ label: '완료', detail: '오답 노트 정리' });
+});

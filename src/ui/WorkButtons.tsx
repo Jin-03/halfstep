@@ -51,7 +51,9 @@ export function StaleAnswer({ work }: { work: StaleWork }) {
   const answer = (outcome: 'done' | 'paused') =>
     outcome === 'done'
       ? // 보통 완료처럼 실행 취소할 수 있고, 마지막 단계면 축하한다
-        void run('완료', session.goalId, () => withCelebration(session.goalId, () => resolveStaleSession(session.id, 'done', justNow)))
+        void run('완료', session.goalId, () => withCelebration(session.goalId, () => resolveStaleSession(session.id, 'done', justNow)), {
+          detail: work.step?.title,
+        })
       : void run('여기까지', session.goalId, () => resolveStaleSession(session.id, 'paused', justNow), { skipUndo: true });
   return (
     <>

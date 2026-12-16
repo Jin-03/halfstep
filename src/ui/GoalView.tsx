@@ -36,7 +36,7 @@ export function GoalView({ goal }: { goal: Goal }) {
   // 지금 이 단계를 하는 중인지, 이 일에 시작해 두고 오래 지난 기록이 있는지
   const started = open && next && open.stepId === next.node.id ? open : null;
   const stale = staleWork?.step && staleWork.session.goalId === goal.id ? staleWork : null;
-  const add = (title: string) => run('단계 추가', goal.id, () => addStep(goal.id, null, { title }));
+  const add = (title: string) => run('단계 추가', goal.id, () => addStep(goal.id, null, { title }), { detail: title });
 
   const suggestMore = async () => {
     setSuggesting(true);
@@ -57,6 +57,7 @@ export function GoalView({ goal }: { goal: Goal }) {
         return;
       }
       await run('단계 더 제안', goal.id, () => addSteps(goal.id, null, result.drafts, result.origin), {
+        detail: `단계 ${result.drafts.length}개`,
         notify: `단계 ${result.drafts.length}개를 더했어요${result.fallbackReason ? ' (기본 규칙 사용)' : ''}`,
       });
     } finally {
@@ -136,7 +137,7 @@ export function GoalView({ goal }: { goal: Goal }) {
                 started={!!started}
                 onStart={() => void run('시작', goal.id, () => startSession(goal.id, next.node.id), { skipUndo: true })}
                 onPause={() => started && void run('여기까지', goal.id, () => pauseSession(started.id), { skipUndo: true })}
-                onDone={() => void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)))}
+                onDone={() => void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)), { detail: next.node.title })}
               />
             </div>
           ) : (

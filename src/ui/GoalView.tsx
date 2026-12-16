@@ -27,7 +27,7 @@ export function GoalView({ goal, editing, onEditing }: { goal: Goal; editing: bo
   const open = useOpenSession();
   const staleWork = useStaleWork();
   const isPinned = pinnedId === goal.id;
-  if (!tree) return <p className="loading">불러오는 중…</p>;
+  if (!tree) return <p className="loading">불러오는 중...</p>;
 
   const p = progress(tree);
   const next = nextAction(tree);
@@ -130,8 +130,8 @@ export function GoalView({ goal, editing, onEditing }: { goal: Goal; editing: bo
             </div>
             <p className="progress-text">
               {p.done}/{p.total}단계
-              {rem.minutes > 0 && ` · 남은 시간 약 ${formatMinutes(rem.minutes)}`}
-              {rem.unknown > 0 && ` · 시간 미정 ${rem.unknown}개`}
+              {rem.minutes > 0 && `, 약 ${formatMinutes(rem.minutes)} 남음`}
+              {rem.unknown > 0 && ` (시간 미정 ${rem.unknown}개)`}
             </p>
           </div>
         )}
@@ -147,7 +147,7 @@ export function GoalView({ goal, editing, onEditing }: { goal: Goal; editing: bo
             </div>
           ) : next ? (
             <div className="next-body">
-              {next.path.length > 0 && <p className="next-path">{next.path.join(' › ')}</p>}
+              {next.path.length > 0 && <p className="next-path">{next.path.join(' > ')}</p>}
               <p className="next-title">{next.node.title}</p>
               {started ? (
                 <p className="next-meta focus-started">{formatClock(started.startedAt)}에 시작했어요</p>
@@ -182,14 +182,14 @@ export function GoalView({ goal, editing, onEditing }: { goal: Goal; editing: bo
       )}
 
       <section className={`steps ${editing ? 'is-editing' : ''}`} aria-label="단계">
-        {editing && tree.length > 0 && <p className="editing-note">단계를 눌러 이름을 고치고, ⋯로 옮기거나 지울 수 있어요</p>}
+        {editing && tree.length > 0 && <p className="editing-note">이름을 눌러 고치고, 점 세 개로 옮기거나 지워요</p>}
         {tree.length === 0 && (
           <p className="empty">첫 단계를 적어 보세요. 지금 바로 시작할 수 있을 만큼 작게요.</p>
         )}
         <StepTree nodes={tree} goalId={goal.id} goalTitle={goal.title} goalNote={goal.note} nextId={next?.node.id ?? null} editing={editing} />
         <AddStepInput placeholder="단계 추가" onAdd={add} autoFocus={tree.length === 0} />
         <button type="button" className="text-btn flush suggest-btn" disabled={suggesting} onClick={() => void suggestMore()}>
-          {suggesting ? '제안하는 중…' : '단계 더 제안받기'}
+          {suggesting ? '제안하는 중...' : '단계 더 제안받기'}
         </button>
         {suggesting && <AiWait phase={phase} />}
       </section>

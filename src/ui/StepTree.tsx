@@ -166,7 +166,7 @@ function StepItem({
         ) : (
           <span className="step-title">{node.title}</span>
         )}
-        {splitting ? <span className="meta" role="status">나누는 중…</span> : null}
+        {splitting ? <span className="meta" role="status">나누는 중...</span> : null}
         {leaf && !splitting && done && state.actual.has(node.id) ? (
           <span className="meta" title={node.minutes ? `예상 ${formatMinutes(node.minutes)}` : undefined}>
             실제 {state.actual.get(node.id)! < 1 ? '1분 미만' : formatMinutes(state.actual.get(node.id)!)}
@@ -284,7 +284,7 @@ function MinutesField({ value, onSave }: { value?: number; onSave: (m: number | 
         onBlur={save}
         onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
         aria-label="예상 시간(분)"
-        placeholder="—"
+        placeholder="-"
       />
       분
     </label>

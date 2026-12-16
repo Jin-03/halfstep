@@ -27,7 +27,7 @@ export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[]
       <header className="page-head">
         <h1>보상</h1>
       </header>
-      <p className="hint">일을 다 끝내면 나에게 약속한 보상이 여기로 들어와요. 보상을 누렸을 때 “받기”를 눌러 주세요.</p>
+      <p className="hint">일을 다 끝내면 나에게 약속한 보상이 여기로 들어와요. 보상을 누렸을 때 "받기"를 눌러 주세요.</p>
 
       <h2 className="list-heading">받을 보상</h2>
       {pending.length === 0 ? (
@@ -59,7 +59,7 @@ export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[]
                 <span className="reward-body">
                   <span className="reward-text">{g.reward}</span>
                   <span className="list-meta">
-                    <a href={goalHref(g)}>{g.title}</a> · <span className="nowrap">{dateFmt.format(g.rewardClaimedAt)}</span>
+                    <a href={goalHref(g)}>{g.title}</a> <span className="nowrap">({dateFmt.format(g.rewardClaimedAt)})</span>
                   </span>
                 </span>
                 <span className={`reward-stamp${justClaimed === g.id ? ' is-new' : ''}`}>받음</span>

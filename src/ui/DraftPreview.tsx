@@ -27,7 +27,7 @@ export function DraftPreview({ drafts }: { drafts: readonly StepDraft[] }) {
   return (
     <div className="draft-preview">
       <p className="draft-summary">
-        단계 {countDrafts(drafts)}개{total > 0 && ` · 약 ${formatMinutes(total)}`}
+        단계 {countDrafts(drafts)}개{total > 0 && `, 약 ${formatMinutes(total)}`}
       </p>
       <List drafts={drafts} />
     </div>

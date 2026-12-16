@@ -69,7 +69,7 @@ export function splitByPattern(step: string, minutes?: number): StepDraft[] {
 function splitStep(req: Extract<DecomposeRequest, { kind: 'split' }>, ctx: DecomposeContext): Plan {
   // 단계 자체가 다른 종류의 일(예: 이직 준비 속 "자소서 쓰기")이면 그 템플릿을 쓴다.
   const t = match(req.step, ctx.templates);
-  if (t && t !== match(req.goal, ctx.templates)) return { drafts: structuredClone(t.steps), basis: `‘${t.title}’ 템플릿` };
+  if (t && t !== match(req.goal, ctx.templates)) return { drafts: structuredClone(t.steps), basis: `'${t.title}' 템플릿` };
   const p = SPLIT_PATTERNS.find((x) => x.match.test(req.step));
   return { drafts: splitByPattern(req.step, req.minutes), basis: p ? '단계 성격에 맞춘 쪼개기' : '기본 쪼개기' };
 }
@@ -88,7 +88,7 @@ function suggestMore(req: Extract<DecomposeRequest, { kind: 'more' }>, ctx: Deco
     const t = match(a.text, ctx.templates);
     if (t) {
       pool = [...t.steps, ...MORE_EXTRAS];
-      basis = `‘${t.title}’ 템플릿`;
+      basis = `'${t.title}' 템플릿`;
     } else if (a.type === 'general') {
       // 일반 계획의 시작 단계는 이미 진행 중인 일에 어울리지 않으므로 이어지는 단계부터
       pool = [...MORE_EXTRAS, ...fillPlan(GOAL_TYPES.general.plan, a)];

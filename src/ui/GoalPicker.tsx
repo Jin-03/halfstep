@@ -4,7 +4,7 @@ import { setSetting } from '../db/settings';
 import type { GoalSummary } from '../model/goals';
 import { progressText } from './format';
 
-/** 홈에 올릴 일 고르기 (홈의 "다른 일로 바꾸기"와 축하 페이지의 "다음 일 고르기"가 함께 쓴다) */
+/** 홈에 올릴 일 고르기 (홈의 "다른 일로 바꾸기"와 축하 페이지의 "다음 일"가 함께 쓴다) */
 export function GoalPicker({ id, goals, summaries }: { id: string; goals: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   const open = useOpenSession();
   const pick = (g: Goal) => {
@@ -20,7 +20,7 @@ export function GoalPicker({ id, goals, summaries }: { id: string; goals: Goal[]
             <span className="list-meta">
               {progressText(summaries.get(g.id)?.progress)}
               {/* 시작해 둔 채 홈만 다른 일로 바꾼 경우 */}
-              {open?.goalId === g.id && ' · 하는 중'}
+              {open?.goalId === g.id && ' (하는 중)'}
             </span>
           </button>
         </li>

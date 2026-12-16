@@ -11,7 +11,7 @@ export function ActiveGoals({ goals, summaries }: { goals: Goal[]; summaries: Re
       <header className="page-head">
         <h1>진행 중인 일</h1>
         <a className="primary small" href="#/new">
-          <span aria-hidden="true">＋</span> 새 목표
+          <span aria-hidden="true">+</span> 새 목표
         </a>
       </header>
       {goals.length === 0 ? (

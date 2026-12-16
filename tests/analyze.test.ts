@@ -39,8 +39,8 @@ describe('목표 분석', () => {
   });
 
   it('읽어 낸 정보 문장', () => {
-    expect(describeAnalysis(analyzeGoal('다음 주까지 부모님 생신 선물 사기'))).toBe('대상 부모님 생신 선물 · 마감 다음 주');
-    expect(describeAnalysis(analyzeGoal('매일 20분 책 읽기'))).toBe('활동 책 읽기 · 횟수 매일 20분');
+    expect(describeAnalysis(analyzeGoal('다음 주까지 부모님 생신 선물 사기'))).toBe('대상 부모님 생신 선물, 마감 다음 주');
+    expect(describeAnalysis(analyzeGoal('매일 20분 책 읽기'))).toBe('활동 책 읽기, 횟수 매일 20분');
   });
 });
 
@@ -49,7 +49,7 @@ describe('계획 만들기', () => {
 
   it('유형 뼈대에 대상과 마감을 채운다', () => {
     const p = plan('다음 주까지 부모님 생신 선물 사기');
-    expect(p.basis).toBe('사기·고르기 유형');
+    expect(p.basis).toBe('사기, 고르기 유형');
     expect(p.drafts.map((d) => d.title).slice(0, 4)).toEqual([
       '부모님 생신 선물 예산 정하기',
       '다음 주까지 일정을 달력에 나눠 적기',
@@ -74,7 +74,7 @@ describe('계획 만들기', () => {
     expect(templateFor(analyzeGoal('여권 재발급 신청하기'), BUILTIN)).toBeNull(); // '여권' 하나로 여행 템플릿이 되지 않음
     expect(templateFor(analyzeGoal('시험'), BUILTIN)?.id).toBe('exam');
     expect(templateFor(analyzeGoal('친구 결혼식 축사 준비'), BUILTIN)?.id).toBe('presentation');
-    expect(plan('11월 20일까지 블로그 글 쓰기').basis).toBe('‘글 한 편 쓰기’ 템플릿');
+    expect(plan('11월 20일까지 블로그 글 쓰기').basis).toBe("'글 한 편 쓰기' 템플릿");
   });
 
   it('어미·비슷한 말·한 글자 키워드', () => {
@@ -123,7 +123,7 @@ describe('AI 지시문 연결', () => {
   it('분석 줄과 마감 지시가 들어간다', () => {
     const req = { kind: 'goal' as const, goal: '다음 주까지 부모님 생신 선물 사기' };
     const text = buildUserPrompt({ ...req, context: contextFor(req) });
-    expect(text).toContain('종류: 사기·고르기 · 대상 부모님 생신 선물 · 마감 다음 주');
+    expect(text).toContain('종류: 사기, 고르기, 대상 부모님 생신 선물, 마감 다음 주');
     expect(text).toContain('마감에 맞춰 일정을 정하는 단계');
     expect(buildUserPrompt(req)).not.toContain('종류:');
   });

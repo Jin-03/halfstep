@@ -118,9 +118,9 @@ export function NewGoal({ onCreated, onCancel }: { onCreated: (goalId: string) =
 
   const create = async () => {
     if (!title.trim() || !plan) return;
-    const id = await run('목표 만들기', null, () =>
-      createGoal({ title, note, reward, steps: plan.drafts, origin: plan.origin }),
-    );
+    const id = await run('목표 만들기', null, () => createGoal({ title, note, reward, steps: plan.drafts, origin: plan.origin }), {
+      detail: title.trim(),
+    });
     if (id) onCreated(id);
   };
 
@@ -184,7 +184,7 @@ export function NewGoal({ onCreated, onCancel }: { onCreated: (goalId: string) =
                 disabled={!title.trim() || busy}
                 onClick={() => void run('단계 나누기', null, decompose, { skipUndo: true })}
               >
-                {busy ? '나누는 중…' : auto && !autoStale ? '다시 나눠 보기' : '단계 나눠 보기'}
+                {busy ? '나누는 중...' : auto && !autoStale ? '다시 나눠 보기' : '단계 나눠 보기'}
               </button>
               {busy && (
                 <button type="button" className="text-btn" onClick={stop}>

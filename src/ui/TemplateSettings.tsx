@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createTemplate, deleteTemplate, updateTemplate, useUserTemplates } from '../db/templates';
+import { createTemplate, deleteTemplate, restoreTemplate, updateTemplate, useUserTemplates } from '../db/templates';
 import { db, type UserTemplate } from '../db/schema';
 import { countDrafts, parseOutline, toOutline } from '../model/outline';
 import { TEMPLATES } from '../model/templates';
@@ -17,7 +17,7 @@ export function TemplateList() {
       <header className="page-head">
         <h1>템플릿 설정</h1>
         <a className="primary small" href={editHref('new')}>
-          <span aria-hidden="true">＋</span> 새 템플릿
+          <span aria-hidden="true">+</span> 새 템플릿
         </a>
       </header>
       <p className="hint">
@@ -35,7 +35,7 @@ export function TemplateList() {
               <a href={editHref(t.id)}>
                 <span>{t.title}</span>
                 <span className="list-meta">
-                  단계 {countDrafts(t.steps)}개{t.keywords.length > 0 && ` · 키워드: ${t.keywords.join(', ')}`}
+                  단계 {countDrafts(t.steps)}개{t.keywords.length > 0 && ` (키워드: ${t.keywords.join(', ')})`}
                 </span>
               </a>
             </li>
@@ -108,7 +108,7 @@ export function TemplateEditor({ id, from }: { id: string; from?: string }) {
       </section>
     );
   }
-  if (!draft) return <p className="loading">불러오는 중…</p>;
+  if (!draft) return <p className="loading">불러오는 중...</p>;
 
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
   const input = {
@@ -140,8 +140,11 @@ export function TemplateEditor({ id, from }: { id: string; from?: string }) {
       setConfirmDelete(true);
       return;
     }
-    await run('템플릿 삭제', null, () => deleteTemplate(id), { skipUndo: true });
-    notify('템플릿을 삭제했어요.');
+    const result = await run('템플릿 삭제', null, async () => ({ removed: await deleteTemplate(id) }), { skipUndo: true });
+    if (!result) return;
+    const { removed } = result;
+    // 되돌리기 목록은 일 단위라 템플릿을 넣지 않고, 지운 직후 알림에서만 되살린다
+    notify('템플릿을 삭제했어요', 'info', removed && (() => void run('템플릿 되살리기', null, () => restoreTemplate(removed), { skipUndo: true })));
     navigate({ name: 'templates' }, { replace: true });
   };
 

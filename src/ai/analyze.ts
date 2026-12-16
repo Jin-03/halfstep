@@ -200,15 +200,20 @@ export function withNote(a: GoalAnalysis, note?: string): GoalAnalysis {
   return out;
 }
 
-/** 화면에 보여 줄 "읽어 낸 정보" (없으면 빈 문자열) */
-export function describeAnalysis(a: GoalAnalysis): string {
+/** 목표에서 읽어 낸 정보 조각들: ["대상 선물", "마감 다음 주"] */
+export function analysisParts(a: GoalAnalysis): string[] {
   const parts: string[] = [];
   if (a.object) parts.push(`대상 ${a.object}`);
   if (a.activity) parts.push(`활동 ${a.activity}`);
   if (a.frequency) parts.push(`횟수 ${a.frequency}${a.sessionMinutes ? ` ${a.sessionMinutes}분` : ''}`);
   if (a.target) parts.push(`목표치 ${a.target}`);
   if (a.deadline) parts.push(`마감 ${a.deadline}`);
-  return parts.join(' · ');
+  return parts;
+}
+
+/** 화면과 지시문에 쓸 "읽어 낸 정보" 한 줄 (없으면 빈 문자열) */
+export function describeAnalysis(a: GoalAnalysis): string {
+  return analysisParts(a).join(', ');
 }
 
 // ───────────── 템플릿 맞추기 ─────────────
@@ -323,5 +328,5 @@ export function planFor(a: GoalAnalysis, templates: readonly RuleTemplate[]): Pl
     if (first) first.minutes = a.sessionMinutes;
   }
   if (a.deadline && !drafts.some((d: StepDraft) => d.title.includes('달력'))) drafts.splice(1, 0, DEADLINE_STEP(a.deadline));
-  return { drafts, basis: t ? `‘${t.title}’ 템플릿` : `${GOAL_TYPES[a.type].label} 유형` };
+  return { drafts, basis: t ? `'${t.title}' 템플릿` : `${GOAL_TYPES[a.type].label} 유형` };
 }

@@ -68,6 +68,42 @@ describe('parseSteps: 작은 모델의 여러 가지 답', () => {
     expect(titles(r)).toEqual(['자료 찾기', '쓰기', '고치기']);
   });
 
+  it('특수 기호와 이모지는 지시문에서 막고, 답에 나오면 정리한다', () => {
+    expect(SYSTEM_PROMPT).toContain('키보드로 바로 칠 수 없는 특수 기호와 이모지를 쓰지 않는다');
+    expect(cleanTitle('교재·자료 모으기')).toBe('교재, 자료 모으기');
+    expect(cleanTitle('· 듣기 ・ 읽기 풀기')).toBe('듣기, 읽기 풀기');
+    const cases: [string, string][] = [
+      ['🎯 목표 점수 정하기', '목표 점수 정하기'],
+      ['✅ 1. 책 꺼내기', '책 꺼내기'],
+      ['★ 단어 외우기 ★', '단어 외우기'],
+      ['책 꺼내기 → 첫 장 읽기', '책 꺼내기, 첫 장 읽기'],
+      ['➡️ 신발 신기', '신발 신기'],
+      ['『데미안』 읽기', "'데미안' 읽기"],
+      ['“할 일” 적기', '"할 일" 적기'],
+      ['“책 꺼내기”', '책 꺼내기'],
+      ['책 꺼내기" ', '책 꺼내기'],
+      ['## 준비하기~', '준비하기'],
+      ['1️⃣ 준비하기', '준비하기'],
+      ['① 준비하기', '준비하기'],
+      ['9–10장 읽기', '9-10장 읽기'],
+      ['5㎏ 들기', '5kg 들기'],
+      ['물 20℃ 맞추기', '물 20도 맞추기'],
+      ['자료 찾기…', '자료 찾기'],
+      ['＂책＂ 읽기', '"책" 읽기'],
+      ['👨‍👩‍👧 가족에게 알리기', '가족에게 알리기'],
+    ];
+    for (const [raw, clean] of cases) expect(cleanTitle(raw)).toBe(clean);
+    // 키보드로 칠 수 있는 기호는 남긴다
+    for (const t of ['할인 50% 상품 찾기', '3~5쪽 읽기', '9:30 알람 맞추기', 'C++ 문법 보기', 'C# 설치하기', 'R&D 자료 찾기', '옷/신발 꺼내기', '서류 모으기 (여권, 사진)', 'Wi-Fi 연결하기', 'ㄱㄴㄷ 외우기', 'café 찾기'])
+      expect(cleanTitle(t)).toBe(t);
+    // 시간을 떼어 낸 자리에 기호가 남지 않는다
+    const timed = parseAnswer('{"steps":[{"title":"단어 외우기 · 10분"},{"title":"문법 보기 - 20분"}]}', { kind: 'goal', goal: '토익' });
+    expect(timed).toEqual([{ title: '단어 외우기', minutes: 10 }, { title: '문법 보기', minutes: 20 }]);
+    // 이미 있는 단계와는 가운뎃점과 쉼표를 같게 보고 비교한다
+    const req = { kind: 'more' as const, goal: '토익', existing: ['교재·자료 모으기'] };
+    expect(parseAnswer('{"steps":[{"title":"교재·자료 모으기"},{"title":"모의고사 풀기"}]}', req).map((d) => d.title)).toEqual(['모의고사 풀기']);
+  });
+
   it('개수·길이·깊이 제한', () => {
     const many = JSON.stringify({ steps: Array.from({ length: 20 }, (_, i) => ({ title: `단계 ${i}`, substeps: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] })) });
     const r = parseSteps(many);
@@ -122,6 +158,9 @@ describe('지시문을 되돌려 준 답 거르기', () => {
     // 목표 나누기는 길잡이만 받으므로 하위 단계는 버린다
     const titles = parseAnswer('{"steps":[{"title":"다음 주까지 부모님 생신 선물 사기"},{"title":"목표치를 3~7개로 나누기"},{"title":"예산 정하기","substeps":["가격 비교하기"]}]}', req);
     expect(titles).toEqual([{ title: '예산 정하기', minutes: 5 }]);
+    // 유형 이름("신청, 처리")과 낱말만 같은 정상 단계는 버리지 않는다
+    const refund = { kind: 'goal' as const, goal: '헬스장 환불 신청하기' };
+    expect(parseAnswer('{"steps":[{"title":"환불 신청 처리하기"},{"title":"영수증 찾기"}]}', { ...refund, context: contextFor(refund) })).toHaveLength(2);
     const volunteer = { kind: 'goal' as const, goal: '동네 봉사활동 시작하기' };
     const copied = '{"steps":[{"title":"집 근처 쓰레기봉투 찾기"},{"title":"집 근처 눈에 보이는 쓰레기 버리기"},{"title":"집 근처 바닥 닦기"}]}';
     expect(parseAnswer(copied, { ...volunteer, context: contextFor(volunteer) })).toEqual([]);

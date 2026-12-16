@@ -17,18 +17,18 @@ export function SessionLog() {
     <section className="session-log">
       <h1>해 본 기록</h1>
       {sessions.length === 0 ? (
-        <p className="hint">아직 기록이 없어요. “시작하기”를 누르면 시작한 시각과 끝낸 시각이 여기에 남아요.</p>
+        <p className="hint">아직 기록이 없어요. "시작하기"를 누르면 시작한 시각과 끝낸 시각이 여기에 남아요.</p>
       ) : (
         <>
           <p className="log-week">
             최근 7일 동안 <strong>{week.days}일</strong> 시작했어요
-            {week.minutes > 0 && <> · <span className="nowrap">실제 {formatMinutes(week.minutes)}</span></>}
+            {week.minutes > 0 && <> <span className="nowrap">(실제 {formatMinutes(week.minutes)})</span></>}
           </p>
           {days.map((d) => (
             <div key={d.day}>
               <h2 className="list-heading">
                 {dayLabel(d.day)}
-                {d.minutes > 0 && <span className="meta"> · {formatMinutes(d.minutes)}</span>}
+                {d.minutes > 0 && <span className="meta log-day-total"> {formatMinutes(d.minutes)}</span>}
               </h2>
               <ul className="log-list" role="list">
                 {d.rows.map(({ session: s, minutes }) => {
@@ -68,7 +68,7 @@ function dayLabel(day: number, now = Date.now()): string {
   const diff = Math.round((today.getTime() - day) / 86_400_000);
   const weekday = d.toLocaleDateString('ko-KR', { weekday: 'short' });
   const date = `${d.getMonth() + 1}월 ${d.getDate()}일 (${weekday})`;
-  if (diff === 0) return `오늘 · ${date}`;
-  if (diff === 1) return `어제 · ${date}`;
+  if (diff === 0) return `오늘 ${date}`;
+  if (diff === 1) return `어제 ${date}`;
   return d.getFullYear() === today.getFullYear() ? date : `${d.getFullYear()}년 ${date}`;
 }

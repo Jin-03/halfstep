@@ -214,7 +214,7 @@ export function Celebration({ onDismissGoal }: Props) {
         history.pushState({ celebration: true }, '');
         setBurst((n) => n + 1);
       } else if (d.level === 'branch') {
-        setToast({ key: Date.now(), text: d.stepTitle ? `‘${d.stepTitle}’ 완료` : '한 묶음 완료' });
+        setToast({ key: Date.now(), text: d.stepTitle ? `'${d.stepTitle}' 완료` : '한 묶음 완료' });
       }
     };
     window.addEventListener(CELEBRATE_EVENT, onCelebrate);
@@ -276,7 +276,7 @@ export function Celebration({ onDismissGoal }: Props) {
               <div className="hs-cel-reward">
                 <span className="hs-cel-reward-label">나에게 약속한 보상</span>
                 <strong className="hs-cel-reward-text">{goal.reward}</strong>
-                <span className="hs-cel-reward-label">{goal.rewardClaimed ? '이미 받은 보상이에요' : '‘보상’에 넣어 뒀어요'}</span>
+                <span className="hs-cel-reward-label">{goal.rewardClaimed ? '이미 받은 보상이에요' : "'보상'에 넣어 뒀어요"}</span>
               </div>
             )}
 

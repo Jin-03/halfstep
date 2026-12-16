@@ -51,7 +51,7 @@ export const chromeEngine: Engine = {
         case 'downloading':
           return { status: 'downloading', reason: '모델을 받는 중이에요.' };
         default:
-          return { status: 'unsupported', reason: '이 기기에서는 쓸 수 없어요. (저장 공간·메모리·GPU 조건)' };
+          return { status: 'unsupported', reason: '이 기기에서는 쓸 수 없어요. (저장 공간, 메모리, GPU 조건)' };
       }
     } catch {
       return { status: 'unsupported', reason: '상태를 확인하지 못했어요.' };

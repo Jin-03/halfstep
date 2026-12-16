@@ -25,7 +25,7 @@ export const TEMPLATES: readonly Template[] = [
         title: '시험 범위 파악하기',
         children: [
           { title: '시험 범위와 날짜 적어 두기', minutes: 10 },
-          { title: '교재·자료 한곳에 모으기', minutes: 15 },
+          { title: '교재와 자료 한곳에 모으기', minutes: 15 },
         ],
       },
       {
@@ -42,7 +42,7 @@ export const TEMPLATES: readonly Template[] = [
           { title: '모르는 부분 표시하기', minutes: 10 },
         ],
       },
-      { title: '기출·예상 문제 풀기', minutes: 60 },
+      { title: '기출과 예상 문제 풀기', minutes: 60 },
       { title: '틀린 문제 다시 보기', minutes: 30 },
       { title: '시험 전날 요약본 훑어보기', minutes: 30 },
     ],
@@ -57,7 +57,7 @@ export const TEMPLATES: readonly Template[] = [
         title: '시작 준비',
         children: [
           { title: '운동할 요일과 시간 정하기', minutes: 5 },
-          { title: '운동복·신발 꺼내 두기', minutes: 5 },
+          { title: '운동복과 신발 꺼내 두기', minutes: 5 },
         ],
       },
       { title: '10분만 가볍게 해 보기', minutes: 10 },
@@ -76,7 +76,7 @@ export const TEMPLATES: readonly Template[] = [
       {
         title: '자료 모으기',
         children: [
-          { title: '참고할 글·자료 3개 찾기', minutes: 20 },
+          { title: '참고할 글과 자료 3개 찾기', minutes: 20 },
           { title: '쓸 내용 메모하기', minutes: 15 },
         ],
       },
@@ -134,7 +134,7 @@ export const TEMPLATES: readonly Template[] = [
           { title: '숙소 예약', minutes: 30 },
         ],
       },
-      { title: '여권·신분증 확인하기', minutes: 5 },
+      { title: '여권과 신분증 확인하기', minutes: 5 },
       { title: '짐 목록 만들기', minutes: 15 },
       { title: '짐 싸기', minutes: 45 },
     ],
@@ -154,7 +154,7 @@ export const TEMPLATES: readonly Template[] = [
           { title: '대형 폐기물 신고하기', minutes: 15 },
         ],
       },
-      { title: '공과금·인터넷 이전 신청하기', minutes: 30 },
+      { title: '공과금과 인터넷 이전 신청하기', minutes: 30 },
       { title: '방별로 짐 싸기', minutes: 120 },
       { title: '전입 신고하기', minutes: 20 },
     ],
@@ -172,7 +172,7 @@ export const TEMPLATES: readonly Template[] = [
         title: '자료 만들기',
         children: [
           { title: '슬라이드 뼈대 만들기', minutes: 30 },
-          { title: '그림·도표 넣기', minutes: 40 },
+          { title: '그림과 도표 넣기', minutes: 40 },
         ],
       },
       { title: '소리 내어 한 번 연습하기', minutes: 20 },
@@ -190,7 +190,7 @@ export const TEMPLATES: readonly Template[] = [
       {
         title: '첫 주 기초 익히기',
         children: [
-          { title: '첫 강의·첫 장 보기', minutes: 30 },
+          { title: '첫 강의나 첫 장 보기', minutes: 30 },
           { title: '따라 해 보기', minutes: 30 },
         ],
       },

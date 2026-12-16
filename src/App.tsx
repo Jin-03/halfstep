@@ -5,7 +5,7 @@ import { homeState, splitGoals, splitRewards } from './model/goals';
 import { setSetting, useSetting } from './db/settings';
 import { markCelebrated } from './db/ops';
 import { Celebration } from './reward/Celebration';
-import { navigate, useRoute, type Route } from './router';
+import { navigate, routeToHash, section, useRoute, type Route } from './router';
 import { dismissUpdate, reloadToUpdate, useUpdateAvailable } from './pwa';
 import { ActionsProvider, useActions } from './ui/actions';
 import { AiSettings } from './ui/AiSettings';
@@ -82,7 +82,7 @@ function Shell() {
   }, [route.name, 'id' in route ? route.id : null]);
 
   useEffect(() => {
-    document.title = route.name === 'home' ? '반걸음' : `${title} · 반걸음`;
+    document.title = route.name === 'home' ? '반걸음' : `${title} - 반걸음`;
   }, [route.name, title]);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [drawerOpen]);
 
-  if (!goals || !summaries || !split) return <p className="loading">불러오는 중…</p>;
+  if (!goals || !summaries || !split) return <p className="loading">불러오는 중...</p>;
 
   return (
     <div className={`app ${drawerOpen ? 'drawer-open' : ''}`}>
@@ -123,6 +123,7 @@ function Shell() {
       />
 
       <main className={`main main-${route.name}`}>
+        {section(route) === 'settings' && route.name !== 'settings' && <BackLink route={route} />}
         <Page route={route} editing={editing} onEditing={setEditing} goals={goals} active={split.active} completed={split.completed} rewards={rewards} summaries={summaries} />
       </main>
 
@@ -254,6 +255,19 @@ function HomePage({
   }, [autoPinId]);
   if (!state) return null;
   return <Home state={state} active={active} summaries={summaries} completedCount={completed.length} />;
+}
+
+/** 설정 안 화면에서 한 단계 위로: 템플릿 편집은 템플릿 설정으로, 나머지는 설정 목록으로 (2026-12-16) */
+function BackLink({ route }: { route: Route }) {
+  const up: Route = route.name === 'template' ? { name: 'templates' } : { name: 'settings' };
+  return (
+    <a className="back-link" href={routeToHash(up)}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {TITLES[up.name]}
+    </a>
+  );
 }
 
 /** 삭제된 목표의 주소로 들어왔을 때 */

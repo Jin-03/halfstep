@@ -111,7 +111,7 @@ export function DataSettings() {
           <p>
             <strong>가져올 내용</strong>
             <br />
-            목표 {preview.newGoals}개 (단계 {preview.newSteps}개){preview.newTemplates > 0 && ` · 템플릿 ${preview.newTemplates}개`}
+            목표 {preview.newGoals}개 (단계 {preview.newSteps}개){preview.newTemplates > 0 && `, 템플릿 ${preview.newTemplates}개`}
           </p>
           {(preview.skippedGoals > 0 || preview.skippedTemplates > 0) && (
             <p className="hint small">
@@ -146,8 +146,8 @@ export function DataSettings() {
       {info === null ? null : (
         <>
           <p className={info.persisted === false ? 'notice' : 'hint'}>
-            {info.persisted === true && '보호됨 · 공간이 부족해도 브라우저가 이 데이터를 지우지 않아요.'}
-            {info.persisted === false && '보호 안 됨 · 저장 공간이 부족해지면 브라우저가 데이터를 지울 수 있어요.'}
+            {info.persisted === true && '보호되고 있어요. 공간이 부족해도 브라우저가 이 데이터를 지우지 않아요.'}
+            {info.persisted === false && '보호되지 않아요. 저장 공간이 부족해지면 브라우저가 데이터를 지울 수 있어요.'}
             {info.persisted === null && '이 브라우저에서는 보호 여부를 확인할 수 없어요.'}
           </p>
           {info.persisted === false && (
@@ -169,7 +169,7 @@ export function DataSettings() {
           {info.usage !== null && (
             <p className="hint small">
               사용 중 {formatBytes(info.usage)}
-              {info.quota ? ` · 쓸 수 있는 공간 약 ${formatBytes(info.quota)}` : ''}
+              {info.quota ? `, 쓸 수 있는 공간 약 ${formatBytes(info.quota)}` : ''}
             </p>
           )}
         </>

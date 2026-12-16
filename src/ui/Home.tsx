@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
-import { addSteps, pauseSession, resolveStaleSession, sessionMinutes, setDone, startSession } from '../db/ops';
+import { actualMinutes, addSteps, pauseSession, resolveStaleSession, setDone, startSession } from '../db/ops';
 import { useGoalSessions, useGoalTree, useOpenSession, useStaleWork, type StaleWork } from '../db/hooks';
-import type { Goal, WorkSession } from '../db/schema';
+import type { Goal } from '../db/schema';
 import { setSetting } from '../db/settings';
 import type { GoalSummary, HomeState } from '../model/goals';
-import { nextAction, progress, type StepNode } from '../model/tree';
+import { nextAction, progress } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
-import { formatClock, formatMinutes, josa } from './format';
+import { finishedText, formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
 import { GoalPicker } from './GoalPicker';
 import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
@@ -56,7 +56,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
   const [switching, setSwitching] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const [phase, setPhase] = useState<AiPhase | null>(null);
-  if (!tree) return <p className="loading">불러오는 중…</p>;
+  if (!tree) return <p className="loading">불러오는 중...</p>;
   const next = nextAction(tree);
   // 지금 이 단계를 하는 중인지 (시작 시각만 보여 준다. 흘러가는 시간은 보여 주지 않는다 [결정 2026-12-14])
   const started = open && next && open.stepId === next.node.id ? open : null;
@@ -118,7 +118,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
           <span className="focus-goal">{goal.title}</span>
           {next ? (
             <span className="focus-next" key={next.node.id}>
-              {next.path.length > 0 && <span className="focus-path">{next.path.join(' › ')}</span>}
+              {next.path.length > 0 && <span className="focus-path">{next.path.join(' > ')}</span>}
               <span className="focus-step">{next.node.title}</span>
               {started ? (
                 <span className="focus-meta focus-started">{formatClock(started.startedAt)}에 시작했어요</span>
@@ -138,7 +138,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
             <WorkButtons started={!!started} onStart={start} onPause={pause} onDone={complete} disabled={splitting} />
             {canSplit && (
               <button type="button" className="link-btn focus-split" onClick={() => void split()} disabled={splitting}>
-                {splitting ? '나누는 중…' : '작게 나누기'}
+                {splitting ? '나누는 중...' : '작게 나누기'}
               </button>
             )}
           </div>
@@ -147,7 +147,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
       </div>
       <div className="home-actions">
         <a className="secondary" href="#/new">
-          <span aria-hidden="true">＋</span> 새 목표
+          <span aria-hidden="true">+</span> 새 목표
         </a>
         {/* 평소에는 접어 두어 홈은 단계 하나에 집중한다 */}
         {others.length > 0 && (
@@ -176,7 +176,7 @@ function StalePrompt({ work }: { work: StaleWork }) {
   useEffect(() => {
     if (gone) void resolveStaleSession(session.id, 'paused').catch(console.error);
   }, [gone, session.id]);
-  if (!goal || !step) return <p className="loading">불러오는 중…</p>;
+  if (!goal || !step) return <p className="loading">불러오는 중...</p>;
   return (
     <section className="home">
       <div className="focus">
@@ -195,72 +195,37 @@ function StalePrompt({ work }: { work: StaleWork }) {
   );
 }
 
-/** 해 본 기록 요약: 며칠 동안, 실제로 걸린 시간 (끝난 시각을 아는 것만) */
-function workSummary(sessions: readonly WorkSession[]): string {
-  if (sessions.length === 0) return '';
-  const days = new Set(sessions.map((s) => new Date(s.startedAt).toDateString())).size;
-  const minutes = sessions.reduce((n, s) => n + (sessionMinutes(s) ?? 0), 0);
-  return `${days}일 동안 해 왔어요${minutes ? ` · 실제 ${formatMinutes(minutes)}` : ''}`;
-}
-
-/** 리프 단계 수와 예상 시간 합 */
-function totals(nodes: readonly StepNode[]): { count: number; minutes: number } {
-  let count = 0;
-  let minutes = 0;
-  const visit = (list: readonly StepNode[]) => {
-    for (const n of list) {
-      if (n.children.length) visit(n.children);
-      else {
-        count++;
-        minutes += n.minutes ?? 0;
-      }
-    }
-  };
-  visit(nodes);
-  return { count, minutes };
-}
-
-/** 홈에 보이던 일을 다 끝냈을 때: 다음 일로 저절로 넘어가지 않고 여기서 고른다 */
+/**
+ * 홈에 보이던 일을 다 끝냈을 때: 다음 일로 저절로 넘어가지 않고 여기서 고른다.
+ * 해낸 것은 한 문장으로만 보여 주고, 다음 일 목록은 부담스럽지 않게 접어 둔다 [결정 2026-12-16]
+ */
 function Finished({ goal, next, summaries }: { goal: Goal; next: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   const tree = useGoalTree(goal.id);
   const sessions = useGoalSessions(goal.id);
   const [choosing, setChoosing] = useState(false);
-  if (!tree || !sessions) return <p className="loading">불러오는 중…</p>;
-  const worked = workSummary(sessions);
-  const { count, minutes } = totals(tree);
-  const claimed = !!goal.rewardClaimedAt;
+  if (!tree || !sessions) return <p className="loading">불러오는 중...</p>;
+  const days = new Set(sessions.map((s) => new Date(s.startedAt).toDateString())).size;
 
   return (
     <section className="home">
       <div className="finished">
-        <p className="finished-kicker">끝까지 왔어요</p>
-        <h1 className="finished-title">{goal.title}</h1>
-        <p className="finished-stats">
-          단계 {count}개{minutes ? ` · 약 ${formatMinutes(minutes)}` : ''}
-        </p>
-        {worked && <p className="finished-stats">{worked}</p>}
-        {goal.reward && (
-          <div className="finished-reward">
-            <span className="finished-reward-label">나에게 주는 보상</span>
-            <span className="finished-reward-text">{goal.reward}</span>
-            {claimed ? (
-              <span className="finished-claimed">받음</span>
-            ) : (
-              <a className="secondary small" href="#/rewards">
-                보상 보러 가기
-              </a>
-            )}
-          </div>
+        <h1 className="finished-title">{josa(goal.title, '을')} 끝냈어요</h1>
+        <p className="finished-work">{finishedText({ days, minutes: actualMinutes(sessions), steps: progress(tree).total })}</p>
+        <p className="finished-rest">잠시 쉬었다 가도 좋아요.</p>
+        {goal.reward && !goal.rewardClaimedAt && (
+          <a className="finished-link" href="#/rewards">
+            받을 보상: {goal.reward}
+          </a>
         )}
         <div className="finished-actions">
           {next.length > 0 && (
             <button type="button" className="primary" aria-expanded={choosing} onClick={() => setChoosing((c) => !c)}>
-              다음 일 고르기
+              다음 일
             </button>
           )}
           {/* 고정을 비워 두면 새로 만든 일이 가장 최근 일이 되어 홈에 고정된다 */}
           <a className={next.length > 0 ? 'secondary' : 'primary'} href="#/new" onClick={() => void setSetting('pinnedGoalId', null)}>
-            새 목표 만들기
+            새 목표
           </a>
         </div>
         {choosing && <GoalPicker id="next-picker" goals={next} summaries={summaries} />}

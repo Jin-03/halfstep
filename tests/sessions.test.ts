@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { formatClockRange } from '../src/ui/format';
 import { applyImport, exportBackup, parseBackup } from '../src/db/backup';
-import { actualMinutes, addSteps, createGoal, pauseSession, resolveStaleSession, sessionMinutes, setClock, setDone, staleAfterMs, startSession } from '../src/db/ops';
+import { actualMinutes, addSteps, createGoal, deleteGoal, deleteStep, indentStep, pauseSession, resolveStaleSession, sessionMinutes, setClock, setDone, staleAfterMs, startSession } from '../src/db/ops';
 import { db } from '../src/db/schema';
 import { UndoStack } from '../src/model/undo';
 
@@ -54,6 +54,19 @@ it('여기까지, 오래된 기록에 답하기 (끝난 시각은 모름)', asyn
   expect((await db.steps.get(g.a))!.doneAt).not.toBeNull();
 });
 
+it('하던 단계가 지워지거나 묶음이 되면 기록을 여기까지로 닫는다', async () => {
+  const open = () => db.sessions.filter((s) => !s.outcome).count();
+  for (const remove of [(g: { a: string }) => deleteStep(g.a), (g: { id: string }) => deleteGoal(g.id), (g: { b: string }) => indentStep(g.b)]) {
+    now = 0;
+    const g = await goal();
+    const s = await startSession(g.id, g.a);
+    now = 5 * 60_000;
+    await remove(g);
+    expect(await db.sessions.get(s)).toMatchObject({ outcome: 'paused', endedAt: 5 * 60_000 });
+    expect(await open()).toBe(0);
+  }
+});
+
 it('백업에 기록이 들어가고, 가져오면 닫힌 기록으로 들어온다', async () => {
   const g = await goal();
   await startSession(g.id, g.a);
@@ -90,13 +103,13 @@ it('해 본 기록: 날짜별로 묶고, 끝난 시각을 아는 기록만 시�
   expect(weekSummary(rows, day(14, 23))).toEqual({ days: 2, minutes: 35 });
 });
 
-describe('formatClockRange: 해 본 기록의 시작–끝 시각', () => {
+describe('formatClockRange: 해 본 기록의 시작과 끝 시각', () => {
   const at = (h: number, m: number) => new Date(2026, 11, 16, h, m).getTime();
   it('오전/오후가 같으면 한 번만 쓴다', () => {
-    expect(formatClockRange(at(21, 5), at(21, 17))).toBe('오후 9:05 – 9:17');
+    expect(formatClockRange(at(21, 5), at(21, 17))).toBe('오후 9:05 ~ 9:17');
   });
   it('오전에서 오후로 넘어가면 둘 다 쓴다', () => {
-    expect(formatClockRange(at(11, 50), at(12, 10))).toBe('오전 11:50 – 오후 12:10');
+    expect(formatClockRange(at(11, 50), at(12, 10))).toBe('오전 11:50 ~ 오후 12:10');
   });
 });
 

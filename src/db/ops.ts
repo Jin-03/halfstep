@@ -160,6 +160,8 @@ export function unclaimReward(goalId: string): Promise<void> {
 /** 불변식 5: 목표 삭제 = 그 목표의 단계 전체 삭제 */
 export function deleteGoal(goalId: string): Promise<void> {
   return rw(async () => {
+    // 하던 중인 단계가 지워지면 기록은 여기까지로 닫는다 (없는 단계가 "하는 중"으로 남지 않게)
+    await closeSessions((s) => s.goalId === goalId, 'paused', clock());
     await db.steps.where('goalId').equals(goalId).delete();
     await db.goals.delete(goalId);
   });
@@ -291,7 +293,9 @@ export function deleteStep(stepId: string): Promise<void> {
     const step = await requireStep(stepId);
     const rows = await goalRows(step.goalId);
     const map = childrenMap(rows);
-    await db.steps.bulkDelete([stepId, ...descendantIds(map, stepId)]);
+    const gone = [stepId, ...descendantIds(map, stepId)];
+    await closeSessions((s) => gone.includes(s.stepId), 'paused', clock());
+    await db.steps.bulkDelete(gone);
     if (step.parentId !== null) {
       const remaining = (map.get(step.parentId) ?? []).filter((r) => r.id !== stepId);
       if (remaining.length === 0) await db.steps.update(step.parentId, { doneAt: null });
@@ -315,6 +319,8 @@ export function indentStep(stepId: string): Promise<boolean> {
     const newParent = siblings[i - 1];
     const kids = map.get(newParent.id) ?? [];
     const maxOrder = kids.reduce((m, r) => Math.max(m, r.order), 0);
+    // 하던 단계가 묶음이 되면 그 기록은 여기까지로 닫는다
+    await closeSessions((s) => s.stepId === newParent.id, 'paused', clock());
     await db.steps.update(stepId, { parentId: newParent.id, order: maxOrder + ORDER_GAP });
     await db.steps.update(newParent.id, { doneAt: null, collapsed: undefined });
     await touch(step.goalId, clock());

@@ -18,7 +18,7 @@ export interface Toast {
 }
 
 interface RunOptions {
-  /** 무엇에 한 작업인지 (단계 이름). 되돌리기 목록과 알림에 보인다 */
+  /** 무엇에 한 작업인지 (단계나 목표 이름). 되돌리기 목록과 알림에 보인다 */
   detail?: string;
   /** 완료 후 이 문구로 실행 취소 버튼이 있는 알림을 띄운다 (삭제처럼 되돌릴 일이 잦은 작업) */
   notify?: string;
@@ -38,9 +38,9 @@ interface Actions {
   redoLabel: string | null;
 }
 
-/** "완료 · 오답 노트 정리" */
+/** "완료 (오답 노트 정리)" */
 export function withDetail(e: { label: string; detail?: string }): string {
-  return e.detail ? `${e.label} · ${e.detail}` : e.label;
+  return e.detail ? `${e.label} (${e.detail})` : e.label;
 }
 
 const Ctx = createContext<Actions | null>(null);
@@ -79,8 +79,10 @@ export function ActionsProvider({
         let result: T;
         if (opts.skipUndo) result = await write();
         else if (goalId) result = await undoStack.record(label, goalId, write, opts.detail);
-        else result = (await undoStack.recordCreate(label, write as () => Promise<string>)) as T;
+        else result = (await undoStack.recordCreate(label, write as () => Promise<string>, opts.detail)) as T;
         if (opts.notify) show({ text: opts.notify, kind: 'info', canUndo: true });
+        // 앞 작업의 알림에 남은 실행 취소·다시 실행은 이제 이 작업을 되돌리게 되므로 치운다
+        else if (!opts.skipUndo) setToast((cur) => (cur && ((cur.canUndo && !cur.onUndo) || cur.canRedo) ? null : cur));
         return result;
       } catch (err) {
         if (!(err instanceof HalfStepError)) console.error(err);

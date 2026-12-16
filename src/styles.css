@@ -129,7 +129,7 @@ button:disabled { cursor: default; opacity: 0.4; }
 
 /* ── 공통 버튼 ── */
 .icon-btn { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 20px; border-radius: var(--radius-s); }
-.undo-btn, .text-btn {
+.text-btn {
   min-height: 40px;
   padding: 0 12px;
   border: 0;
@@ -141,7 +141,7 @@ a.text-btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* 줄 맨 앞에 오는 글자 버튼: 안쪽 여백만큼 당겨 글자를 본문 왼쪽 끝에 맞춘다 */
 .text-btn.flush { margin-left: -12px; }
 @media (hover: hover) {
-  .undo-btn:not(:disabled):hover, .text-btn:hover { background: var(--line); color: var(--ink); }
+  .text-btn:hover { background: var(--line); color: var(--ink); }
   .editable:hover { background: color-mix(in srgb, var(--line) 60%, transparent); }
   .more:hover, .twisty:hover { background: var(--line); }
 }
@@ -583,6 +583,18 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 }
 
 /* ── 실행 취소 / 다시 실행 ── */
+/* 설정 안 화면에서 위로 가기 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -12px 0 4px -4px;
+  padding-right: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
 /* ── 되돌리기 (설정) ── */
 .history-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .history-list li { padding: 4px 0; color: var(--muted); }
@@ -610,24 +622,15 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
   color: var(--ink);
   animation: step-in 0.35s ease;
 }
-.finished-kicker { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: var(--done); }
-.finished-title { margin: 0; font-size: clamp(24px, 6vw, 34px); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
-.finished-stats { margin: 0; font-size: 15px; color: var(--muted); }
-.finished-reward {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 14px 20px;
-  border: 1.5px dashed var(--done);
-  border-radius: var(--radius-l);
-  background: var(--surface);
+.finished-title { margin: 0; text-align: center; overflow-wrap: anywhere; font-size: clamp(22px, 5.5vw, 30px); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+.finished-work { margin: 0; font-size: 15px; text-align: center; text-wrap: balance; }
+.finished-rest { margin: 0; font-size: 15px; color: var(--muted); }
+/* 두 버튼을 같은 너비로 나란히. 하나뿐이면 가운데 */
+.finished-actions { display: flex; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; }
+.finished-actions > * { flex: 1 1 0; max-width: 170px; padding-inline: 8px; white-space: nowrap; }
+@media (max-width: 400px) {
+  .finished { padding-inline: 16px; }
 }
-.finished-reward-label { font-size: 13px; color: var(--muted); }
-.finished-reward-text { font-size: 17px; font-weight: 700; }
-.finished-claimed { font-size: 13px; font-weight: 700; color: var(--done); }
-.finished-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 /* 홈에 올릴 일 고르기 */
 .goal-picker { list-style: none; margin: 4px 0 0; padding: 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
 .goal-picker button {
@@ -654,6 +657,7 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 .diag-text { white-space: pre-wrap; word-break: break-all; font-size: 0.75rem; background: var(--surface-2, rgba(127,127,127,.08)); padding: 0.6rem; border-radius: 6px; max-height: 18rem; overflow: auto; }
 
 /* ── 해 본 기록 ── */
+.log-day-total { margin-left: 8px; }
 .log-week { margin: 0 0 4px; font-size: 16px; }
 .log-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 /* 시간 칸의 너비를 고정해 단계 이름이 모두 같은 줄에서 시작한다 */

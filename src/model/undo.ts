@@ -73,9 +73,9 @@ export class UndoStack {
   }
 
   /** 새 목표 만들기. 되돌리면 그 목표를 삭제한다. */
-  async recordCreate(label: string, create: () => Promise<string>): Promise<string> {
+  async recordCreate(label: string, create: () => Promise<string>, detail?: string): Promise<string> {
     const goalId = await create();
-    this.push({ label, goalId, goal: null, steps: [] });
+    this.push({ label, ...(detail ? { detail } : {}), goalId, goal: null, steps: [] });
     await this.save();
     return goalId;
   }

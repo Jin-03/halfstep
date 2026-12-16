@@ -6,7 +6,7 @@
  */
 import type { StepDraft } from '../db/ops';
 import { parseOutline, splitTitleMinutes } from '../model/outline';
-import { describeAnalysis } from './analyze';
+import { analysisParts, describeAnalysis } from './analyze';
 import { DEFAULT_EXAMPLE } from './context';
 import { MORE_EXAMPLE, SPLIT_EXAMPLE } from './examples';
 import type { DecomposeRequest } from './types';
@@ -34,6 +34,7 @@ export const SYSTEM_PROMPT = `너는 큰 목표를 지금 바로 실행할 수 �
 - 단계에 개수를 붙이지 않는다("자료 3개 찾기"가 아니라 "자료 찾기"). 목표에 나온 숫자는 써도 된다.
 - 예시는 다른 목표의 답이다. 예시의 단계를 옮기지 말고 이 목표에 맞게 새로 쓴다.
 - 순서대로 실행할 수 있게 적는다.
+- 키보드로 바로 칠 수 없는 특수 기호와 이모지를 쓰지 않는다. 여러 개를 적을 때는 쉼표나 "와", "과"를 쓴다.
 - JSON만 출력한다. 설명, 머리말, 코드 블록 표시는 쓰지 않는다.
 형식: {"steps":[{"title":"단계"}]}`;
 
@@ -56,7 +57,7 @@ function analysisLines(req: DecomposeRequest): string[] {
   const a = req.context?.analysis;
   if (!a) return [];
   const info = describeAnalysis(a);
-  return [`종류: ${a.typeLabel}${info ? ` · ${info}` : ''}`];
+  return [`종류: ${a.typeLabel}${info ? `, ${info}` : ''}`];
 }
 
 /** 메모가 길면 앞부분만 (작은 모델이 지시보다 메모에 끌려가지 않게) */
@@ -67,7 +68,7 @@ function noteLines(req: DecomposeRequest): string[] {
   const note = req.note?.replace(/\s+/g, ' ').trim();
   if (!note) return [];
   return [
-    `메모: ${note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}…` : note}`,
+    `메모: ${note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note}`,
     '메모에 이미 했다고 적힌 일은 단계로 넣지 말고, 메모의 조건(시간, 상황)에 맞춰라.',
   ];
 }
@@ -258,18 +259,43 @@ function fromText(text: string): StepDraft[] {
   return parseOutline(lines.map((l) => l.replace(/\*\*/g, '')).join('\n'));
 }
 
-const PREFIX = /^(?:(?:step|단계)\s*\d+\s*[:.)-]|\d+\s*단계\s*[:.)-]|\d{1,2}\s*[.)]|[-*•·]|\[\s?\]|☐)\s*/i;
-const QUOTES = /^["'“‘「『]+|["'”’」』]+$/g;
-const TRAILING = /[.。!]+$/;
+const PREFIX = /^(?:(?:step|단계)\s*\d+\s*[:.)-]|\d+\s*단계\s*[:.)-]|\d{1,2}\s*[.)]|[-*•·]|\[\s?\]|#+\s)\s*/i;
+/** 제목 전체를 감싼 따옴표 */
+const WRAPPED = /^(["'])([^"']*)\1$/;
+const TRAILING = /[.!~,\s]+$/;
+
+/**
+ * 키보드로 바로 칠 수 있는 기호만 남긴다 [결정 2026-12-16]. 지시문에서 쓰지 말라고 하지만 작은 모델은 어길 수 있다.
+ * 뜻이 있는 것은 비슷한 키보드 글자로 바꾸고(가운뎃점과 화살표는 쉼표, 줄표는 -, 굽은 따옴표는 곧은 따옴표), 나머지(별, 네모, 이모지)는 지운다.
+ */
+function keyboardOnly(text: string): string {
+  return text
+    .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)) // 전각 문자
+    .replace(/[\u3371-\u33DF]/g, (c) => c.normalize('NFKC')) // ㎏, ㎝
+    .replace(/[℃°]/g, '도')
+    .replace(/×/g, 'x')
+    .replace(/…/g, '...')
+    .replace(/。/g, '.')
+    .replace(/[\u2010-\u2015]/g, '-')
+    .replace(/[“”„]/g, '"')
+    .replace(/[‘’‚「」『』【】《》〈〉]/g, "'")
+    .replace(/\s*[·・ㆍ\u2190-\u21FF\u2794-\u27BE\u25B6\u25BA]\uFE0F?\s*/g, ', ')
+    .replace(/\d\uFE0F?\u20E3|[\u2460-\u24FF\u2776-\u2793\uFE0F\u20E3]/g, '') // 네모 숫자, 동그라미 숫자
+    .replace(/[^\x20-\x7E₩\p{L}\p{M}\p{N}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,]+/, '');
+}
 
 export function cleanTitle(raw: string): string {
-  let t = raw.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-  // 표시·따옴표·마침표가 겹쳐 있을 수 있으므로 바뀌지 않을 때까지 반복
+  let t = keyboardOnly(raw.replace(/\*\*/g, '').replace(/\s+/g, ' '));
+  // 표시, 기호, 따옴표, 마침표가 겹쳐 있을 수 있으므로 바뀌지 않을 때까지 반복
   for (let i = 0; i < 4; i++) {
     const before = t;
-    t = t.replace(PREFIX, '').replace(TRAILING, '').replace(QUOTES, '').trim();
+    t = t.replace(PREFIX, '').replace(TRAILING, '').replace(WRAPPED, '$2').trim();
     if (t === before) break;
   }
+  // 짝이 안 맞는 따옴표는 지운다
+  if ((t.match(/"/g)?.length ?? 0) % 2) t = t.replace(/"/g, '');
   if (t.length > LIMITS.title) t = t.slice(0, LIMITS.title).trim();
   return t;
 }
@@ -322,8 +348,8 @@ export function parseAnswer(text: string, req: DecomposeRequest): StepDraft[] {
   let drafts = parseSteps(text, true);
   // 더 제안: 이미 있는 단계를 다시 내놓으면 뺀다
   if (req.kind === 'more') {
-    const have = new Set(req.existing.map((t) => t.replace(/\s/g, '')));
-    drafts = drafts.filter((d) => !have.has(d.title.replace(/\s/g, '')));
+    const have = new Set(req.existing.map(plain));
+    drafts = drafts.filter((d) => !have.has(plain(d.title)));
   }
   drafts = dropLeaks(drafts, req);
   if (drafts.length === 0 || drafts.every((d) => PLACEHOLDER_TITLES.has(d.title.toLowerCase()))) return [];
@@ -331,7 +357,9 @@ export function parseAnswer(text: string, req: DecomposeRequest): StepDraft[] {
   return withMinutes(drafts, req);
 }
 
-const squash = (s: string) => s.replace(/\s/g, '').replace(/하기$/, '');
+/** 비교용: 글자와 숫자만 (C++와 C#은 구분되게 +와 #은 남긴다) */
+const plain = (s: string) => s.replace(/[^\p{L}\p{N}+#]/gu, '');
+const squash = (s: string) => plain(s).replace(/하기$/, '');
 
 /** 지시문 문구가 단계로 새어 나온 것 */
 const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|적어라|길잡이|큰 흐름|종류:|메모에 이미|메모의 조건/i;
@@ -342,7 +370,7 @@ const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|�
  */
 function dropLeaks(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
   const a = req.context?.analysis;
-  const pieces = a ? [a.typeLabel, ...describeAnalysis(a).split(' · ')].filter((p) => p.length >= 5) : [];
+  const pieces = a ? [a.typeLabel, ...analysisParts(a)].map(keyboardOnly).filter((p) => p.length >= 5) : [];
   const goal = squash(req.goal);
   const bad = (t: string) => INSTRUCTION_LEAK.test(t) || pieces.some((p) => t.includes(p)) || squash(t) === goal;
   const walk = (list: StepDraft[]): StepDraft[] =>
@@ -410,7 +438,9 @@ const roundTo5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 export function withMinutes(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
   const fill = (list: StepDraft[]): StepDraft[] =>
     list.map((d) => {
-      const { title, minutes } = splitTitleMinutes(d.title);
+      const { title: rest, minutes } = splitTitleMinutes(d.title);
+      // "단어 외우기 - 10분"에서 시간을 떼고 남는 꼬리
+      const title = rest.replace(/[\s,:-]+$/, '') || rest;
       if (d.children?.length) return { title, children: fill(d.children) };
       return { title, minutes: minutes ?? estimateMinutes(title) };
     });

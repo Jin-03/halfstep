@@ -15,7 +15,7 @@ export function DisplaySettings() {
         <input type="checkbox" checked={celebration} onChange={(e) => void setSetting('celebration', e.target.checked)} />
         <span>단계와 목표를 끝냈을 때 축하하기</span>
       </label>
-      <p className="hint">체크 효과, 진동, “완료” 알림, 목표를 다 끝냈을 때의 색종이와 축하 창이에요. 끄면 모두 나오지 않아요.</p>
+      <p className="hint">체크 효과, 진동, "완료" 알림, 목표를 다 끝냈을 때의 색종이와 축하 창이에요. 끄면 모두 나오지 않아요.</p>
       <div className="button-row">
         <button
           type="button"

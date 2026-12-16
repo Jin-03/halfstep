@@ -81,7 +81,7 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     example: '안 쓰는 자전거 팔기',
   },
   buy: {
-    label: '사기·고르기',
+    label: '사기, 고르기',
     verbs: /사기|구매|구입|장만|고르기|선택|알아보기|바꾸기|교체/,
     plan: [
       { title: '{대상} 예산 정하기', minutes: 5 },
@@ -94,7 +94,7 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     example: '새 운동화 사기',
   },
   admin: {
-    label: '신청·처리',
+    label: '신청, 처리',
     verbs: /신청|제출|등록|발급|갱신|신고|접수|처리|납부|해지|가입|예약|청구|환불|지원|응시/,
     plan: [
       { title: '{대상} 필요한 서류와 정보 확인하기', minutes: 10 },
@@ -157,7 +157,7 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     example: '친구 생일 파티 준비',
   },
   communicate: {
-    label: '연락·대화',
+    label: '연락, 대화',
     verbs: /연락|전화|말하기|부탁|사과|상담|만나기|면담|대화|문의|답장|인사|요청|건의|설득/,
     plan: [
       { title: '{대상} 하고 싶은 말 세 줄로 적기', minutes: 10 },

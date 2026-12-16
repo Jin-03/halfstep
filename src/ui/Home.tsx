@@ -4,12 +4,13 @@ import { addSteps, pauseSession, resolveStaleSession, sessionMinutes, setDone, s
 import { useGoalSessions, useGoalTree, useOpenSession, useStaleWork, type StaleWork } from '../db/hooks';
 import type { Goal, WorkSession } from '../db/schema';
 import { setSetting } from '../db/settings';
-import type { HomeState } from '../model/goals';
+import type { GoalSummary, HomeState } from '../model/goals';
 import { nextAction, progress, type StepNode } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
 import { formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
+import { GoalPicker } from './GoalPicker';
 import { HalfMark } from './HalfMark';
 import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
@@ -17,12 +18,25 @@ import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
  * 홈: 지금 하는 일 하나의 다음 단계 하나만 크게 [결정 2026-11-23].
  * 홈에 보이는 일은 다 끝내거나 다른 일을 고를 때까지 바뀌지 않고, 다 끝내면 축하 페이지에서 다음 일을 고른다.
  */
-export function Home({ state, activeCount, completedCount }: { state: HomeState; activeCount: number; completedCount: number }) {
+export function Home({
+  state,
+  active,
+  summaries,
+  completedCount,
+}: {
+  state: HomeState;
+  active: Goal[];
+  summaries: ReadonlyMap<string, GoalSummary>;
+  completedCount: number;
+}) {
   const stale = useStaleWork();
   // 시작해 두고 오래 지난 기록이 있으면 먼저 어떻게 됐는지 묻는다 [결정 2026-12-14]
   if (stale) return <StalePrompt key={stale.session.id} work={stale} />;
-  if (state.kind === 'finished') return <Finished goal={state.goal} next={state.next} />;
-  if (state.kind === 'focus') return <Focus goal={state.goal} others={activeCount - 1} />;
+  if (state.kind === 'finished') return <Finished goal={state.goal} next={state.next} summaries={summaries} />;
+  if (state.kind === 'focus') {
+    // key: 다른 일로 바꾸면 펼친 목록을 접고 새로 시작한다
+    return <Focus key={state.goal.id} goal={state.goal} others={active.filter((g) => g.id !== state.goal.id)} summaries={summaries} />;
+  }
   return (
     <section className="home">
       <div className="home-empty">
@@ -37,10 +51,11 @@ export function Home({ state, activeCount, completedCount }: { state: HomeState;
   );
 }
 
-function Focus({ goal, others }: { goal: Goal; others: number }) {
+function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   const tree = useGoalTree(goal.id);
   const { run, notify } = useActions();
   const open = useOpenSession();
+  const [switching, setSwitching] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const [phase, setPhase] = useState<AiPhase | null>(null);
   if (!tree) return <p className="loading">불러오는 중…</p>;
@@ -134,9 +149,22 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
       </div>
       <div className="home-actions">
         <a className="secondary" href="#/new">
-          <span aria-hidden="true">＋</span> 새로 만들기
+          <span aria-hidden="true">＋</span> 새 목표
         </a>
-        {others > 0 && <a href="#/goals">다른 일로 바꾸기 (진행 중인 일 {others}개)</a>}
+        {/* 평소에는 접어 두어 홈은 단계 하나에 집중한다 */}
+        {others.length > 0 && (
+          <button
+            type="button"
+            className="link-btn home-switch"
+            aria-expanded={switching}
+            aria-controls={switching ? 'home-picker' : undefined}
+            onClick={() => setSwitching((v) => !v)}
+            disabled={splitting}
+          >
+            {switching ? '바꾸지 않기' : `다른 일로 바꾸기 (${others.length}개)`}
+          </button>
+        )}
+        {switching && others.length > 0 && <GoalPicker id="home-picker" goals={others} summaries={summaries} />}
       </div>
     </section>
   );
@@ -195,7 +223,7 @@ function totals(nodes: readonly StepNode[]): { count: number; minutes: number } 
 }
 
 /** 홈에 보이던 일을 다 끝냈을 때: 다음 일로 저절로 넘어가지 않고 여기서 고른다 */
-function Finished({ goal, next }: { goal: Goal; next: Goal[] }) {
+function Finished({ goal, next, summaries }: { goal: Goal; next: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   const tree = useGoalTree(goal.id);
   const sessions = useGoalSessions(goal.id);
   const [choosing, setChoosing] = useState(false);
@@ -238,17 +266,7 @@ function Finished({ goal, next }: { goal: Goal; next: Goal[] }) {
             새 목표 만들기
           </a>
         </div>
-        {choosing && (
-          <ul className="finished-next" aria-label="진행 중인 일">
-            {next.map((g) => (
-              <li key={g.id}>
-                <button type="button" className="finished-next-item" onClick={() => void setSetting('pinnedGoalId', g.id)}>
-                  {g.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {choosing && <GoalPicker id="next-picker" goals={next} summaries={summaries} />}
         <a className="finished-link" href={`#/goal/${encodeURIComponent(goal.id)}`}>
           끝낸 일 다시 보기
         </a>

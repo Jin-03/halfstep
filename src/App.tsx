@@ -239,7 +239,7 @@ function HomePage({
     if (autoPinId) void setSetting('pinnedGoalId', autoPinId);
   }, [autoPinId]);
   if (!state) return null;
-  return <Home state={state} activeCount={active.length} completedCount={completed.length} />;
+  return <Home state={state} active={active} summaries={summaries} completedCount={completed.length} />;
 }
 
 /** 삭제된 목표의 주소로 들어왔을 때 */

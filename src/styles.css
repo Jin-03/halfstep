@@ -472,8 +472,8 @@ span.step-title { overflow-wrap: anywhere; }
 .focus-started { color: var(--ink); }
 .link-btn { border: 0; background: none; padding: 4px; color: inherit; text-decoration: underline; font-size: inherit; }
 .focus-split { min-height: 44px; padding: 4px 8px; color: var(--muted); font-size: 15px; }
-.home-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.home-actions > a:not(.secondary) { color: var(--muted); }
+.home-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.home-switch { min-height: 44px; padding: 4px 8px; color: var(--muted); }
 a.secondary { color: var(--ink); }
 @keyframes step-in {
   from { opacity: 0; transform: translateY(8px); }
@@ -609,17 +609,23 @@ a.primary, a.secondary { display: inline-flex; align-items: center; justify-cont
 .finished-reward-text { font-size: 17px; font-weight: 700; }
 .finished-claimed { font-size: 13px; font-weight: 700; color: var(--done); }
 .finished-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
-.finished-next { list-style: none; margin: 4px 0 0; padding: 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
-.finished-next-item {
+/* 홈에 올릴 일 고르기 */
+.goal-picker { list-style: none; margin: 4px 0 0; padding: 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
+.goal-picker button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
   width: 100%;
-  min-height: 48px;
+  min-height: 56px;
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
   background: var(--surface);
   text-align: left;
+  overflow-wrap: anywhere;
 }
-.finished-next-item:hover { border-color: var(--done); }
+.goal-picker button:hover { border-color: var(--done); }
 .finished-link { margin-top: 6px; font-size: 14px; color: var(--muted); }
 .goal-pinned { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--muted); }
 

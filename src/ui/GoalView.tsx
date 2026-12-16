@@ -135,7 +135,18 @@ export function GoalView({ goal }: { goal: Goal }) {
               ) : null}
               <WorkButtons
                 started={!!started}
-                onStart={() => void run('시작', goal.id, () => startSession(goal.id, next.node.id), { skipUndo: true })}
+                onStart={() =>
+                  void run(
+                    '시작',
+                    goal.id,
+                    async () => {
+                      await startSession(goal.id, next.node.id);
+                      // 시작한 일이 지금 하는 일이므로 홈에도 올린다 [결정 2026-12-16]
+                      await setSetting('pinnedGoalId', goal.id);
+                    },
+                    { skipUndo: true },
+                  )
+                }
                 onPause={() => started && void run('여기까지', goal.id, () => pauseSession(started.id), { skipUndo: true })}
                 onDone={() => void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)), { detail: next.node.title })}
               />
@@ -180,7 +191,7 @@ export function GoalView({ goal }: { goal: Goal }) {
               className="text-btn"
               onClick={() => {
                 void setSetting('pinnedGoalId', goal.id);
-                notify('홈에 이 일을 띄웠어요.');
+                notify('이제 홈에서 이 일을 해요.');
               }}
             >
               홈에서 이 일 하기

@@ -11,8 +11,8 @@ export type StepSource =
 /** 단계를 만든 AI 엔진 */
 export type AiEngineId =
   | 'chrome' // 웹: Chrome 내장 AI
-  | 'webllm' // 웹: WebLLM (선택해서 받기)
-  | 'litert' // 웹: LiteRT-LM (선택해서 받기, 휴대폰용)
+  | 'webllm' // 예전 웹: WebLLM (2026-12-16에 뺌. 그때 만든 단계와 백업을 읽으려고 남겨 둔다)
+  | 'litert' // 웹: LiteRT-LM (선택해서 받기)
   | 'gemini-nano' // 앱: Android 시스템의 Gemini Nano
   | 'native'; // 앱: 기기 내 AI (MediaPipe)
 
@@ -116,8 +116,6 @@ export type SettingKey =
   | 'persistGranted'
   | 'pinnedGoalId'
   | 'celebration'
-  | 'webllmModel'
-  | 'webllmDiag'
   | 'litertModel';
 
 export interface Setting {

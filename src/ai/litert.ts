@@ -1,8 +1,8 @@
 /**
  * LiteRT-LM (Google의 기기 안 AI 실행 도구, WebGPU). 사용자가 AI 설정에서 받을 때만 쓰는 선택 엔진이다.
- * [결정 2026-12-14, 휴대폰 AI] 휴대폰에서는 이 엔진으로 Gemma 4 E2B를 쓴다.
+ * [결정 2026-12-14, 휴대폰 AI] Gemma 4 E2B를 쓴다. 2026-12-16에 WebLLM을 빼서 PC에서도 받아 쓰는 AI는 이것 하나다.
  * - 휴대폰(S23 Ultra)의 GPU 버퍼 한도(128MB) 때문에 WebLLM의 Gemma는 돌지 않았지만,
- *   LiteRT-LM의 웹용 파일(-gpu.litertlm)은 같은 한도에서 돌았다 (시험 페이지 public/litert-test.html).
+ *   LiteRT-LM의 웹용 파일(-gpu.litertlm)은 같은 한도에서 돌았다 (2026-12-14 시험).
  * - 모델 파일(약 2.2GB)은 브라우저 전용 저장소(OPFS)에 받는다. 끊기면 받은 데까지 남기고 이어 받는다.
  * - 라이브러리 코드는 받기·나누기를 할 때만 불러온다(import()). Wasm 파일은 jsDelivr에서 같은 버전으로 받는다.
  * - 지시문·예시·답 해석은 다른 엔진과 같은 prompt.ts를 쓴다.
@@ -12,7 +12,7 @@ import { HalfStepError } from '../db/ops';
 import { getSetting, setSetting } from '../db/settings';
 import { buildUserPrompt, exampleTurns, parseAnswer, SYSTEM_PROMPT } from './prompt';
 import { EngineUnavailableError, type Availability, type DecomposeRequest, type Engine } from './types';
-import { webgpuStatus } from './webllm';
+import { webgpuStatus } from './webgpu';
 
 type LiteRt = typeof import('@litert-lm/core');
 type LoadedEngine = import('@litert-lm/core').Engine;

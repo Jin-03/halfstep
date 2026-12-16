@@ -39,4 +39,4 @@ Cloudflare 대시보드 → Workers & Pages → Pages에서 GitHub 저장소를 
 
 ## AI
 - PC의 Chrome: "AI 설정"에서 Chrome 내장 AI 상태를 확인하고, 필요하면 "모델 받기"를 누르세요. 쓸 수 있는지는 Chrome 버전과 PC 사양에 따라 달라요.
-- 휴대폰 웹 버전: 기본 규칙으로 동작해요. Android 앱에서 기기 내 AI를 쓸 수 있게 될 예정이에요.
+- 휴대폰과 PC: "AI 설정"에서 LiteRT-LM 모델(Gemma 4 E2B, 약 2.2GB)을 받으면 인터넷 없이 기기 안에서 AI로 나눠요. 받지 않으면 기본 규칙으로 동작해요.

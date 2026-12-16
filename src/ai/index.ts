@@ -1,6 +1,6 @@
 /**
  * 분해 엔진 선택과 실행.
- * - 웹(PWA): Chrome 내장 AI → LiteRT-LM·WebLLM(받아 둔 경우만) → 기본 규칙
+ * - 웹(PWA): Chrome 내장 AI → LiteRT-LM(받아 둔 경우만) → 기본 규칙
  * - 앱(6단계): Gemini Nano → 기기 내 모델 → 기본 규칙  (ENGINES 앞에 추가)
  * AI가 실패하거나, 너무 오래 걸리거나, 읽을 수 없는 답을 내면 기본 규칙으로 넘어가고 그 이유를 알려 준다.
  */
@@ -10,14 +10,13 @@ import { getSetting } from '../db/settings';
 import { describeAnalysis } from './analyze';
 import { chromeEngine } from './chrome';
 import { litertEngine } from './litert';
-import { webllmEngine } from './webllm';
 import { makeContext } from './context';
 import { refine } from './refine';
 import { rulesEngine, rulesPlan } from './rules';
 import { EngineUnavailableError, originOf, type DecomposeRequest, type Engine } from './types';
 import { josa } from '../ui/format';
 
-export const ENGINES: readonly Engine[] = [chromeEngine, litertEngine, webllmEngine, rulesEngine];
+export const ENGINES: readonly Engine[] = [chromeEngine, litertEngine, rulesEngine];
 
 export const AI_TIMEOUT_MS = 60_000;
 
@@ -50,7 +49,7 @@ export async function pickEngine(engines: readonly Engine[] = ENGINES): Promise<
 
 /**
  * AI가 지금 무엇을 하는지 (화면의 기다림 안내용). 기본 규칙만 쓸 때는 알리지 않는다(바로 끝나므로).
- * - preparing: 모델을 메모리에 올리는 중 (WebLLM. 시간 제한 밖)
+ * - preparing: 모델을 메모리에 올리는 중 (LiteRT-LM. 시간 제한 밖)
  * - thinking: 답을 기다리는 중 (AI_TIMEOUT_MS 안에 끝나거나 기본 규칙으로 넘어감)
  */
 export interface AiPhase {
@@ -138,7 +137,7 @@ async function decomposeOnce(
   try {
     // 엔진을 고르는 사이에 이미 멈췄을 수 있다.
     if (signal?.aborted) throw new DOMException('멈췄어요', 'AbortError');
-    // 모델을 메모리에 올리는 시간(WebLLM은 몇 초)은 답을 기다리는 시간 제한에 넣지 않는다
+    // 모델을 메모리에 올리는 시간(휴대폰 LiteRT-LM은 10초쯤)은 답을 기다리는 시간 제한에 넣지 않는다
     if (engine.warmup) {
       opts.onPhase?.({ stage: 'preparing', engineLabel: engine.label });
       await engine.warmup(ctrl.signal);

@@ -1,14 +1,15 @@
 /**
  * 개발용 모델 비교 페이지. 실제 앱과 같은 지시문·답 해석·결과 검사(refine)를 쓴다.
  * 결과는 window.__cmp 에도 남긴다.
+ * 2026-12-16에 WebLLM을 빼서 LiteRT-LM·Chrome 내장 AI·기본 규칙만 돌린다 (예전 WebLLM 비교 코드는 git 기록 f2e61a9).
  */
 import type { StepDraft } from '../src/db/ops';
 import { chromeEngine } from '../src/ai/chrome';
 import { decompose } from '../src/ai';
+import { askLitert, litertEngine } from '../src/ai/litert';
 import { rulesEngine } from '../src/ai/rules';
 import type { DecomposeRequest, Engine } from '../src/ai/types';
-import { askModel, deleteModel, deviceReport, isModelCached, loadModel, webgpuStatus } from '../src/ai/webllm';
-import { prebuiltAppConfig } from '@mlc-ai/web-llm';
+import { deviceReport, webgpuStatus } from '../src/ai/webgpu';
 
 const GOALS = [
   '다음 주까지 부모님 생신 선물 사기',
@@ -55,36 +56,6 @@ function labelOf(req: DecomposeRequest): string {
   return req.goal + note;
 }
 
-/**
- * 2026-12-14 4차: 휴대폰(갤럭시 S23 Ultra)은 maxStorageBufferBindingSize가 128MB라 Gemma 4 E2B(192MB 필요)가 돌지 않았다.
- * 128MB 안에 드는 모델 중 휴대폰용을 고른다. Gemma 4 E2B는 PC 기준으로 함께 돌린다.
- */
-const CANDIDATES = [
-  { id: 'gemma-4-E2B-it-q4f16_1-MLC', checked: true },
-  { id: 'gemma-2-2b-it-q4f16_1-MLC', checked: true },
-  { id: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', checked: true },
-  { id: 'Qwen3.5-4B-q4f16_1-MLC', checked: true },
-  { id: 'Qwen3-4B-q4f16_1-MLC', checked: false },
-  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', checked: false },
-  { id: 'gemma3-1b-it-q4f16_1-MLC', checked: false },
-  { id: 'Qwen3.5-2B-q4f16_1-MLC', checked: false },
-];
-
-/** 휴대폰에서 흔한 WebGPU 한도 */
-const PHONE_BINDING_LIMIT = 128 * 1024 * 1024;
-
-/** 모델이 필요로 하는 것 (WebLLM 설정). 버퍼 요구가 없으면 128MB 기본값 안에 든다 */
-function needsOf(id: string) {
-  const rec = prebuiltAppConfig.model_list.find((m) => m.model_id === id);
-  const buffer = rec?.buffer_size_required_bytes;
-  return {
-    vramMB: rec ? Math.round(rec.vram_required_MB ?? 0) : undefined,
-    bufferMB: buffer ? Math.round(buffer / 1048576) : undefined,
-    phoneOk: !buffer || buffer <= PHONE_BINDING_LIMIT,
-    known: !!rec,
-  };
-}
-
 interface GoalResult {
   goal: string;
   ms: number;
@@ -96,11 +67,6 @@ interface GoalResult {
 }
 interface RunResult {
   id: string;
-  /** 휴대폰 한도(128MB) 안에 드는지, GPU 메모리 */
-  phoneOk?: boolean;
-  vramMB?: number;
-  /** 다 돌린 뒤 받은 파일을 지웠는지 */
-  deletedAfter?: boolean;
   cachedBefore?: boolean;
   loadMs?: number;
   storageDeltaMB?: number;
@@ -160,34 +126,47 @@ async function runChrome(): Promise<RunResult> {
   return runVia(run, chromeEngine);
 }
 
-async function runModel(id: string): Promise<RunResult> {
-  const need = needsOf(id);
-  const run: RunResult = { id, goals: [], phoneOk: need.phoneOk, vramMB: need.vramMB };
+/** LiteRT-LM (앱의 엔진 그대로). 받아 두지 않았으면 먼저 받는다 */
+async function runLitert(label = 'LiteRT-LM Gemma 4 E2B'): Promise<RunResult> {
+  const run: RunResult = { id: label, goals: [] };
   try {
-    run.cachedBefore = await isModelCached(id);
+    run.cachedBefore = (await litertEngine.available()).status === 'ready';
     const before = await storageMB();
-    const t0 = performance.now();
-    const model = await loadModel(id, (p, text) => status(`${id}: ${Math.round(p * 100)}% ${text}`));
-    run.loadMs = Math.round(performance.now() - t0);
+    if (!run.cachedBefore) await litertEngine.download!((p) => status(`${label}: 받는 중 ${Math.round(p * 100)}%`));
     run.storageDeltaMB = Math.round((await storageMB()) - before);
-    const engine: Engine = {
-      id: 'webllm',
-      label: id,
-      description: '',
-      available: async () => ({ status: 'ready' }),
-      decompose: async (req) => (await askModel(model, req)).drafts,
-    };
-    await runVia(run, engine);
-    await model.unload();
+    const t0 = performance.now();
+    await litertEngine.warmup!();
+    run.loadMs = Math.round(performance.now() - t0);
+    await runVia(run, litertEngine);
   } catch (err) {
     run.error = String(err);
   }
-  // 디스크를 아끼려고, 이번에 처음 받은 모델은 다 돌린 뒤 지운다 (앱에서 쓰는 Gemma 4 E2B는 남긴다)
-  const cleanup = ($('cleanup') as HTMLInputElement | null)?.checked;
-  if (cleanup && run.cachedBefore === false && !id.startsWith('gemma-4-E2B')) {
-    await deleteModel(id).then(() => (run.deletedAfter = true)).catch(() => {});
-  }
   return run;
+}
+
+/**
+ * LiteRT-LM을 저장하지 않고 주소에서 바로 올려 돌린다. 앱과 같은 설정(maxNumTokens 2048)과 askLitert()를 쓴다.
+ * 파일 하나를 2,000MB까지만 저장할 수 있는 브라우저(예: Claude 앱의 브라우저 패널)에서 쓴다.
+ */
+async function runLitertFrom(url: string, rounds: number): Promise<void> {
+  const { Engine: LiteRtEngine, loadLiteRtLm } = await import('@litert-lm/core');
+  await loadLiteRtLm('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/wasm/');
+  status('LiteRT-LM: 불러오는 중');
+  const t0 = performance.now();
+  const loaded = await LiteRtEngine.create({ model: url, mainExecutorSettings: { maxNumTokens: 2048 } });
+  const loadMs = Math.round(performance.now() - t0);
+  const engine: Engine = {
+    id: 'litert',
+    label: 'LiteRT-LM',
+    description: '',
+    available: async () => ({ status: 'ready' }),
+    decompose: async (req, signal) => (await askLitert(loaded, req, signal)).drafts,
+  };
+  for (let i = 1; i <= rounds; i++) {
+    results.runs.push(await runVia({ id: `LiteRT-LM Gemma 4 E2B #${i}`, goals: [], ...(i === 1 ? { loadMs } : {}) }, engine));
+    render();
+  }
+  await loaded.delete();
 }
 
 function draftsHtml(list: StepDraft[]): string {
@@ -204,7 +183,7 @@ function render() {
     .map((r) => {
       const ok = r.goals.filter((g) => g.ok).length;
       const avg = r.goals.length ? Math.round(r.goals.reduce((s, g) => s + g.ms, 0) / r.goals.length / 100) / 10 : 0;
-      return `<th>${r.id}${r.phoneOk === undefined ? '' : r.phoneOk ? ' 📱' : ' 💻'}<div class="meta">읽힌 답 ${ok}/${r.goals.length} · 평균 ${avg}초${r.loadMs !== undefined ? ` · 불러오기 ${Math.round(r.loadMs / 1000)}초` : ''}${r.storageDeltaMB ? ` · +${r.storageDeltaMB}MB` : ''}</div>${r.error ? `<div class="fail">${r.error}</div>` : ''}</th>`;
+      return `<th>${r.id}<div class="meta">읽힌 답 ${ok}/${r.goals.length} · 평균 ${avg}초${r.loadMs !== undefined ? ` · 불러오기 ${Math.round(r.loadMs / 1000)}초` : ''}${r.storageDeltaMB ? ` · +${r.storageDeltaMB}MB` : ''}</div>${r.error ? `<div class="fail">${r.error}</div>` : ''}</th>`;
     })
     .join('')}</tr>`;
   const rows = CASES.map(labelOf).map((goal) => {
@@ -245,36 +224,25 @@ async function baselines() {
   render();
 }
 
-/** 개발 도구에서 부르기 쉽게 */
-async function runModels(ids: string[]) {
-  for (const id of ids) {
-    results.runs = results.runs.filter((r) => r.id !== id);
-    const r: RunResult = await runModel(id);
-    results.runs.push(r);
-    render();
-  }
-}
-Object.assign(window, { cmpRunModels: (ids: string[]) => guarded(() => runModels(ids)), cmpBaselines: () => guarded(baselines) });
+/** 같은 모델을 여러 번 돌려 답이 얼마나 달라지는지도 본다. 이름에 회차를 붙인다 */
+const repeat = (n: number, one: (round: number) => Promise<RunResult>) =>
+  guarded(async () => {
+    for (let i = 1; i <= n; i++) {
+      results.runs.push(await one(i));
+      render();
+    }
+  });
+Object.assign(window, {
+  cmpLitert: (n = 1) => repeat(n, (i) => runLitert(`LiteRT-LM Gemma 4 E2B #${i}`)),
+  cmpLitertFrom: (url: string, n = 1) => guarded(() => runLitertFrom(url, n)),
+  cmpBaselines: () => guarded(baselines),
+});
 
 async function init() {
   const gpu = await webgpuStatus();
   results.env = { ua: navigator.userAgent, gpu, device: await deviceReport(), date: new Date().toISOString() };
   $('env').textContent = `WebGPU: ${gpu.ok ? `있음 (shader-f16 ${gpu.f16 ? '지원' : '미지원'})` : gpu.reason}`;
-  for (const c of CANDIDATES) {
-    const label = document.createElement('label');
-    const n = needsOf(c.id);
-    const note = !n.known
-      ? '<span class="fail">WebLLM 목록에 없음</span>'
-      : `<span class="meta">${n.phoneOk ? '📱 휴대폰 한도 안' : `💻 버퍼 ${n.bufferMB}MB 필요 (휴대폰 안 됨)`} · GPU 메모리 ${n.vramMB}MB</span>`;
-    label.innerHTML = `<input type="checkbox" value="${c.id}" ${c.checked ? 'checked' : ''}/> ${c.id} ${note}`;
-    $('models').append(label, document.createElement('br'));
-  }
-  $('run').onclick = () =>
-    guarded(async () => {
-      await baselines();
-      const ids = [...document.querySelectorAll<HTMLInputElement>('#models input:checked')].map((i) => i.value);
-      await runModels(ids);
-    });
+  $('litert').onclick = () => guarded(async () => void results.runs.push(await runLitert()));
   $('base').onclick = () => guarded(baselines);
   $('save').onclick = () => {
     const a = document.createElement('a');

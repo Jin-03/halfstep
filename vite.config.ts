@@ -37,15 +37,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         // 화면 전환은 # 뒤로만 하므로 base 주소 하나만 열리면 된다 (base/ → base/index.html)
-        // WebLLM 코드(각 약 6MB)는 모델을 받는 사람만 쓰므로 미리 받지 않는다.
-        globIgnores: ['**/webllm-*.js', '**/webllm.worker-*.js', '**/litert-*.js'],
+        // LiteRT-LM 코드는 모델을 받는 사람만 쓰므로 미리 받지 않는다.
+        globIgnores: ['**/litert-*.js'],
         // 한 번 쓴 뒤에는 오프라인에서도 쓰도록 그때 저장해 둔다 (파일 이름에 해시가 있어 바뀌면 새로 받는다)
         runtimeCaching: [
-          {
-            urlPattern: ({ url }) => /\/assets\/webllm(\.worker)?-[^/]+\.js$/.test(url.pathname),
-            handler: 'CacheFirst',
-            options: { cacheName: 'webllm-code', expiration: { maxEntries: 4 } },
-          },
           // LiteRT-LM 코드와 Wasm(jsDelivr, 버전 고정 주소)도 쓸 때 저장해 둔다
           {
             urlPattern: ({ url }) => /\/assets\/litert-[^/]+\.js$/.test(url.pathname),
@@ -64,13 +59,11 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // WebLLM 라이브러리 조각에 고정된 이름을 붙여 서비스 워커가 알아볼 수 있게 한다
+        // LiteRT-LM 라이브러리 조각에 고정된 이름을 붙여 서비스 워커가 알아볼 수 있게 한다
         chunkFileNames: (chunk) =>
-          chunk.moduleIds.some((id) => id.includes('@mlc-ai/web-llm'))
-            ? 'assets/webllm-[hash].js'
-            : chunk.moduleIds.some((id) => /@litert-lm|@litertjs/.test(id))
-              ? 'assets/litert-[hash].js'
-              : 'assets/[name]-[hash].js',
+          chunk.moduleIds.some((id) => /@litert-lm|@litertjs/.test(id))
+            ? 'assets/litert-[hash].js'
+            : 'assets/[name]-[hash].js',
       },
     },
   },

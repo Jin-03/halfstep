@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ENGINES } from '../ai';
-import { deviceReport } from '../ai/webllm';
+import { deviceReport } from '../ai/webgpu';
 import type { Availability, Engine } from '../ai/types';
-import type { WebllmDiag } from '../db/settings';
 import { setSetting, useSetting } from '../db/settings';
 import { useActions } from './actions';
+import { ConfirmDialog } from './ConfirmDialog';
 import { josa } from './format';
 
 const STATUS_TEXT: Record<Availability['status'], string> = {
@@ -16,13 +16,14 @@ const STATUS_TEXT: Record<Availability['status'], string> = {
 
 export function AiSettings() {
   const pref = useSetting('enginePref');
-  const diag = useSetting('webllmDiag');
-  const [deviceOnly, setDeviceOnly] = useState<string | null>(null);
+  const [device, setDevice] = useState<string | null>(null);
   const { run } = useActions();
   const [status, setStatus] = useState<Record<string, Availability>>({});
   /** 쓸 수 없는 상태여도 받은 파일이 남아 있는 엔진 (지우기 버튼) */
   const [stored, setStored] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState<{ id: string; ratio: number } | null>(null);
+  /** 지우기를 눌러 확인을 기다리는 엔진 */
+  const [removing, setRemoving] = useState<Engine | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   const refresh = useCallback(async () => {
@@ -124,12 +125,12 @@ export function AiSettings() {
                   </button>
                 )}
                 {!downloading && a?.status === 'ready' && e.remove && (
-                  <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); void remove(e); }}>
+                  <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); setRemoving(e); }}>
                     모델 지우기 (저장 공간 비우기)
                   </button>
                 )}
                 {!downloading && a?.status !== 'ready' && e.remove && stored[e.id] && (
-                  <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); void remove(e); }}>
+                  <button type="button" className="text-btn small" onClick={(ev) => { ev.preventDefault(); setRemoving(e); }}>
                     받은 파일 지우기 (저장 공간 비우기)
                   </button>
                 )}
@@ -139,41 +140,38 @@ export function AiSettings() {
         })}
       </fieldset>
 
+      {removing && (
+        <ConfirmDialog
+          title="정말 지울까요?"
+          message={`${removing.label}의 모델 파일을 이 기기에서 지워요. 다시 쓰려면 처음부터 새로 받아야 해요. 목표와 기록은 지워지지 않아요.`}
+          confirmLabel="지우기"
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            setRemoving(null);
+            void remove(removing);
+          }}
+        />
+      )}
+
       <details className="diag">
-        <summary>WebLLM 진단 정보</summary>
-        {diag ? (
+        <summary>이 기기의 GPU 정보</summary>
+        {device ? (
           <>
-            <p className="hint small">
-              {new Date(diag.at).toLocaleString('ko-KR')} ·{' '}
-              {diag.status === 'ok'
-                ? '실행 성공'
-                : diag.status === 'failed'
-                  ? '실행 실패'
-                  : progress
-                    ? '불러오는 중'
-                    : '불러오는 도중 페이지가 다시 시작됨 (브라우저가 탭을 끝냈을 수 있어요)'}
-            </p>
-            <pre className="diag-text">{diagText(diag)}</pre>
-            <button type="button" className="text-btn small" onClick={() => void navigator.clipboard?.writeText(diagText(diag))}>
+            <pre className="diag-text">{device}</pre>
+            <button type="button" className="text-btn small" onClick={() => void navigator.clipboard?.writeText(device)}>
               복사
             </button>
           </>
-        ) : deviceOnly ? (
-          <pre className="diag-text">{deviceOnly}</pre>
         ) : (
-          <button type="button" className="text-btn small" onClick={() => void deviceReport().then(setDeviceOnly)}>
-            이 기기의 GPU 정보 보기
+          <button type="button" className="text-btn small" onClick={() => void deviceReport().then(setDevice)}>
+            보기
           </button>
         )}
       </details>
 
       <p className="hint small">
-        모델은 받을 때만 인터넷을 써요. 목표와 단계 내용은 기기 밖으로 나가지 않아요. 휴대폰에서는 LiteRT-LM을 받아 쓸 수 있어요.
+        모델은 받을 때만 인터넷을 써요. 목표와 단계 내용은 기기 밖으로 나가지 않아요. LiteRT-LM은 휴대폰과 PC에서 모두 받아 쓸 수 있어요.
       </p>
     </article>
   );
-}
-
-function diagText(d: WebllmDiag): string {
-  return [`결과: ${d.status}`, `마지막 진행: ${d.progress || '-'}`, d.error ? `오류: ${d.error}` : '', d.device].filter(Boolean).join('\n');
 }

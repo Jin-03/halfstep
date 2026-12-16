@@ -7,7 +7,6 @@
     <style>
       body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; color: #1d2421; background: #f6f8f7; }
       h1 { font-size: 18px; }
-      fieldset { border: 1px solid #c9d2cd; border-radius: 8px; margin: 8px 0; }
       button { font: inherit; padding: 6px 12px; margin-right: 6px; }
       #status { white-space: pre-wrap; background: #fff; border: 1px solid #c9d2cd; padding: 8px; border-radius: 8px; min-height: 2em; }
       table { border-collapse: collapse; margin-top: 12px; background: #fff; }
@@ -20,9 +19,7 @@
   <body>
     <h1>반걸음 모델 비교 (개발용, 배포에 들어가지 않음)</h1>
     <div id="env" class="meta"></div>
-    <fieldset id="models"><legend>후보 모델</legend></fieldset>
-    <label><input type="checkbox" id="cleanup" checked /> 이번에 처음 받은 모델은 다 돌린 뒤 지우기 (Gemma 4 E2B는 남김)</label><br />
-    <button id="run">선택한 모델로 모든 목표 나누기</button>
+    <button id="litert">LiteRT-LM (Gemma 4 E2B, 약 2.2GB)</button>
     <button id="base">기준선만 (규칙 · Chrome 내장 AI)</button>
     <button id="save">결과 JSON 저장</button>
     <p id="status">준비</p>

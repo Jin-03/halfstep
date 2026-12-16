@@ -11,6 +11,8 @@ export interface Toast {
   kind: 'info' | 'error';
   /** 이 알림에 실행 취소 버튼을 보여 줄지 */
   canUndo?: boolean;
+  /** 되돌리기 목록에 없는 작업의 실행 취소 (보상 받기). 있으면 실행 취소 버튼이 이것을 부른다 */
+  onUndo?: () => void;
   /** 이 알림에 다시 실행 버튼을 보여 줄지 (되돌린 직후) */
   canRedo?: boolean;
 }
@@ -29,7 +31,7 @@ interface Actions {
   undo(): Promise<void>;
   redo(): Promise<void>;
   /** 알림만 띄운다 */
-  notify(text: string, kind?: Toast['kind']): void;
+  notify(text: string, kind?: Toast['kind'], onUndo?: () => void): void;
   toast: Toast | null;
   dismiss(): void;
   undoLabel: string | null;
@@ -135,7 +137,10 @@ export function ActionsProvider({
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
-  const notify = useCallback((text: string, kind: Toast['kind'] = 'info') => show({ text, kind }), [show]);
+  const notify = useCallback(
+    (text: string, kind: Toast['kind'] = 'info', onUndo?: () => void) => show({ text, kind, ...(onUndo ? { canUndo: true, onUndo } : {}) }),
+    [show],
+  );
 
   return (
     <Ctx.Provider value={{ run, undo, redo, notify, toast, dismiss, undoLabel, redoLabel }}>{children}</Ctx.Provider>

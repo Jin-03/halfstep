@@ -169,7 +169,7 @@ function restore(snap: Snapshot): Promise<void> {
     const current = await db.goals.get(snap.goalId);
     await db.steps.where('goalId').equals(snap.goalId).delete();
     if (snap.goal) {
-      // 축하·보상 기록은 되돌리지 않는다: 되돌린 뒤 다시 끝내도 축하 창이 또 뜨지 않게
+      // 축하·보상 기록은 되돌리지 않는다: 이미 받은 보상을 다시 받게 되지 않게
       const { celebratedAt, rewardClaimedAt } = current ?? snap.goal;
       const { celebratedAt: _c, rewardClaimedAt: _r, ...rest } = snap.goal;
       await db.goals.put({

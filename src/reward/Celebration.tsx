@@ -276,7 +276,7 @@ export function Celebration({ onDismissGoal }: Props) {
               <div className="hs-cel-reward">
                 <span className="hs-cel-reward-label">나에게 약속한 보상</span>
                 <strong className="hs-cel-reward-text">{goal.reward}</strong>
-                <span className="hs-cel-reward-label">‘보상’에 넣어 뒀어요</span>
+                <span className="hs-cel-reward-label">{goal.rewardClaimed ? '이미 받은 보상이에요' : '‘보상’에 넣어 뒀어요'}</span>
               </div>
             )}
 

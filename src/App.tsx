@@ -138,7 +138,8 @@ function Shell() {
                 type="button"
                 onClick={() => {
                   dismiss();
-                  void undo();
+                  if (toast.onUndo) toast.onUndo();
+                  else void undo();
                 }}
               >
                 실행 취소

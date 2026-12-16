@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { applyImport, exportBackup, parseBackup } from '../src/db/backup';
-import { claimReward, createGoal, markCelebrated, setClock, setDone, toggleDone, updateGoal } from '../src/db/ops';
+import { claimReward, createGoal, markCelebrated, setClock, setDone, toggleDone, unclaimReward, updateGoal } from '../src/db/ops';
 import { db, type StepRow } from '../src/db/schema';
 import { undoStack } from '../src/model/undo';
 import { CELEBRATE_EVENT, celebrateChange, detectCompletion, type CelebrationDetail, type TreeNode } from '../src/reward/celebrate';
@@ -69,9 +69,9 @@ describe('celebrateChange', () => {
     expect(events[0]).toMatchObject({ minutes: 30, actualMinutes: 12 });
   });
 
-  it('이미 축하를 본 목표는 토스트(branch)로 낮춘다', () => {
-    expect(celebrateChange({ id: 'g', title: '목표', celebratedAt: 5 }, before, after)).toBe('branch');
-    expect(events[0]).toMatchObject({ level: 'branch', stepTitle: '목표' });
+  it('다시 끝낸 목표도 축하하고, 보상을 이미 받았으면 알린다', () => {
+    expect(celebrateChange({ id: 'g', title: '목표', reward: '빵', rewardClaimedAt: 5 }, before, after)).toBe('goal');
+    expect(events[0]).toMatchObject({ level: 'goal', reward: '빵', rewardClaimed: true });
   });
 });
 
@@ -123,20 +123,35 @@ describe('저장소와 연결', () => {
     expect((await db.goals.get(id))!.celebratedAt).toBe(g.celebratedAt);
   });
 
-  it('실행 취소로 완료를 되돌려도 축하 기록은 남아, 다시 끝내면 토스트만 뜬다', async () => {
+  it('보상 받기를 취소하면 받지 않은 상태로 돌아가고, 다시 받을 수 있다', async () => {
+    const { id } = await sample();
+    await claimReward(id);
+    await unclaimReward(id);
+    const g = (await db.goals.get(id))!;
+    expect(g.rewardClaimedAt).toBeUndefined();
+    expect(g.reward).toBe('좋아하는 빵 사 먹기');
+    await claimReward(id);
+    expect((await db.goals.get(id))!.rewardClaimedAt).toBeDefined();
+  });
+
+  it('실행 취소는 축하하지 않고 축하 기록도 남기며, 다시 끝내면 또 축하한다', async () => {
     const { id, step } = await sample();
     await setDone(step('준비'), true);
     await undoStack.record('완료', id, () => withCelebration(id, () => setDone(step('뛰기'), true)));
     expect(events.at(-1)?.level).toBe('goal');
     await markCelebrated(id);
+    const seen = events.length;
 
     await undoStack.undo();
     const g = (await db.goals.get(id))!;
     expect(g.celebratedAt).toBeDefined();
     expect(g.reward).toBe('좋아하는 빵 사 먹기');
 
+    expect(events).toHaveLength(seen);
+
     await withCelebration(id, () => setDone(step('뛰기'), true));
-    expect(events.at(-1)?.level).toBe('branch');
+    expect(events).toHaveLength(seen + 1);
+    expect(events.at(-1)?.level).toBe('goal');
   });
 
   it('백업 v2는 보상과 축하 기록을 그대로 옮긴다', async () => {

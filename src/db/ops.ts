@@ -149,6 +149,14 @@ export function claimReward(goalId: string): Promise<void> {
   });
 }
 
+/** 보상 받기 취소 (잘못 눌렀을 때). 다시 "받을 보상"이 된다 */
+export function unclaimReward(goalId: string): Promise<void> {
+  return rw(async () => {
+    await requireGoal(goalId);
+    await db.goals.update(goalId, { rewardClaimedAt: undefined });
+  });
+}
+
 /** 불변식 5: 목표 삭제 = 그 목표의 단계 전체 삭제 */
 export function deleteGoal(goalId: string): Promise<void> {
   return rw(async () => {

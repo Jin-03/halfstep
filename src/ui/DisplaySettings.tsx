@@ -16,7 +16,6 @@ export function DisplaySettings() {
         <span>단계와 목표를 끝냈을 때 축하하기</span>
       </label>
       <p className="hint">체크 효과, 진동, “완료” 알림, 목표를 다 끝냈을 때의 색종이와 축하 창이에요. 끄면 모두 나오지 않아요.</p>
-      <p className="hint">한 번 축하를 본 목표는 단계를 풀었다가 다시 끝내도 “완료” 알림만 나와요.</p>
       <div className="button-row">
         <button
           type="button"

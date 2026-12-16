@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { claimReward } from '../db/ops';
+import { claimReward, unclaimReward } from '../db/ops';
 import type { Goal } from '../db/schema';
 import { useActions } from './actions';
 
@@ -11,12 +11,15 @@ const goalHref = (g: Goal) => `#/goal/${encodeURIComponent(g.id)}`;
  * 받는 곳은 여기 하나다. 진행 중인 일의 보상은 아직 받을 수 없으므로 보여 주지 않는다.
  */
 export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[] }) {
-  const { run } = useActions();
+  const { run, notify } = useActions();
   // 방금 받은 보상만 도장이 찍히는 움직임을 보여 준다
   const [justClaimed, setJustClaimed] = useState<string | null>(null);
-  const claim = (g: Goal) => {
+  const claim = async (g: Goal) => {
     setJustClaimed(g.id);
-    void run('보상 받기', g.id, () => claimReward(g.id), { skipUndo: true });
+    const ok = await run('보상 받기', g.id, () => claimReward(g.id).then(() => true), { skipUndo: true });
+    if (!ok) return;
+    // 설정의 되돌리기는 차례로 되돌리는 방식이라 넣지 않고, 잘못 누른 직후에만 여기서 취소한다
+    notify('보상을 받았어요', 'info', () => void run('보상 받기 취소', g.id, () => unclaimReward(g.id), { skipUndo: true }));
   };
 
   return (
@@ -39,7 +42,7 @@ export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[]
                   {g.title}
                 </a>
               </span>
-              <button type="button" className="primary small" aria-label={`${g.reward} 받기`} onClick={() => claim(g)}>
+              <button type="button" className="primary small" aria-label={`${g.reward} 받기`} onClick={() => void claim(g)}>
                 받기
               </button>
             </li>

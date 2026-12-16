@@ -18,6 +18,8 @@ export interface CelebrationDetail {
   actualMinutes?: number;
   /** goal: 스스로 정한 보상 */
   reward?: string;
+  /** goal: 보상을 전에 이미 받았는지 (다시 끝낸 일) */
+  rewardClaimed?: boolean;
   /** 설정의 미리 보기: 축하·보상 기록을 저장하지 않는다 */
   preview?: boolean;
 }
@@ -37,8 +39,8 @@ export interface GoalLike {
   id: string;
   title: string;
   reward?: string;
-  /** 목표 완료 축하를 이미 보여 줬으면 값이 있음 → 다시 띄우지 않음 */
-  celebratedAt?: number | null;
+  /** 보상을 이미 받았으면 값이 있음 */
+  rewardClaimedAt?: number;
 }
 
 // 완료된 노드 id를 모으고, 이 목록 전체가 완료인지 돌려준다. (부모는 자식으로 계산)
@@ -101,15 +103,23 @@ export function celebrateChange(goal: GoalLike, before: TreeNode[], after: TreeN
   const hit = detectCompletion(before, after);
   if (!hit) return null;
 
-  // 목표 축하를 이미 본 목표는 묶음 축하로 낮춘다
-  const level: CelebrationLevel = hit.level === 'goal' && goal.celebratedAt ? 'branch' : hit.level;
+  // 다 끝낼 때마다 축하한다. 실수로 체크했다 푼 뒤 진짜로 끝냈을 때도 나오도록 (2026-12-16)
+  const level: CelebrationLevel = hit.level;
   const base = { goalId: goal.id, goalTitle: goal.title, stepIds: hit.stepIds };
 
   if (level === 'goal') {
     const { count, minutes } = summarize(after);
-    celebrate({ ...base, level, stepCount: count, minutes, actualMinutes, reward: goal.reward?.trim() || undefined });
+    celebrate({
+      ...base,
+      level,
+      stepCount: count,
+      minutes,
+      actualMinutes,
+      reward: goal.reward?.trim() || undefined,
+      ...(goal.rewardClaimedAt ? { rewardClaimed: true } : {}),
+    });
   } else {
-    celebrate({ ...base, level, stepTitle: hit.parent?.title ?? (hit.level === 'goal' ? goal.title : undefined) });
+    celebrate({ ...base, level, stepTitle: hit.parent?.title });
   }
   return level;
 }

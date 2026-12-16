@@ -46,7 +46,7 @@ export interface Goal {
   note?: string;
   /** 다 끝내면 나에게 줄 보상 */
   reward?: string;
-  /** 목표 완료 축하를 보여 준 시각. 있으면 다시 띄우지 않는다 */
+  /** 목표 완료 축하를 처음 보여 준 시각. 기록만 하고, 축하는 다 끝낼 때마다 한다 */
   celebratedAt?: number;
   /** "보상 받기"를 누른 시각 */
   rewardClaimedAt?: number;

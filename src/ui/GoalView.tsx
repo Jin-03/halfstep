@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
 import { AiWait } from './AiWait';
-import { addStep, addSteps, deleteGoal, setDone, updateGoal } from '../db/ops';
-import { useGoalTree } from '../db/hooks';
+import { addStep, addSteps, deleteGoal, pauseSession, setDone, startSession, updateGoal } from '../db/ops';
+import { useGoalTree, useOpenSession, useStaleWork } from '../db/hooks';
 import type { Goal } from '../db/schema';
 import type { StepNode } from '../model/tree';
 import { nextAction, progress, remainingMinutes } from '../model/tree';
@@ -13,9 +13,10 @@ import { withCelebration } from '../reward/complete';
 import { setSetting, useSetting } from '../db/settings';
 import { AddStepInput } from './AddStepInput';
 import { EditableText } from './EditableText';
-import { formatMinutes } from './format';
+import { formatClock, formatMinutes } from './format';
 import { HalfMark } from './HalfMark';
 import { StepTree } from './StepTree';
+import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
 export function GoalView({ goal }: { goal: Goal }) {
   const tree = useGoalTree(goal.id);
@@ -24,12 +25,17 @@ export function GoalView({ goal }: { goal: Goal }) {
   const [phase, setPhase] = useState<AiPhase | null>(null);
   const [editing, setEditing] = useState(false);
   const pinnedId = useSetting('pinnedGoalId');
+  const open = useOpenSession();
+  const staleWork = useStaleWork();
   const isPinned = pinnedId === goal.id;
   if (!tree) return <p className="loading">불러오는 중…</p>;
 
   const p = progress(tree);
   const next = nextAction(tree);
   const rem = remainingMinutes(tree);
+  // 지금 이 단계를 하는 중인지, 이 일에 시작해 두고 오래 지난 기록이 있는지
+  const started = open && next && open.stepId === next.node.id ? open : null;
+  const stale = staleWork?.step && staleWork.session.goalId === goal.id ? staleWork : null;
   const add = (title: string) => run('단계 추가', goal.id, () => addStep(goal.id, null, { title }));
 
   const suggestMore = async () => {
@@ -111,14 +117,27 @@ export function GoalView({ goal }: { goal: Goal }) {
       {p.total > 0 && (
         <section className={`next ${next ? '' : 'is-complete'}`} aria-label="다음 할 일">
           <HalfMark size={28} ratio={next ? 0.5 : 1} />
-          {next ? (
+          {stale ? (
+            <div className="next-body" key={stale.session.id}>
+              <p className="next-title">{stale.step?.title}</p>
+              <p className="next-meta">{staleQuestion(stale)}</p>
+              <StaleAnswer work={stale} />
+            </div>
+          ) : next ? (
             <div className="next-body">
               {next.path.length > 0 && <p className="next-path">{next.path.join(' › ')}</p>}
               <p className="next-title">{next.node.title}</p>
-              {next.node.minutes ? <p className="next-meta">{formatMinutes(next.node.minutes)}</p> : null}
-              <button type="button" className="primary" onClick={() => void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)))}>
-                끝냈어요
-              </button>
+              {started ? (
+                <p className="next-meta focus-started">{formatClock(started.startedAt)}에 시작했어요</p>
+              ) : next.node.minutes ? (
+                <p className="next-meta">{formatMinutes(next.node.minutes)}</p>
+              ) : null}
+              <WorkButtons
+                started={!!started}
+                onStart={() => void run('시작', goal.id, () => startSession(goal.id, next.node.id), { skipUndo: true })}
+                onPause={() => started && void run('여기까지', goal.id, () => pauseSession(started.id), { skipUndo: true })}
+                onDone={() => void run('완료', goal.id, () => withCelebration(goal.id, () => setDone(next.node.id, true)))}
+              />
             </div>
           ) : (
             <div className="next-body">

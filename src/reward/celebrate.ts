@@ -11,9 +11,11 @@ export interface CelebrationDetail {
   stepIds: string[];
   /** branch: 새로 끝난 부모 단계 제목 */
   stepTitle?: string;
-  /** goal: 리프 단계 수와 minutes 합 */
+  /** goal: 리프 단계 수와 예상 시간(minutes) 합 */
   stepCount?: number;
   minutes?: number;
+  /** goal: 실제로 걸린 시간 합(분). 기록이 없으면 없음 */
+  actualMinutes?: number;
   /** goal: 스스로 정한 보상 */
   reward?: string;
   /** 설정의 미리 보기: 축하·보상 기록을 저장하지 않는다 */
@@ -95,7 +97,7 @@ export function celebrate(detail: CelebrationDetail) {
  * 체크 동작에서만 호출한다 (실행 취소·가져오기에서는 호출하지 않음).
  * 반환값: 축하한 단계. 'goal'이면 축하 창을 닫을 때 goal.celebratedAt이 저장된다.
  */
-export function celebrateChange(goal: GoalLike, before: TreeNode[], after: TreeNode[]) {
+export function celebrateChange(goal: GoalLike, before: TreeNode[], after: TreeNode[], actualMinutes?: number) {
   const hit = detectCompletion(before, after);
   if (!hit) return null;
 
@@ -105,7 +107,7 @@ export function celebrateChange(goal: GoalLike, before: TreeNode[], after: TreeN
 
   if (level === 'goal') {
     const { count, minutes } = summarize(after);
-    celebrate({ ...base, level, stepCount: count, minutes, reward: goal.reward?.trim() || undefined });
+    celebrate({ ...base, level, stepCount: count, minutes, actualMinutes, reward: goal.reward?.trim() || undefined });
   } else {
     celebrate({ ...base, level, stepTitle: hit.parent?.title ?? (hit.level === 'goal' ? goal.title : undefined) });
   }

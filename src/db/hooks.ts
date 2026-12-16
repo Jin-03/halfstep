@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { isStale } from './ops';
 import { db, type Goal, type StepRow, type WorkSession } from './schema';
 import { buildTree, progress, type StepNode } from '../model/tree';
 import type { GoalSummary } from '../model/goals';
@@ -38,6 +40,41 @@ export function useGoalSummaries(): Map<string, GoalSummary> | undefined {
 /** 하던 중인 기록 (없으면 null). 로딩 중에는 undefined */
 export function useOpenSession(): WorkSession | null | undefined {
   return useLiveQuery(async () => (await db.sessions.filter((s) => !s.outcome).first()) ?? null, []);
+}
+
+/** 지금 시각. 1분마다, 그리고 앱으로 돌아왔을 때 새로 읽는다 */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const timer = setInterval(tick, 60_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+  return now;
+}
+
+/** 시작해 두고 오래 지난 기록. goal·step은 지워졌으면 없다 */
+export interface StaleWork {
+  session: WorkSession;
+  goal?: Goal;
+  step?: StepRow;
+  /** 시작한 뒤 지금까지(분) */
+  minutes: number;
+}
+
+/** 시작해 두고 오래 지나 어떻게 됐는지 물어야 할 기록. 없거나 로딩 중이면 null */
+export function useStaleWork(): StaleWork | null {
+  const now = useNow();
+  const work = useLiveQuery(async () => {
+    const session = await db.sessions.filter((s) => !s.outcome).first();
+    return session ? { session, goal: await db.goals.get(session.goalId), step: await db.steps.get(session.stepId) } : null;
+  }, []);
+  if (!work || !isStale(work.session, work.step?.minutes, now)) return null;
+  return { ...work, minutes: Math.round((now - work.session.startedAt) / 60_000) };
 }
 
 /** 한 목표의 해 본 기록 (시작 순). 로딩 중에는 undefined */

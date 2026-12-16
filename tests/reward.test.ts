@@ -64,6 +64,11 @@ describe('celebrateChange', () => {
     expect(events[0]).toMatchObject({ level: 'goal', goalId: 'g', stepCount: 2, minutes: 30, reward: '빵' });
   });
 
+  it('목표 완료: 실제로 걸린 시간을 함께 담는다', () => {
+    celebrateChange({ id: 'g', title: '목표' }, before, after, 12);
+    expect(events[0]).toMatchObject({ minutes: 30, actualMinutes: 12 });
+  });
+
   it('이미 축하를 본 목표는 토스트(branch)로 낮춘다', () => {
     expect(celebrateChange({ id: 'g', title: '목표', celebratedAt: 5 }, before, after)).toBe('branch');
     expect(events[0]).toMatchObject({ level: 'branch', stepTitle: '목표' });

@@ -28,7 +28,7 @@ export function DisplaySettings() {
               goalTitle: '블로그 글 한 편 쓰기',
               stepIds: [],
               stepCount: 6,
-              minutes: 95,
+              actualMinutes: 95,
               reward: '좋아하는 빵 사 먹기',
               preview: true,
             })

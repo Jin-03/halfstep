@@ -1,26 +1,26 @@
 import { useEffect, useState } from 'react';
 import { decompose, type AiPhase } from '../ai';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { addSteps, claimReward, pauseSession, resolveStaleSession, sessionMinutes, setDone, STALE_SESSION_MS, startSession } from '../db/ops';
-import { useGoalSessions, useGoalTree, useOpenSession } from '../db/hooks';
-import { db, type Goal, type WorkSession } from '../db/schema';
+import { addSteps, claimReward, pauseSession, resolveStaleSession, sessionMinutes, setDone, startSession } from '../db/ops';
+import { useGoalSessions, useGoalTree, useOpenSession, useStaleWork, type StaleWork } from '../db/hooks';
+import type { Goal, WorkSession } from '../db/schema';
 import { setSetting } from '../db/settings';
 import type { HomeState } from '../model/goals';
 import { nextAction, progress, type StepNode } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
-import { formatClock, formatMinutes, formatWhen, josa } from './format';
+import { formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
 import { HalfMark } from './HalfMark';
+import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
 /**
  * 홈: 지금 하는 일 하나의 다음 단계 하나만 크게 [결정 2026-11-23].
  * 홈에 보이는 일은 다 끝내거나 다른 일을 고를 때까지 바뀌지 않고, 다 끝내면 축하 페이지에서 다음 일을 고른다.
  */
 export function Home({ state, activeCount, completedCount }: { state: HomeState; activeCount: number; completedCount: number }) {
-  const open = useOpenSession();
+  const stale = useStaleWork();
   // 시작해 두고 오래 지난 기록이 있으면 먼저 어떻게 됐는지 묻는다 [결정 2026-12-14]
-  if (open && Date.now() - open.startedAt > STALE_SESSION_MS) return <StalePrompt session={open} />;
+  if (stale) return <StalePrompt key={stale.session.id} work={stale} />;
   if (state.kind === 'finished') return <Finished goal={state.goal} next={state.next} />;
   if (state.kind === 'focus') return <Focus goal={state.goal} others={activeCount - 1} />;
   return (
@@ -120,34 +120,12 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
         </a>
         {next && (
           <div className="focus-buttons">
-            {started ? (
-              <button type="button" className="primary focus-done" onClick={complete} disabled={splitting}>
-                끝냈어요
-              </button>
-            ) : (
-              <button type="button" className="primary focus-done" onClick={start} disabled={splitting}>
-                시작하기
+            <WorkButtons started={!!started} onStart={start} onPause={pause} onDone={complete} disabled={splitting} />
+            {canSplit && (
+              <button type="button" className="link-btn focus-split" onClick={() => void split()} disabled={splitting}>
+                {splitting ? '나누는 중…' : '작게 나누기'}
               </button>
             )}
-            <div className="focus-more">
-              {started ? (
-                <button type="button" className="link-btn" onClick={pause} disabled={splitting}>
-                  여기까지 하기
-                </button>
-              ) : (
-                <button type="button" className="link-btn" onClick={complete} disabled={splitting}>
-                  끝냈어요
-                </button>
-              )}
-              {canSplit && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <button type="button" className="link-btn" onClick={() => void split()} disabled={splitting}>
-                    {splitting ? '나누는 중…' : '작게 나누기'}
-                  </button>
-                </>
-              )}
-            </div>
           </div>
         )}
         {splitting && <AiWait phase={phase} />}
@@ -162,38 +140,27 @@ function Focus({ goal, others }: { goal: Goal; others: number }) {
   );
 }
 
-/** 시작해 두고 오래 지난 기록: 어떻게 됐는지 묻는다. 끝난 시각은 모르므로 적지 않는다 */
-function StalePrompt({ session }: { session: WorkSession }) {
-  const { run } = useActions();
-  const info = useLiveQuery(async () => ({ goal: await db.goals.get(session.goalId), step: await db.steps.get(session.stepId) }), [session.id]);
-  const gone = !!info && (!info.goal || !info.step);
+/** 시작해 두고 오래 지난 기록: 어떻게 됐는지 먼저 묻는다 */
+function StalePrompt({ work }: { work: StaleWork }) {
+  const { session, goal, step } = work;
+  const gone = !goal || !step;
   // 단계나 목표가 지워졌으면 묻지 않고 조용히 닫는다
   useEffect(() => {
     if (gone) void resolveStaleSession(session.id, 'paused').catch(console.error);
   }, [gone, session.id]);
-  if (!info || !info.goal || !info.step) return <p className="loading">불러오는 중…</p>;
-  // 끝냈어요: 보통 완료처럼 실행 취소할 수 있고, 마지막 단계면 축하한다
-  const answer = (outcome: 'done' | 'paused') =>
-    outcome === 'done'
-      ? void run('완료', session.goalId, () => withCelebration(session.goalId, () => resolveStaleSession(session.id, 'done')))
-      : void run('여기까지', session.goalId, () => resolveStaleSession(session.id, 'paused'), { skipUndo: true });
+  if (!goal || !step) return <p className="loading">불러오는 중…</p>;
   return (
     <section className="home">
       <div className="focus">
         <div className="focus-link">
-          <span className="focus-goal">{info.goal.title}</span>
+          <span className="focus-goal">{goal.title}</span>
           <span className="focus-next">
-            <span className="focus-step">{info.step.title}</span>
-            <span className="focus-meta">{formatWhen(session.startedAt)}에 시작한 일, 어떻게 됐어요?</span>
+            <span className="focus-step">{step.title}</span>
+            <span className="focus-meta">{staleQuestion(work)}</span>
           </span>
         </div>
         <div className="focus-buttons">
-          <button type="button" className="primary focus-done" onClick={() => answer('done')}>
-            끝냈어요
-          </button>
-          <button type="button" className="secondary" onClick={() => answer('paused')}>
-            여기까지 했어요
-          </button>
+          <StaleAnswer work={work} />
         </div>
       </div>
     </section>

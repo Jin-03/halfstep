@@ -195,6 +195,12 @@ interface Props {
   onDismissGoal?: (goalId: string) => void;
 }
 
+/** 실제 기록이 있으면 실제 시간, 없으면 예상 시간 */
+function timeText(d: CelebrationDetail): string {
+  if (d.actualMinutes !== undefined) return d.actualMinutes < 1 ? '실제 1분 미만' : `실제 ${formatMinutes(d.actualMinutes)}`;
+  return d.minutes ? `예상 ${formatMinutes(d.minutes)}` : '';
+}
+
 export function Celebration({ onClaimReward, onDismissGoal }: Props) {
   const [goal, setGoal] = useState<CelebrationDetail | null>(null);
   const [claimed, setClaimed] = useState(false);
@@ -263,7 +269,7 @@ export function Celebration({ onClaimReward, onDismissGoal }: Props) {
             {!!goal.stepCount && (
               <p className="hs-cel-stats">
                 반걸음씩 {goal.stepCount}번 걸었어요
-                {!!goal.minutes && <>.<br />들인 시간은 {formatMinutes(goal.minutes)}</>}
+                {timeText(goal) && <><br />{timeText(goal)}</>}
               </p>
             )}
 

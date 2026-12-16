@@ -3,7 +3,7 @@ import { groupByDay, weekSummary } from '../model/sessionLog';
 import { formatClock, formatClockRange, formatMinutes } from './format';
 
 /**
- * 해 본 기록 (2026-12-14): 홈에서 "시작하기"를 누를 때마다 생기는 기록을 날짜별로 보여 준다.
+ * 해 본 기록 (2026-12-14): "시작하기"를 누를 때마다 생기는 기록을 날짜별로 보여 준다.
  * 한 단계를 여러 번에 나눠 하면 줄도 여러 개. 끝난 시각을 모르는 기록(오래 열어 둔 것)은 시간 합에서 뺀다.
  */
 export function SessionLog() {
@@ -17,7 +17,7 @@ export function SessionLog() {
     <section className="session-log">
       <h1>해 본 기록</h1>
       {sessions.length === 0 ? (
-        <p className="hint">아직 기록이 없어요. 홈에서 “시작하기”를 누르면 시작한 시각과 끝낸 시각이 여기에 남아요.</p>
+        <p className="hint">아직 기록이 없어요. “시작하기”를 누르면 시작한 시각과 끝낸 시각이 여기에 남아요.</p>
       ) : (
         <>
           <p className="log-week">

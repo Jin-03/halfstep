@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { formatClockRange } from '../src/ui/format';
 import { applyImport, exportBackup, parseBackup } from '../src/db/backup';
-import { createGoal, pauseSession, resolveStaleSession, sessionMinutes, setClock, setDone, startSession } from '../src/db/ops';
+import { actualMinutes, addSteps, createGoal, pauseSession, resolveStaleSession, sessionMinutes, setClock, setDone, staleAfterMs, startSession } from '../src/db/ops';
 import { db } from '../src/db/schema';
 import { UndoStack } from '../src/model/undo';
 
@@ -97,5 +97,74 @@ describe('formatClockRange: 해 본 기록의 시작–끝 시각', () => {
   });
   it('오전에서 오후로 넘어가면 둘 다 쓴다', () => {
     expect(formatClockRange(at(11, 50), at(12, 10))).toBe('오전 11:50 – 오후 12:10');
+  });
+});
+
+describe('오래 지난 기록', () => {
+  const MIN = 60_000;
+
+  it('기준: 기본 1시간, 예상 시간의 2배, 길어도 4시간', () => {
+    expect([undefined, 10, 30, 50, 120, 600].map((m) => staleAfterMs(m) / MIN)).toEqual([60, 60, 60, 100, 240, 240]);
+  });
+
+  it('1시간까지는 걸린 시간을 적고, 넘으면 끝난 시각을 비워 둔다 (단계를 바로 끝내도)', async () => {
+    const g = await goal();
+    const s1 = await startSession(g.id, g.a);
+    now = 60 * MIN;
+    await setDone(g.a, true);
+    expect(sessionMinutes((await db.sessions.get(s1))!)).toBe(60);
+
+    const s2 = await startSession(g.id, g.b);
+    now += 61 * MIN;
+    await setDone(g.b, true);
+    const row = (await db.sessions.get(s2))!;
+    expect(row.outcome).toBe('done');
+    expect(row.endedAt).toBeUndefined();
+  });
+
+  it('예상 시간이 긴 단계는 더 기다린다', async () => {
+    const id = await createGoal({ title: '토익', steps: [{ title: '모의고사', minutes: 120 }] });
+    const step = (await db.steps.where('goalId').equals(id).first())!;
+    const s = await startSession(id, step.id);
+    now = 150 * MIN;
+    await setDone(step.id, true);
+    expect(sessionMinutes((await db.sessions.get(s))!)).toBe(150);
+  });
+
+  it('다른 단계를 시작하거나 여기까지를 눌러도 오래 지난 기록은 비워 둔다', async () => {
+    const g = await goal();
+    const s1 = await startSession(g.id, g.a);
+    now = 5 * 60 * MIN;
+    const s2 = await startSession(g.id, g.b);
+    now += 5 * 60 * MIN;
+    await pauseSession(s2);
+    for (const s of [s1, s2]) {
+      const row = (await db.sessions.get(s))!;
+      expect(row.outcome).toBe('paused');
+      expect(row.endedAt).toBeUndefined();
+    }
+  });
+
+  it('방금까지 했다고 답하면 지금을 끝난 시각으로 적는다', async () => {
+    const g = await goal();
+    const s = await startSession(g.id, g.a);
+    now = 80 * MIN;
+    await resolveStaleSession(s, 'done', true);
+    expect(sessionMinutes((await db.sessions.get(s))!)).toBe(80);
+    expect((await db.steps.get(g.a))!.doneAt).not.toBeNull();
+  });
+
+  it('하던 단계를 나누면 기록은 여기까지로 닫힌다', async () => {
+    const g = await goal();
+    const s = await startSession(g.id, g.a);
+    now = 5 * MIN;
+    await addSteps(g.id, g.a, [{ title: '스토어 열기' }]);
+    expect(await db.sessions.get(s)).toMatchObject({ outcome: 'paused', endedAt: 5 * MIN });
+  });
+
+  it('실제 시간 합: 끝난 시각을 아는 기록만, 하나도 없으면 undefined', () => {
+    const base = { id: 'x', goalId: 'g', stepId: 's', startedAt: 0 };
+    expect(actualMinutes([{ ...base, endedAt: 12 * MIN }, base])).toBe(12);
+    expect(actualMinutes([base])).toBeUndefined();
   });
 });

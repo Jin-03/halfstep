@@ -179,6 +179,8 @@ export function addSteps(
       const parent = await requireStep(parentId);
       if (parent.goalId !== goalId) throw new HalfStepError('다른 목표의 단계 아래에는 추가할 수 없어요.');
       if (parent.doneAt !== null) await db.steps.update(parentId, { doneAt: null });
+      // 하던 단계를 나누면 그 기록은 여기까지로 닫는다 (나눈 단계부터 다시 시작)
+      await closeSessions((s) => s.stepId === parentId, 'paused', t);
     }
     const siblings = (await goalRows(goalId)).filter((r) => r.parentId === parentId);
     const maxOrder = siblings.reduce((m, r) => Math.max(m, r.order), 0);
@@ -236,9 +238,7 @@ export function setDone(stepId: string, done: boolean): Promise<void> {
     // 하던 중인 단계를 끝내면 해 본 기록도 끝낸 것으로 닫는다
     if (done) {
       const ids = new Set(updates.map((u) => u.key));
-      await db.sessions
-        .filter((s) => !s.outcome && ids.has(s.stepId))
-        .modify({ outcome: 'done', endedAt: t });
+      await closeSessions((s) => ids.has(s.stepId), 'done', t);
     }
     await touch(step.goalId, t);
   });
@@ -337,8 +337,28 @@ export function outdentStep(stepId: string): Promise<boolean> {
 
 // ───────────── 해 본 기록 (시작·끝 시각) ─────────────
 
-/** 시작해 두고 이보다 오래 지나면, 다음에 열 때 어떻게 됐는지 묻는다 */
-export const STALE_SESSION_MS = 3 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * 시작해 두고 이보다 오래 지나면 끝난 시각을 믿지 않고, 다음에 열 때 어떻게 됐는지 묻는다 [결정 2026-12-16].
+ * 기본 1시간, 예상 시간이 긴 단계는 그 2배, 길어도 4시간.
+ */
+export function staleAfterMs(minutes?: number): number {
+  return Math.min(4 * HOUR, Math.max(HOUR, (minutes ?? 0) * 2 * 60_000));
+}
+
+export function isStale(s: Pick<WorkSession, 'startedAt'>, minutes: number | undefined, now: number): boolean {
+  return now - s.startedAt > staleAfterMs(minutes);
+}
+
+/** 하던 중인 기록을 닫는다. 오래 지난 기록은 끝난 시각을 모르는 것으로 하고 적지 않는다 */
+async function closeSessions(match: (s: WorkSession) => boolean, outcome: 'done' | 'paused', t: number): Promise<void> {
+  const open = await db.sessions.filter((s) => !s.outcome && match(s)).toArray();
+  for (const s of open) {
+    const step = await db.steps.get(s.stepId);
+    await db.sessions.update(s.id, isStale(s, step?.minutes, t) ? { outcome } : { outcome, endedAt: t });
+  }
+}
 
 /**
  * 단계를 시작한다. 한 번에 하나만: 하던 중인 다른 기록은 "여기까지"로 닫는다.
@@ -347,7 +367,7 @@ export const STALE_SESSION_MS = 3 * 60 * 60 * 1000;
 export function startSession(goalId: string, stepId: string): Promise<string> {
   return rw(async () => {
     const t = clock();
-    await db.sessions.filter((s) => !s.outcome).modify({ outcome: 'paused', endedAt: t });
+    await closeSessions(() => true, 'paused', t);
     const id = newId();
     await db.sessions.add({ id, goalId, stepId, startedAt: t });
     return id;
@@ -357,19 +377,19 @@ export function startSession(goalId: string, stepId: string): Promise<string> {
 /** 하던 중인 기록을 "여기까지"로 닫는다 */
 export function pauseSession(sessionId: string): Promise<void> {
   return rw(async () => {
-    await db.sessions.where('id').equals(sessionId).filter((s) => !s.outcome).modify({ outcome: 'paused', endedAt: clock() });
+    await closeSessions((s) => s.id === sessionId, 'paused', clock());
   });
 }
 
 /**
- * 오래전에 시작해 둔 기록에 답한다. 끝난 시각은 모르므로 적지 않는다.
+ * 오래전에 시작해 둔 기록에 답한다. 방금까지 했으면(justNow) 지금을 끝난 시각으로 적고, 아니면 모르므로 적지 않는다.
  * done이면 그 단계도 끝낸 것으로 한다(단계가 남아 있고 아직 안 끝났을 때).
  */
-export function resolveStaleSession(sessionId: string, outcome: 'done' | 'paused'): Promise<void> {
+export function resolveStaleSession(sessionId: string, outcome: 'done' | 'paused', justNow = false): Promise<void> {
   return rw(async () => {
     const s = await db.sessions.get(sessionId);
     if (!s || s.outcome) return;
-    await db.sessions.update(sessionId, { outcome });
+    await db.sessions.update(sessionId, justNow ? { outcome, endedAt: clock() } : { outcome });
     if (outcome === 'done') {
       const step = await db.steps.get(s.stepId);
       if (step && step.doneAt === null) await setDone(s.stepId, true);
@@ -381,4 +401,10 @@ export function resolveStaleSession(sessionId: string, outcome: 'done' | 'paused
 export function sessionMinutes(s: Pick<WorkSession, 'startedAt' | 'endedAt'>): number | undefined {
   if (s.endedAt === undefined) return undefined;
   return Math.max(0, Math.round((s.endedAt - s.startedAt) / 60000));
+}
+
+/** 기록들의 실제로 걸린 시간 합(분). 끝난 시각을 아는 기록이 하나도 없으면 undefined */
+export function actualMinutes(sessions: readonly WorkSession[]): number | undefined {
+  const known = sessions.map(sessionMinutes).filter((m) => m !== undefined);
+  return known.length ? known.reduce((n, m) => n + m, 0) : undefined;
 }

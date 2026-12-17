@@ -12,3 +12,12 @@ halfstep-backup-*.json
 # 개인 개발 도구 설정: 이 PC의 PyCharm 연결(.mcp.json), Claude Code 개인 권한
 .mcp.json
 .claude/settings.local.json
+# 비밀값과 오류 기록
+.env
+.env.*
+!.env.example
+*.log
+# 제출용 파일 (공개 저장소에는 보고서 README와 그림만 올린다)
+/presentation/
+/제출/
+/docs/report-draft.pdf

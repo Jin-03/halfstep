@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { StepDraft } from '../src/db/ops';
 import { createGoal } from '../src/db/ops';
 import { db } from '../src/db/schema';
-import { decomposeByRules, GENERIC_PLAN, matchTemplate, rulesEngine, splitGeneric } from '../src/ai/rules';
+import { decomposeByRules, matchTemplate, rulesEngine, splitGeneric } from '../src/ai/rules';
+import { GOAL_TYPES } from '../src/ai/rulesData';
 import { countDrafts, parseOutline, splitTitleMinutes, toOutline } from '../src/model/outline';
 import { TEMPLATES } from '../src/model/templates';
 import { buildTree, progress } from '../src/model/tree';
@@ -113,7 +114,9 @@ describe('규칙 엔진', () => {
   it('맞는 템플릿이 없으면 유형별 계획(대상을 채워서), 유형도 없으면 일반 계획(대상 없이)', () => {
     expect(matchTemplate('가족 사진 앨범 만들기')).toBeNull();
     expect(decomposeByRules({ kind: 'goal', goal: '가족 사진 앨범 만들기' })[0].title).toBe('가족 사진 앨범 방향 정하기');
-    expect(decomposeByRules({ kind: 'goal', goal: '동네 봉사활동 시작하기' })).toEqual(GENERIC_PLAN);
+    expect(decomposeByRules({ kind: 'goal', goal: '동네 봉사활동 시작하기' })).toEqual(
+      GOAL_TYPES.general.plan.map((d) => ({ ...d, title: d.title.replace('{대상} ', '') })),
+    );
   });
 
   it('결과는 복사본이라 고쳐도 템플릿이 바뀌지 않는다', () => {

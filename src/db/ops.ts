@@ -1,6 +1,6 @@
 /**
  * 모든 쓰기는 이 파일의 함수로만 한다. 각 함수는 한 트랜잭션 안에서
- * db-design.md의 불변식 1~6을 지키고 goals.updatedAt을 갱신한다.
+ * 설계 문서의 불변식 1~6을 지키고 goals.updatedAt을 갱신한다.
  */
 import { db, newId, ORDER_GAP, type Goal, type StepRow, type StepOrigin, type WorkSession } from './schema';
 import { childrenMap, descendantIds, leafIds } from '../model/tree';

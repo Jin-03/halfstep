@@ -19,13 +19,8 @@ export function matchTemplate(text: string, templates: readonly RuleTemplate[] =
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
-const roundTo5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
-
-/** 일반 유형의 뼈대 (대상 없이) */
-export const GENERIC_PLAN: readonly StepDraft[] = GOAL_TYPES.general.plan.map((d) => ({
-  ...d,
-  title: d.title.replace('{대상} ', ''),
-}));
+/** 5분 단위로 (적어도 5분) */
+export const roundTo5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 
 /** 쪼개기 비율: 준비 15%, 시작 40%, 나머지 35%, 확인 10% */
 const GENERIC_PARTS: readonly [string, number][] = [

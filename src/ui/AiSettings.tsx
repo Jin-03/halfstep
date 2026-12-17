@@ -114,14 +114,9 @@ export function AiSettings() {
                     <span className="engine-desc">받는 동안 이 화면을 켜 두세요. 앱을 닫거나 다른 앱으로 넘어가면 멈추고, 다시 열면 받은 데부터 이어 받을 수 있어요.</span>
                   </span>
                 )}
-                {!downloading && a?.status === 'needs-download' && e.download && !stored[e.id] && (
+                {!downloading && a?.status === 'needs-download' && e.download && (
                   <button type="button" className="secondary small" onClick={(ev) => { ev.preventDefault(); void download(e); }}>
-                    모델 받기
-                  </button>
-                )}
-                {!downloading && a?.status === 'needs-download' && e.download && stored[e.id] && (
-                  <button type="button" className="secondary small" onClick={(ev) => { ev.preventDefault(); void download(e); }}>
-                    이어서 받기
+                    {stored[e.id] ? '이어서 받기' : '모델 받기'}
                   </button>
                 )}
                 {!downloading && a?.status === 'ready' && e.remove && (

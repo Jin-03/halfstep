@@ -8,6 +8,8 @@ const base = env.BASE_PATH || '/';
 
 export default defineConfig({
   base,
+  // Replit의 미리 보기 주소에서 개발 서버를 열 수 있게 (배포한 앱과는 상관없음)
+  server: { allowedHosts: ['.replit.dev'] },
   plugins: [
     react(),
     VitePWA({

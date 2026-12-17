@@ -98,6 +98,9 @@ export function routeToHash(r: Route): string {
   }
 }
 
+/** 일 페이지 주소 */
+export const goalHref = (id: string) => routeToHash({ name: 'goal', id });
+
 export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
   const hash = routeToHash(r);
   if (location.hash === hash) return;

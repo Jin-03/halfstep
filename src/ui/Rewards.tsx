@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { claimReward, unclaimReward } from '../db/ops';
 import type { Goal } from '../db/schema';
+import { goalHref } from '../router';
 import { useActions } from './actions';
-
-const dateFmt = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-const goalHref = (g: Goal) => `#/goal/${encodeURIComponent(g.id)}`;
+import { formatDate } from './format';
 
 /**
  * 보상 [결정 2026-12-16]: 다 끝낸 일의 보상이 저절로 모이고, 정말로 누렸을 때 "받기"를 누른다.
@@ -38,7 +37,7 @@ export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[]
             <li key={g.id}>
               <span className="reward-body">
                 <span className="reward-text">{g.reward}</span>
-                <a className="list-meta" href={goalHref(g)}>
+                <a className="list-meta" href={goalHref(g.id)}>
                   {g.title}
                 </a>
               </span>
@@ -59,7 +58,7 @@ export function Rewards({ pending, claimed }: { pending: Goal[]; claimed: Goal[]
                 <span className="reward-body">
                   <span className="reward-text">{g.reward}</span>
                   <span className="list-meta">
-                    <a href={goalHref(g)}>{g.title}</a> <span className="nowrap">({dateFmt.format(g.rewardClaimedAt)})</span>
+                    <a href={goalHref(g.id)}>{g.title}</a> <span className="nowrap">({formatDate(g.rewardClaimedAt!)})</span>
                   </span>
                 </span>
                 <span className={`reward-stamp${justClaimed === g.id ? ' is-new' : ''}`}>받음</span>

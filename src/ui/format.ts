@@ -29,6 +29,13 @@ export function josa(word: string, kind: '이' | '을' | '은' | '으로'): stri
   }
 }
 
+const dateFmt = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+/** 날짜를 "2026년 12월 3일"처럼 */
+export function formatDate(t: number): string {
+  return dateFmt.format(t);
+}
+
 /** 시각을 "오후 8:12"처럼 */
 export function formatClock(t: number): string {
   return new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });

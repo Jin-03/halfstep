@@ -3,12 +3,11 @@ import { createTemplate, deleteTemplate, restoreTemplate, updateTemplate, useUse
 import { db, type UserTemplate } from '../db/schema';
 import { countDrafts, parseOutline, toOutline } from '../model/outline';
 import { TEMPLATES } from '../model/templates';
-import { navigate } from '../router';
+import { navigate, routeToHash } from '../router';
 import { useActions } from './actions';
 import { DraftPreview } from './DraftPreview';
 
-const editHref = (id: string, from?: string) =>
-  `#/settings/templates/${encodeURIComponent(id)}${from ? `?from=${encodeURIComponent(from)}` : ''}`;
+const editHref = (id: string, from?: string) => routeToHash({ name: 'template', id, ...(from ? { from } : {}) });
 
 export function TemplateList() {
   const mine = useUserTemplates();

@@ -12,7 +12,7 @@ import { HalfStepError } from '../db/ops';
 import { getSetting, setSetting } from '../db/settings';
 import { buildUserPrompt, exampleTurns, parseAnswer, SYSTEM_PROMPT } from './prompt';
 import { EngineUnavailableError, type Availability, type DecomposeRequest, type Engine } from './types';
-import { webgpuStatus } from './webgpu';
+import { shortError, webgpuStatus } from './webgpu';
 
 type LiteRt = typeof import('@litert-lm/core');
 type LoadedEngine = import('@litert-lm/core').Engine;
@@ -66,7 +66,6 @@ const IDLE_UNLOAD_MS = 10 * 60 * 1000;
 const RETRIES = 4;
 
 const abortError = () => new DOMException('멈췄어요', 'AbortError');
-const shortError = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 200);
 
 let lib: Promise<LiteRt> | null = null;
 /** 라이브러리와 Wasm을 한 번만 불러온다 */

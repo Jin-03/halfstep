@@ -14,7 +14,7 @@ export function webgpuStatus(): Promise<GpuStatus> {
   })());
 }
 
-const shortError = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 200);
+export const shortError = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 200);
 
 /** 기기·브라우저·GPU 정보 (진단용). 기기 밖으로 보내지 않고 화면에만 보여 준다 */
 export async function deviceReport(): Promise<string> {

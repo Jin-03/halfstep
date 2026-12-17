@@ -32,9 +32,9 @@ export interface DecomposeResult {
   engineLabel: string;
   /** 고른 엔진 대신 기본 규칙을 썼다면 그 이유 */
   fallbackReason?: string;
-  /** 기본 규칙이 무엇을 근거로 나눴는지 (예: "사기·고르기 유형") */
+  /** 기본 규칙이 무엇을 근거로 나눴는지 (예: "사기, 고르기 유형") */
   basis?: string;
-  /** 목표에서 읽어 낸 정보 (예: "대상 부모님 생신 선물 · 마감 다음 주"). 없으면 '' */
+  /** 목표에서 읽어 낸 정보 (예: "대상 부모님 생신 선물, 마감 다음 주"). 없으면 '' */
   understood: string;
 }
 
@@ -167,8 +167,8 @@ async function decomposeOnce(
       err instanceof EngineUnavailableError
         ? err.message
         : err instanceof TimeoutError
-        ? `${josa(engine.label, '이')} 너무 오래 걸렸어요.`
-        : `${engine.label} 실행 중 문제가 생겼어요.`,
+          ? `${josa(engine.label, '이')} 너무 오래 걸렸어요.`
+          : `${engine.label} 실행 중 문제가 생겼어요.`,
     );
   } finally {
     signal?.removeEventListener('abort', onAbort);

@@ -1,5 +1,5 @@
 /**
- * 모든 AI 엔진(Chrome 내장 AI, 앱의 Gemini Nano·기기 내 모델)이 함께 쓰는 지시문과 답변 해석.
+ * 모든 AI 엔진(Chrome 내장 AI, LiteRT-LM)이 함께 쓰는 지시문과 답변 해석.
  *
  * 작은 모델의 부담을 줄이려고 AI에게는 단계 "제목"만 받는다(최대 2단계 깊이).
  * 예상 시간은 estimateMinutes()로 규칙에 따라 채운다.
@@ -9,6 +9,7 @@ import { parseOutline, splitTitleMinutes } from '../model/outline';
 import { analysisParts, describeAnalysis } from './analyze';
 import { DEFAULT_EXAMPLE } from './context';
 import { MORE_EXAMPLE, SPLIT_EXAMPLE } from './examples';
+import { roundTo5 } from './rules';
 import type { DecomposeRequest } from './types';
 
 export const LIMITS = {
@@ -38,7 +39,7 @@ export const SYSTEM_PROMPT = `너는 큰 목표를 지금 바로 실행할 수 �
 - JSON만 출력한다. 설명, 머리말, 코드 블록 표시는 쓰지 않는다.
 형식: {"steps":[{"title":"단계"}]}`;
 
-/** 예시 한 쌍. 형식과 단계 크기를 보여 준다 */
+/** 예전 고정 예시. 지금은 AI에게 보여 주지 않고, 답이 이 예시를 베꼈는지 확인할 때만 쓴다 (copiesExample) */
 export const FEW_SHOT = {
   user: '목표: 방 정리하기\n3~7개 단계로 나눠라. 큰 단계에만 substeps를 2~4개 붙여라.',
   assistant: JSON.stringify({
@@ -380,7 +381,7 @@ const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|�
 
 /**
  * 단계로 쓸 수 없는 것을 뺀다 (하위 단계도):
- * 지시문·분석 줄을 그대로 옮긴 것("사기·고르기·대상 …", "마감 다음 주 …"), 목표를 그대로 다시 쓴 것,
+ * 지시문·분석 줄을 그대로 옮긴 것("사기, 고르기, 대상 ...", "마감 다음 주 …"), 목표를 그대로 다시 쓴 것,
  * 사용자가 쓰지 않은 한자가 섞인 것("첫 영상素材 불러오기").
  */
 function dropLeaks(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
@@ -447,8 +448,6 @@ export function estimateMinutes(title: string): number {
   for (const [k, m] of SORTED_RULES) if (t.includes(k)) return m;
   return DEFAULT_MINUTES;
 }
-
-const roundTo5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 
 /**
  * 제목만 있는 AI 결과에 예상 시간을 채운다(리프만).

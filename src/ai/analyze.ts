@@ -1,7 +1,7 @@
 /**
  * 목표 문장 분석. 규칙 엔진과 AI 지시문이 함께 쓴다.
  * 예: "다음 주까지 부모님 생신 선물 사기"
- *   → 유형 buy(사기·고르기), 대상 "부모님 생신 선물", 마감 "다음 주"
+ *   → 유형 buy(사기, 고르기), 대상 "부모님 생신 선물", 마감 "다음 주"
  */
 import type { StepDraft } from '../db/ops';
 import {
@@ -55,7 +55,7 @@ const DEADLINES: Finder[] = [
     /(이번|다음)\s*(주|달)\s*(말)?\s*(?:까지|안에|중에|중|내에|내)?/,
     (m) => ({ label: `${m[1]} ${m[2]}${m[3] ? (m[2] === '주' ? '말' : ' 말') : ''}` }), // "이번 주말", "이번 달 말"
   ],
-  [/(\d{1,3})\s*(일|주|개월|달)\s*(?:안에|이내에|이내|내에|만에|동안|까지|안)/, (m) => ({ label: `${m[1]}${m[2] === '주' ? '주' : m[2]} 안` })],
+  [/(\d{1,3})\s*(일|주|개월|달)\s*(?:안에|이내에|이내|내에|만에|동안|까지|안)/, (m) => ({ label: `${m[1]}${m[2]} 안` })],
   [/(오늘|내일|모레)\s*(?:까지|안에|중에|중)?/, (m) => ({ label: m[1] })],
   // 뒤에 "까지" 등이 있어야 마감 ("연말정산"의 연말은 마감이 아니다)
   [/(주말|월말|연말)\s*(?:까지|안에|전에|전)/, (m) => ({ label: m[1] })],
@@ -142,7 +142,7 @@ export function analyzeGoal(goal: string): GoalAnalysis {
   // 마지막 낱말이 동사면 떼고, 남은 부분이 대상
   const words = rest.split(' ').filter(Boolean);
   const last = words.at(-1) ?? '';
-  const verb = words.length > 1 && isVerbLike(last) ? last : words.length === 1 && isVerbLike(last) ? last : '';
+  const verb = isVerbLike(last) ? last : '';
   // 대상은 목표치("5만 원")를 빼고 본다
   const objectSource = targetMatch ? clean(rest.replace(targetMatch[0], ' ')) : rest;
   const objectAll = objectSource.split(' ').filter((w) => w && !LONE_PARTICLE.test(w));
@@ -293,7 +293,7 @@ export function fillPlan(plan: readonly StepDraft[], a: GoalAnalysis): StepDraft
 
 export interface Plan {
   drafts: StepDraft[];
-  /** 무엇을 근거로 나눴는지 (예: "‘시험 준비하기’ 템플릿", "사기·고르기 유형") */
+  /** 무엇을 근거로 나눴는지 (예: "‘시험 준비하기’ 템플릿", "사기, 고르기 유형") */
   basis: string;
   /** 내 템플릿으로 나눴으면 true (사용자가 쓴 모양을 그대로 둔다) */
   mine?: boolean;

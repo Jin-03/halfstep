@@ -1,5 +1,6 @@
 import { useSessionLog } from '../db/hooks';
 import { groupByDay, weekSummary } from '../model/sessionLog';
+import { goalHref } from '../router';
 import { formatClock, formatClockRange, formatMinutes } from './format';
 
 /**
@@ -41,7 +42,7 @@ export function SessionLog() {
                       <span className="log-body">
                         <span className="log-step">{stepTitle.get(s.stepId) ?? '(지운 단계)'}</span>
                         <span className="meta">
-                          {goal ? <a href={`#/goal/${encodeURIComponent(s.goalId)}`}>{goal}</a> : '(지운 일)'}
+                          {goal ? <a href={goalHref(s.goalId)}>{goal}</a> : '(지운 일)'}
                         </span>
                       </span>
                       <span className={`log-outcome is-${s.outcome ?? 'open'}`}>

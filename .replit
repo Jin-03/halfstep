@@ -1,0 +1,12 @@
+# Replit 설정: Run은 미리 보기, 배포는 빌드한 dist 폴더만 공개한다 (Static)
+modules = ["nodejs-22"]
+run = "npm install && npm run dev -- --host 0.0.0.0"
+
+[deployment]
+deploymentTarget = "static"
+build = ["sh", "-c", "npm ci && npm run build"]
+publicDir = "dist"
+
+[[ports]]
+localPort = 5173
+externalPort = 80

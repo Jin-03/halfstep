@@ -1,8 +1,7 @@
 import type { Goal } from '../db/schema';
 import type { GoalSummary } from '../model/goals';
-import { progressText } from './format';
-
-const goalHref = (g: Goal) => `#/goal/${encodeURIComponent(g.id)}`;
+import { goalHref } from '../router';
+import { formatDate, progressText } from './format';
 
 /** 진행 중인 일: 제목과 진행바 */
 export function ActiveGoals({ goals, summaries }: { goals: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
@@ -22,7 +21,7 @@ export function ActiveGoals({ goals, summaries }: { goals: Goal[]; summaries: Re
             const p = summaries.get(g.id)?.progress;
             return (
               <li key={g.id}>
-                <a href={goalHref(g)}>
+                <a href={goalHref(g.id)}>
                   <span>{g.title}</span>
                   <span className="list-progress">
                     {/* 옆의 글자가 같은 내용을 읽어 주므로 막대는 화면 낭독기에서 숨긴다 */}
@@ -43,8 +42,6 @@ export function ActiveGoals({ goals, summaries }: { goals: Goal[]; summaries: Re
   );
 }
 
-const dateFmt = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-
 /** 완료된 일 보관함 */
 export function Archive({ goals, summaries }: { goals: Goal[]; summaries: ReadonlyMap<string, GoalSummary> }) {
   return (
@@ -61,9 +58,9 @@ export function Archive({ goals, summaries }: { goals: Goal[]; summaries: Readon
             const at = summaries.get(g.id)?.lastDoneAt;
             return (
               <li key={g.id}>
-                <a href={goalHref(g)}>
+                <a href={goalHref(g.id)}>
                   <span>{g.title}</span>
-                  {at ? <span className="list-meta">{dateFmt.format(at)} 완료</span> : null}
+                  {at ? <span className="list-meta">{formatDate(at)} 완료</span> : null}
                 </a>
               </li>
             );

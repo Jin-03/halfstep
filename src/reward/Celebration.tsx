@@ -1,15 +1,11 @@
 // 앱 루트에 한 번만 둔다: <Celebration onDismissGoal={...} />
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatMinutes } from '../ui/format';
 import { CELEBRATE_EVENT, type CelebrationDetail } from './celebrate';
 import './reward.css';
 
 // 차분한 파스텔: 민트, 연노랑, 산호, 하늘, 라벤더 (reward.css의 --hs-confetti-1~5로 바꿀 수 있음)
 const FALLBACK_COLORS = ['#7fcdb8', '#f5cf73', '#f4a59b', '#8fc1ea', '#c3b1e6'];
-
-function formatMinutes(m: number) {
-  const h = Math.floor(m / 60), r = m % 60;
-  return h ? (r ? `${h}시간 ${r}분` : `${h}시간`) : `${r}분`;
-}
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -7,6 +7,7 @@ import { setSetting } from '../db/settings';
 import type { GoalSummary, HomeState } from '../model/goals';
 import { doneBefore, nextAction, progress } from '../model/tree';
 import { withCelebration } from '../reward/complete';
+import { goalHref } from '../router';
 import { useActions } from './actions';
 import { finishedText, formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
@@ -101,7 +102,6 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
       setPhase(null);
     }
   };
-  const href = `#/goal/${encodeURIComponent(goal.id)}`;
 
   const complete = () => {
     if (!next) return;
@@ -117,7 +117,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
   return (
     <section className="home">
       <div className="focus">
-        <a className="focus-link" href={href} aria-label={`${goal.title} 열기. 다음 할 일: ${next?.node.title ?? '첫 단계 적기'}`}>
+        <a className="focus-link" href={goalHref(goal.id)} aria-label={`${goal.title} 열기. 다음 할 일: ${next?.node.title ?? '첫 단계 적기'}`}>
           <span className="focus-goal">{goal.title}</span>
           {next ? (
             <span className="focus-next" key={next.node.id}>
@@ -232,7 +232,7 @@ function Finished({ goal, next, summaries }: { goal: Goal; next: Goal[]; summari
           </a>
         </div>
         {choosing && <GoalPicker id="next-picker" goals={next} summaries={summaries} />}
-        <a className="finished-link" href={`#/goal/${encodeURIComponent(goal.id)}`}>
+        <a className="finished-link" href={goalHref(goal.id)}>
           끝낸 일 다시 보기
         </a>
       </div>

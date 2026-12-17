@@ -11,6 +11,7 @@ import { useActions } from './actions';
 import { finishedText, formatClock, formatMinutes, josa } from './format';
 import { AiWait } from './AiWait';
 import { GoalPicker } from './GoalPicker';
+import { ImportBackup } from './ImportBackup';
 import { StaleAnswer, staleQuestion, WorkButtons } from './WorkButtons';
 
 /**
@@ -44,6 +45,8 @@ export function Home({
         <a className="primary" href="#/new">
           새 목표 만들기
         </a>
+        {/* 데이터가 지워졌거나 기기를 바꿨을 때 바로 되살리게 [결정 2026-12-17] */}
+        {completedCount === 0 && <ImportBackup label="백업에서 가져오기" />}
       </div>
     </section>
   );

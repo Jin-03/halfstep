@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   applyImport,
+  markBackedUp,
   backupFileName,
   exportBackup,
   LEGACY_KEY,
@@ -8,14 +9,14 @@ import {
   parseBackup,
   previewImport,
 } from '../src/db/backup';
-import { createGoal, setDone } from '../src/db/ops';
+import { createGoal, deleteGoal, pauseSession, setDone, startSession } from '../src/db/ops';
 import { db } from '../src/db/schema';
 import { getSetting } from '../src/db/settings';
 import { createTemplate } from '../src/db/templates';
 import { buildTree, isDone, progress } from '../src/model/tree';
 
 beforeEach(async () => {
-  await Promise.all([db.goals.clear(), db.steps.clear(), db.templates.clear(), db.settings.clear()]);
+  await Promise.all([db.goals.clear(), db.steps.clear(), db.templates.clear(), db.settings.clear(), db.sessions.clear()]);
 });
 
 const sortById = <T extends { id: string }>(xs: T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
@@ -33,6 +34,9 @@ describe('내보내기 → 가져오기', () => {
     await sample();
     const data = await exportBackup(1_700_000_000_000);
     expect(data).toMatchObject({ format: 'halfstep', version: 2, exportedAt: 1_700_000_000_000 });
+    // 파일로 저장하거나 공유를 마쳐야 백업한 것으로 본다
+    expect(await getSetting('lastBackupAt')).toBe(0);
+    await markBackedUp(data.exportedAt);
     expect(await getSetting('lastBackupAt')).toBe(1_700_000_000_000);
     const before = { goals: await db.goals.toArray(), steps: await db.steps.toArray(), templates: await db.templates.toArray() };
 
@@ -41,7 +45,7 @@ describe('내보내기 → 가져오기', () => {
     expect(parsed.warnings).toEqual([]);
     const preview = await previewImport(parsed);
     expect(preview).toMatchObject({ newGoals: 1, skippedGoals: 0, newSteps: 4, newTemplates: 1, skippedTemplates: 0 });
-    expect(await applyImport(parsed)).toEqual({ goals: 1, steps: 4, templates: 1 });
+    expect(await applyImport(parsed)).toEqual({ goals: 1, steps: 4, templates: 1, sessions: 0 });
 
     expect(await db.goals.toArray()).toEqual(before.goals);
     expect(sortById(await db.steps.toArray())).toEqual(sortById(before.steps));
@@ -53,8 +57,28 @@ describe('내보내기 → 가져오기', () => {
     const parsed = parseBackup(JSON.stringify(await exportBackup()));
     const preview = await previewImport(parsed);
     expect(preview).toMatchObject({ newGoals: 0, skippedGoals: 1, newSteps: 0, newTemplates: 0, skippedTemplates: 1 });
-    expect(await applyImport(parsed)).toEqual({ goals: 0, steps: 0, templates: 0 });
+    expect(await applyImport(parsed)).toEqual({ goals: 0, steps: 0, templates: 0, sessions: 0 });
     expect(await db.steps.count()).toBe(4);
+  });
+
+  it('해 본 기록은 지운 일의 것까지 되살리고, 두 번 가져와도 겹치지 않는다', async () => {
+    const keep = await sample();
+    const gone = await createGoal({ title: '지울 일', steps: [{ title: 'a' }] });
+    for (const g of [keep, gone]) {
+      const step = (await db.steps.where('goalId').equals(g).toArray()).find((r) => r.doneAt === null)!;
+      await pauseSession(await startSession(g, step.id));
+    }
+    await deleteGoal(gone);
+    const before = sortById(await db.sessions.toArray());
+    expect(before).toHaveLength(2);
+
+    const parsed = parseBackup(JSON.stringify(await exportBackup()));
+    // 목표는 남아 있고 기록만 없어진 경우에도 채운다
+    await db.sessions.clear();
+    expect(await previewImport(parsed)).toMatchObject({ newGoals: 0, newSessions: 2 });
+    expect(await applyImport(parsed)).toMatchObject({ goals: 0, sessions: 2 });
+    expect(sortById(await db.sessions.toArray())).toEqual(before);
+    expect(await applyImport(parsed)).toMatchObject({ goals: 0, sessions: 0 });
   });
 
   it('파일 이름', () => {

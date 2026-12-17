@@ -8,7 +8,8 @@
  *   정확한 모양을 모르므로 흔한 키 이름을 너그럽게 읽는다.
  *
  * 가져오기 원칙
- * - 이미 있는 목표·템플릿(같은 id)은 건너뛴다 (덮어쓰지 않음)
+ * - 이미 있는 목표·템플릿·해 본 기록(같은 id)은 건너뛴다 (덮어쓰지 않음)
+ * - 해 본 기록은 목표가 없어도(지운 일) 가져온다. 해 본 기록 페이지가 "(지운 일)"로 보여 준다
  * - 망가진 데이터는 고쳐서 받는다: 없는 부모 → 최상위, 자식 있는 단계의 완료값 → 비움(불변식 1), 이상한 값 → 기본값
  * - 한 트랜잭션: 중간에 실패하면 아무것도 들어가지 않는다
  */
@@ -38,8 +39,12 @@ export async function exportBackup(now = Date.now()): Promise<BackupV2> {
     templates: await db.templates.toArray(),
     sessions: await db.sessions.toArray(),
   }));
-  await setSetting('lastBackupAt', now);
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, ...data };
+}
+
+/** 파일로 저장했거나 공유를 마친 뒤에만 부른다 (공유를 취소하면 백업한 것이 아니다) */
+export function markBackedUp(at: number): Promise<void> {
+  return setSetting('lastBackupAt', at);
 }
 
 export function backupFileName(now = Date.now()): string {
@@ -183,7 +188,7 @@ function parseV2(data: Obj, now: number): ParsedBackup {
     const goalId = str(s.goalId);
     const stepId = str(s.stepId);
     const startedAt = time(s.startedAt);
-    if (!id || !goalId || !goalIds.has(goalId) || !stepId || startedAt === undefined) continue;
+    if (!id || !goalId || !stepId || startedAt === undefined) continue;
     const endedAt = time(s.endedAt);
     // 가져온 기록은 모두 닫힌 것으로 본다 (하던 중인 기록이 다른 기기에서 넘어오지 않게)
     const outcome = s.outcome === 'done' ? 'done' : 'paused';
@@ -279,7 +284,7 @@ export function parseBackup(text: string, now = Date.now()): ParsedBackup {
   } else {
     throw new HalfStepError('반걸음 백업 형식이 아니에요.');
   }
-  if (parsed.goals.length === 0 && parsed.templates.length === 0) throw new HalfStepError('백업에 가져올 목표나 템플릿이 없어요.');
+  if (parsed.goals.length === 0 && parsed.templates.length === 0 && parsed.sessions.length === 0) throw new HalfStepError('백업에 가져올 목표나 템플릿이 없어요.');
   return parsed;
 }
 
@@ -292,12 +297,15 @@ export interface ImportPreview {
   newSteps: number;
   newTemplates: number;
   skippedTemplates: number;
+  /** 새로 들어갈 해 본 기록 */
+  newSessions: number;
 }
 
 /** 가져오기 전에 무엇이 들어가고 무엇을 건너뛸지 */
 export async function previewImport(parsed: ParsedBackup): Promise<ImportPreview> {
   const existingGoals = new Set(await db.goals.toCollection().primaryKeys());
   const existingTemplates = new Set(await db.templates.toCollection().primaryKeys());
+  const existingSessions = new Set(await db.sessions.toCollection().primaryKeys());
   const newGoalIds = new Set(parsed.goals.filter((g) => !existingGoals.has(g.id)).map((g) => g.id));
   const newTemplates = parsed.templates.filter((t) => !existingTemplates.has(t.id)).length;
   return {
@@ -307,6 +315,7 @@ export async function previewImport(parsed: ParsedBackup): Promise<ImportPreview
     newSteps: parsed.steps.filter((s) => newGoalIds.has(s.goalId)).length,
     newTemplates,
     skippedTemplates: parsed.templates.length - newTemplates,
+    newSessions: parsed.sessions.filter((s) => !existingSessions.has(s.id)).length,
   };
 }
 
@@ -314,6 +323,7 @@ export interface ImportResult {
   goals: number;
   steps: number;
   templates: number;
+  sessions: number;
 }
 
 /** 가져오기 (한 트랜잭션). 이미 있는 목표·템플릿은 건너뛰고, 단계 id가 겹치면 새 id로 바꾼다 */
@@ -340,12 +350,12 @@ export async function applyImport(parsed: ParsedBackup): Promise<ImportResult> {
     await db.steps.bulkAdd(steps);
     await db.templates.bulkAdd(templates);
     const existingSessions = new Set(await db.sessions.toCollection().primaryKeys());
-    await db.sessions.bulkAdd(
-      parsed.sessions
-        .filter((s) => goalIds.has(s.goalId) && !existingSessions.has(s.id))
-        .map((s) => ({ ...s, stepId: remap.get(s.stepId) ?? s.stepId })),
-    );
-    return { goals: goals.length, steps: steps.length, templates: templates.length };
+    // 단계 id를 바꾼 것은 이번에 들어온 목표뿐이므로, 그 목표의 기록만 따라 바꾼다
+    const sessions = parsed.sessions
+      .filter((s) => !existingSessions.has(s.id))
+      .map((s) => (goalIds.has(s.goalId) ? { ...s, stepId: remap.get(s.stepId) ?? s.stepId } : s));
+    await db.sessions.bulkAdd(sessions);
+    return { goals: goals.length, steps: steps.length, templates: templates.length, sessions: sessions.length };
   });
 }
 

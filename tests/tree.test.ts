@@ -4,6 +4,7 @@ import {
   buildTree,
   childrenMap,
   descendantIds,
+  doneBefore,
   isDone,
   leafIds,
   nextAction,
@@ -90,4 +91,15 @@ describe('트리 계산', () => {
     expect(leafIds(map, 'A').sort()).toEqual(['A1', 'A2']);
     expect(leafIds(map, 'B')).toEqual(['B']);
   });
+});
+
+it('doneBefore: 같은 묶음에서 앞에 있는 끝낸 단계만, 가까운 것부터 3개까지', () => {
+  const d = { doneAt: 1 };
+  const t = buildTree([
+    row('1', null, 1, d), row('2', null, 2, d), row('3', null, 3), row('4', null, 4, d), row('5', null, 5, d), row('6', null, 6), row('7', null, 7, d),
+    row('6a', '6', 1, d), row('6b', '6', 2),
+  ]);
+  expect(doneBefore(t, '6')).toEqual(['2', '4', '5']);
+  expect(doneBefore(t, '6b')).toEqual(['6a']);
+  expect(doneBefore(t, '1')).toEqual([]);
 });

@@ -9,12 +9,15 @@ import type { AiEngineId, StepOrigin } from '../db/schema';
  */
 export type DecomposeRequest = (
   | { kind: 'goal'; goal: string }
-  | { kind: 'split'; goal: string; step: string; minutes?: number; path: string[] }
+  /** done: 같은 묶음에서 앞서 끝낸 단계 (끝낸 일을 다시 시키지 않게 AI에게 알려 준다) */
+  | { kind: 'split'; goal: string; step: string; minutes?: number; path: string[]; done?: string[] }
   /** doneRatio: 지금 진행률(0~1). 많이 진행됐으면 마무리 단계부터 제안한다 */
   | { kind: 'more'; goal: string; existing: string[]; doneRatio?: number }
 ) & {
   /** 목표의 메모 (예: "교재는 이미 샀어요"). AI 지시문에 넣고, 기본 규칙은 마감·횟수만 읽는다 */
   note?: string;
+  /** AI의 첫 답을 쓸 수 없어 다시 묻는 것이면 true (지시문에 한 줄을 더한다) */
+  retry?: boolean;
   /** decompose()가 채워 넣는 공용 정보 (목표 분석, 템플릿, 맞춤 예시) */
   context?: import('./context').DecomposeContext;
 };

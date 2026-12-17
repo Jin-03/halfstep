@@ -3,7 +3,7 @@ import { decompose, type AiPhase } from '../ai';
 import { AiWait } from './AiWait';
 import { addStep, addSteps, deleteStep, indentStep, moveStep, outdentStep, sessionMinutes, toggleDone, updateStep } from '../db/ops';
 import { useGoalSessions } from '../db/hooks';
-import { isDone, isLeaf, progress, type StepNode } from '../model/tree';
+import { doneBefore, isDone, isLeaf, progress, type StepNode } from '../model/tree';
 import { useSetting } from '../db/settings';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
@@ -12,6 +12,7 @@ import { EditableText } from './EditableText';
 import { formatMinutes } from './format';
 
 interface TreeState {
+  nodes: readonly StepNode[];
   /** 편집 모드: 단계 메뉴(⋯)와 제목 고치기는 이때만 */
   editing: boolean;
   goalId: string;
@@ -72,7 +73,7 @@ export function StepTree({
     }
   }, [editing]);
 
-  const state: TreeState = { editing, goalId, goalTitle, goalNote, nextId, celebrate, openId, setOpenId, addingId, setAddingId, splittingId, setSplittingId, splitPhase, setSplitPhase, actual };
+  const state: TreeState = { nodes, editing, goalId, goalTitle, goalNote, nextId, celebrate, openId, setOpenId, addingId, setAddingId, splittingId, setSplittingId, splitPhase, setSplitPhase, actual };
   return (
     <ul className="tree" role="list">
       {nodes.map((n, i) => (
@@ -120,7 +121,7 @@ function StepItem({
         '더 쪼개기',
         goalId,
         () =>
-          decompose({ kind: 'split', goal: state.goalTitle, note: state.goalNote, step: node.title, minutes: node.minutes, path }, undefined, {
+          decompose({ kind: 'split', goal: state.goalTitle, note: state.goalNote, step: node.title, minutes: node.minutes, path, done: doneBefore(state.nodes, node.id) }, undefined, {
             onPhase: state.setSplitPhase,
           }),
         { skipUndo: true },

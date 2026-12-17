@@ -19,6 +19,7 @@ import {
 import { rulesEngine } from '../src/ai/rules';
 import { contextFor } from '../src/ai/context';
 import type { Engine } from '../src/ai/types';
+import type { StepDraft } from '../src/db/ops';
 import { db } from '../src/db/schema';
 import { setSetting } from '../src/db/settings';
 import { josa } from '../src/ui/format';
@@ -324,7 +325,7 @@ describe('엔진 선택과 기본 규칙으로 넘어가기', () => {
     label: 'Chrome 내장 AI',
     description: '',
     available: async () => ({ status: 'ready' }),
-    decompose: async () => [{ title: 'AI 단계', minutes: 5 }],
+    decompose: async () => [{ title: 'AI 단계', minutes: 5 }, { title: 'AI 다음 단계', minutes: 5 }, { title: 'AI 끝 단계', minutes: 5 }],
     ...over,
   });
 
@@ -367,14 +368,57 @@ describe('엔진 선택과 기본 규칙으로 넘어가기', () => {
     const engine = fake({
       decompose: async (req) =>
         req.kind === 'goal'
-          ? [{ title: '실력 확인하기', minutes: 30 }, { title: '약한 파트 고르기', minutes: 10 }]
+          ? [{ title: '실력 확인하기', minutes: 30 }, { title: '약한 파트 고르기', minutes: 10 }, { title: '모의고사 보기', minutes: 60 }]
           : [{ title: '모의고사 앱 설치하기', minutes: 5 }, { title: '파트 1 풀어 보기', minutes: 10 }],
     });
     const r = await decompose({ kind: 'goal', goal: '토익 900점 받기' }, undefined, { engines: [engine, rulesEngine] });
     expect(r.drafts).toEqual([
       { title: '실력 확인하기', children: [{ title: '모의고사 앱 설치하기', minutes: 5 }, { title: '파트 1 풀어 보기', minutes: 10 }] },
       { title: '약한 파트 고르기' },
+      { title: '모의고사 보기' },
     ]);
+  });
+
+  it('AI가 큰 흐름을 3개보다 적게 내면 한 번 더 묻고, 그래도 모자라면 기본 규칙', async () => {
+    const asked: (boolean | undefined)[] = [];
+    const three = [{ title: '함수 목록 보기' }, { title: '기초 함수 따라 하기' }, { title: '가계부 만들기' }];
+    const engine = (second: StepDraft[]) =>
+      fake({
+        decompose: async (req) => {
+          if (req.kind !== 'goal') return [{ title: '강의 찾기', minutes: 5 }, { title: '첫 영상 보기', minutes: 5 }];
+          asked.push(req.retry);
+          return req.retry ? second : [three[0]];
+        },
+      });
+    const ok = await decompose({ kind: 'goal', goal: '엑셀 함수 배우기' }, undefined, { engines: [engine(three), rulesEngine] });
+    expect(asked).toEqual([undefined, true]);
+    expect(ok.origin.source).toBe('ai');
+    expect(ok.drafts).toHaveLength(3);
+
+    const short = await decompose({ kind: 'goal', goal: '엑셀 함수 배우기' }, undefined, { engines: [engine([three[0]]), rulesEngine] });
+    expect(short.origin).toEqual({ source: 'rules' });
+    expect(short.fallbackReason).toBe('Chrome 내장 AI의 답에 단계가 모자랐어요.');
+  });
+
+  it('쪼개기: 하나만 답하면 나눈 것이 아니므로 다시 묻는다', async () => {
+    const engine = fake({
+      decompose: async (req) => (req.retry ? [{ title: '1회분 풀기' }, { title: '채점하기' }] : [{ title: '기출 문제 모음집 구하기' }]),
+    });
+    const r = await decompose({ kind: 'split', goal: '토익 900점 받기', step: '기출 문제 풀기', path: [] }, undefined, { engines: [engine, rulesEngine] });
+    expect(r.drafts.map((d) => d.title)).toEqual(['1회분 풀기', '채점하기']);
+  });
+
+  it('쪼개기: 이미 끝낸 단계를 알려 주고, 그대로 옮긴 답은 뺀다', () => {
+    const req = { kind: 'split' as const, goal: '중고 노트북 팔기', step: '판매 글 작성하기', path: [], done: ['상태 점검하기', '가격 정하기'] };
+    expect(buildUserPrompt(req)).toContain('이미 끝낸 단계: 상태 점검하기, 가격 정하기\n나눌 단계: 판매 글 작성하기');
+    expect(buildUserPrompt({ ...req, done: [] })).not.toContain('이미 끝낸');
+    expect(titles(parseAnswer('{"steps":[{"title":"가격 정하기"},{"title":"제목 쓰기"},{"title":"사진 올리기"}]}', req))).toEqual(['제목 쓰기', '사진 올리기']);
+  });
+
+  it('사용자가 쓰지 않은 한자가 섞인 단계는 뺀다', () => {
+    const answer = '{"steps":[{"title":"편집 앱 설치하기"},{"title":"첫 영상素材 불러오기"},{"title":"자막 넣기"}]}';
+    expect(titles(parseAnswer(answer, { kind: 'split', goal: '유튜브 첫 영상 올리기', step: '영상 편집하기', path: [] }))).toEqual(['편집 앱 설치하기', '자막 넣기']);
+    expect(titles(parseAnswer('{"steps":[{"title":"千字文 첫 장 쓰기"}]}', { kind: 'split', goal: '千字文 외우기', step: '연습하기', path: [] }))).toEqual(['千字文 첫 장 쓰기']);
   });
 
   it('기본 규칙을 고르면 AI가 있어도 규칙', async () => {

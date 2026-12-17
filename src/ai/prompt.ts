@@ -73,7 +73,19 @@ function noteLines(req: DecomposeRequest): string[] {
   ];
 }
 
+/** 다시 물을 때 덧붙이는 지시. 작은 모델은 같은 질문에 같은 답을 하므로 질문을 조금 바꾼다 (2026-12-17) */
+const RETRY_LINES = {
+  goal: '처음부터 목표를 이룰 때까지 단계를 4개 적어라. 한글로만 적어라.',
+  split: '서로 다른 행동을 3개 적어라. 한글로만 적어라.',
+  more: '한글로만 적어라.',
+} as const;
+
 export function buildUserPrompt(req: DecomposeRequest): string {
+  const text = basePrompt(req);
+  return req.retry ? `${text}\n${RETRY_LINES[req.kind]}` : text;
+}
+
+function basePrompt(req: DecomposeRequest): string {
   switch (req.kind) {
     case 'goal':
       return [
@@ -87,6 +99,8 @@ export function buildUserPrompt(req: DecomposeRequest): string {
       return [
         `목표: ${req.goal}`,
         ...noteLines(req),
+        // 끝낸 단계만 알려 준다. 다음 단계까지 알려 주며 "넣지 마라"고 하면 오히려 끌어온다 (2026-12-17 비교)
+        ...(req.done?.length ? [`이미 끝낸 단계: ${req.done.join(', ')}`] : []),
         `나눌 단계: ${[...req.path, req.step].join(' > ')}`,
         '이 단계 하나를 3~5개의 더 작은 행동으로 나눠라. 첫 행동은 5~15분 안에 끝나는, 지금 바로 할 수 있는 것으로 써라.',
       ].join('\n');
@@ -362,17 +376,22 @@ const plain = (s: string) => s.replace(/[^\p{L}\p{N}+#]/gu, '');
 const squash = (s: string) => plain(s).replace(/하기$/, '');
 
 /** 지시문 문구가 단계로 새어 나온 것 */
-const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|적어라|길잡이|큰 흐름|종류:|메모에 이미|메모의 조건/i;
+const INSTRUCTION_LEAK = /3~7개|3~5개|2~4개|substeps|나눠라|제안하라|적어라|한글로만|길잡이|큰 흐름|이미 끝낸 단계|나눌 단계|종류:|메모에 이미|메모의 조건/i;
 
 /**
  * 단계로 쓸 수 없는 것을 뺀다 (하위 단계도):
- * 지시문·분석 줄을 그대로 옮긴 것("사기·고르기·대상 …", "마감 다음 주 …"), 목표를 그대로 다시 쓴 것.
+ * 지시문·분석 줄을 그대로 옮긴 것("사기·고르기·대상 …", "마감 다음 주 …"), 목표를 그대로 다시 쓴 것,
+ * 사용자가 쓰지 않은 한자가 섞인 것("첫 영상素材 불러오기").
  */
 function dropLeaks(drafts: StepDraft[], req: DecomposeRequest): StepDraft[] {
   const a = req.context?.analysis;
   const pieces = a ? [a.typeLabel, ...analysisParts(a)].map(keyboardOnly).filter((p) => p.length >= 5) : [];
   const goal = squash(req.goal);
-  const bad = (t: string) => INSTRUCTION_LEAK.test(t) || pieces.some((p) => t.includes(p)) || squash(t) === goal;
+  const own = [req.goal, req.note ?? '', ...(req.kind === 'split' ? [req.step, ...req.path, ...(req.done ?? [])] : []), ...(req.kind === 'more' ? req.existing : [])].join('');
+  const strayHanja = (t: string) => (t.match(/\p{Script=Han}/gu) ?? []).some((c) => !own.includes(c));
+  // 쪼개기: 이미 끝낸 단계를 그대로 옮긴 것
+  const finished = req.kind === 'split' ? (req.done ?? []).map(squash) : [];
+  const bad = (t: string) => strayHanja(t) || finished.includes(squash(t)) || INSTRUCTION_LEAK.test(t) || pieces.some((p) => t.includes(p)) || squash(t) === goal;
   const walk = (list: StepDraft[]): StepDraft[] =>
     list
       .filter((d) => !bad(d.title))

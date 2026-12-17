@@ -5,7 +5,7 @@ import { useGoalSessions, useGoalTree, useOpenSession, useStaleWork, type StaleW
 import type { Goal } from '../db/schema';
 import { setSetting } from '../db/settings';
 import type { GoalSummary, HomeState } from '../model/goals';
-import { nextAction, progress } from '../model/tree';
+import { doneBefore, nextAction, progress } from '../model/tree';
 import { withCelebration } from '../reward/complete';
 import { useActions } from './actions';
 import { finishedText, formatClock, formatMinutes, josa } from './format';
@@ -84,7 +84,7 @@ function Focus({ goal, others, summaries }: { goal: Goal; others: Goal[]; summar
       const result = await run(
         '작게 나누기',
         goal.id,
-        () => decompose({ kind: 'split', goal: goal.title, note: goal.note, step: node.title, minutes: node.minutes, path: [] }, undefined, { onPhase: setPhase }),
+        () => decompose({ kind: 'split', goal: goal.title, note: goal.note, step: node.title, minutes: node.minutes, path: [], done: doneBefore(tree, node.id) }, undefined, { onPhase: setPhase }),
         { skipUndo: true },
       );
       if (!result) return;

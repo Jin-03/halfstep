@@ -5,6 +5,7 @@
  */
 import type { StepDraft } from '../src/db/ops';
 import { chromeEngine } from '../src/ai/chrome';
+import { makeContext } from '../src/ai/context';
 import { decompose } from '../src/ai';
 import { askLitert, litertEngine } from '../src/ai/litert';
 import { rulesEngine } from '../src/ai/rules';
@@ -232,7 +233,39 @@ const repeat = (n: number, one: (round: number) => Promise<RunResult>) =>
       render();
     }
   });
+/**
+ * 쪼개기에 이미 끝낸 단계를 알려 줄 때(on)와 안 알려 줄 때(off) 비교 (2026-12-17).
+ * 목표마다 큰 흐름을 한 번 받고, 그 흐름 하나하나를 두 방식으로 나눈다. 결과 검사 전의 답(askLitert)을 본다.
+ */
+async function runDoneFrom(url: string): Promise<void> {
+  const { Engine: LiteRtEngine, loadLiteRtLm } = await import('@litert-lm/core');
+  await loadLiteRtLm('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/wasm/');
+  status('LiteRT-LM: 불러오는 중');
+  const loaded = await LiteRtEngine.create({ model: url, mainExecutorSettings: { maxNumTokens: 2048 } });
+  const out: unknown[] = [];
+  (window as unknown as { __done: unknown[] }).__done = out;
+  const ask = async (req: DecomposeRequest) => {
+    const { raw, drafts } = await askLitert(loaded, { ...req, context: await makeContext(req) }, undefined);
+    return { raw, titles: drafts.map((d) => d.title) };
+  };
+  for (const goal of GOALS) {
+    status(goal);
+    const first = await ask({ kind: 'goal', goal });
+    const retried = first.titles.length < 3 ? await ask({ kind: 'goal', goal, retry: true }) : undefined;
+    const stages = (retried ?? first).titles;
+    const splits = [];
+    for (const [i, step] of stages.entries()) {
+      const base = { kind: 'split' as const, goal, step, path: [] };
+      const done = stages.slice(Math.max(0, i - 3), i);
+      splits.push({ step, off: await ask(base), ...(done.length ? { on: await ask({ ...base, done }) } : {}) });
+    }
+    out.push({ goal, first, retried, splits });
+  }
+  await loaded.delete();
+}
+
 Object.assign(window, {
+  cmpDoneFrom: (url: string) => guarded(() => runDoneFrom(url)),
   cmpLitert: (n = 1) => repeat(n, (i) => runLitert(`LiteRT-LM Gemma 4 E2B #${i}`)),
   cmpLitertFrom: (url: string, n = 1) => guarded(() => runLitertFrom(url, n)),
   cmpBaselines: () => guarded(baselines),

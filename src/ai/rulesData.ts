@@ -30,7 +30,10 @@ export interface GoalTypeRule {
   verbs: RegExp;
   /** 문장 전체에서 찾는 말 (verbs가 안 맞을 때) */
   words?: RegExp;
-  /** 규칙 엔진이 쓰는 계획 뼈대 */
+  /**
+   * 규칙 엔진이 쓰는 계획 뼈대: 큰 흐름 3~5개와 흐름마다 작은 행동 2~4개 [결정 2026-12-17].
+   * 목표를 나눌 때는 첫 흐름만 작은 행동까지 보여 주고, 나머지 흐름의 행동은 그 흐름을 나눌 때 쓴다.
+   */
   plan: StepDraft[];
   /** AI에게 예시로 보여 줄 목표 (plan을 이 목표로 채워 예시 답을 만든다) */
   example: string;
@@ -44,12 +47,30 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     plan: [
       // 활동 이름("부모님께 전화하기", "아침 6시에 일어나기")을 넣으면 문장이 어색해지므로 넣지 않는다.
       // 목표 문장이 바로 위에 보이므로 무엇을 하는지는 알 수 있다.
-      { title: '언제 어디서 할지 정하기', minutes: 5 },
-      { title: '필요한 것 미리 준비해 두기', minutes: 5 },
-      { title: '첫 1회 해 보기', minutes: 15 },
-      { title: '끝나고 한 일 기록하기', minutes: 2 },
-      { title: '{이번 주}', minutes: 60 },
-      { title: '일주일 뒤 돌아보고 조정하기', minutes: 10 },
+      {
+        title: '시작 준비하고 한 번 해 보기',
+        children: [
+          { title: '언제 어디서 할지 정하기', minutes: 5 },
+          { title: '필요한 것 미리 준비해 두기', minutes: 5 },
+          { title: '첫 1회 해 보기', minutes: 15 },
+          { title: '끝나고 한 일 기록하기', minutes: 2 },
+        ],
+      },
+      {
+        title: '{이번 주}',
+        children: [
+          { title: '해 볼 날 달력에 표시하기', minutes: 5 },
+          { title: '표시한 날에 해 보기', minutes: 60 },
+          { title: '한 날에 표시 남기기', minutes: 2 },
+        ],
+      },
+      {
+        title: '일주일 뒤 돌아보고 조정하기',
+        children: [
+          { title: '잘된 날과 안 된 날 적기', minutes: 5 },
+          { title: '시간이나 분량 조정하기', minutes: 5 },
+        ],
+      },
     ],
     example: '매일 20분 책 읽기',
   },
@@ -58,11 +79,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     verbs: /받기|달성|합격|통과|줄이기|늘리기|빼기|찌우기|모으기|올리기|넘기기/,
     // 점수·체중·금액·저축처럼 종류가 다양하므로 "연습" 같은 특정 활동을 가정하지 않는다
     plan: [
-      { title: '{대상} 지금 수준 확인하기', minutes: 15 },
-      { title: '{목표치} 목표와 지금의 차이 적기', minutes: 5 },
-      { title: '차이를 줄일 방법 3가지 적기', minutes: 15 },
-      { title: '가장 쉬운 방법 하나 오늘 해 보기', minutes: 20 },
-      { title: '일주일 뒤 다시 확인하기', minutes: 10 },
+      {
+        title: '{대상} 지금 수준 확인하기',
+        children: [
+          { title: '지금 수준 재거나 적어 보기', minutes: 15 },
+          { title: '{목표치} 목표와 지금의 차이 적기', minutes: 5 },
+        ],
+      },
+      {
+        title: '차이를 줄일 방법 정하기',
+        children: [
+          { title: '할 수 있는 방법 3가지 적기', minutes: 15 },
+          { title: '가장 쉬운 방법 하나 고르기', minutes: 5 },
+        ],
+      },
+      {
+        title: '고른 방법 해 보기',
+        children: [
+          { title: '오늘 한 번 해 보기', minutes: 20 },
+          { title: '이번 주에 할 날 정하기', minutes: 5 },
+        ],
+      },
+      {
+        title: '일주일 뒤 다시 확인하기',
+        children: [
+          { title: '지금 수준 다시 재기', minutes: 10 },
+          { title: '방법을 바꿀지 정하기', minutes: 5 },
+        ],
+      },
     ],
     example: '토익 800점 받기',
   },
@@ -71,12 +115,35 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     verbs: /팔기|판매|처분|내놓기|넘기기/,
     words: /중고|매물/,
     plan: [
-      { title: '{대상} 상태 확인하고 사진 찍기', minutes: 15 },
-      { title: '비슷한 매물 시세 찾아보기', minutes: 15 },
-      { title: '가격 정하기', minutes: 5 },
-      { title: '판매 글 올리기', minutes: 15 },
-      { title: '문의에 답하고 거래 약속 잡기', minutes: 10 },
-      { title: '거래하고 마무리하기', minutes: 30 },
+      {
+        title: '{대상} 팔 준비하기',
+        children: [
+          { title: '상태 확인하기', minutes: 5 },
+          { title: '사진 찍기', minutes: 10 },
+          { title: '흠집과 빠진 물건 적기', minutes: 5 },
+        ],
+      },
+      {
+        title: '가격 정하기',
+        children: [
+          { title: '비슷한 매물 시세 찾아보기', minutes: 15 },
+          { title: '받을 가격 정하기', minutes: 5 },
+        ],
+      },
+      {
+        title: '판매 글 올리기',
+        children: [
+          { title: '제목과 설명 쓰기', minutes: 10 },
+          { title: '사진 넣어 올리기', minutes: 5 },
+        ],
+      },
+      {
+        title: '거래하기',
+        children: [
+          { title: '문의에 답하고 약속 잡기', minutes: 10 },
+          { title: '거래하고 마무리하기', minutes: 30 },
+        ],
+      },
     ],
     example: '안 쓰는 자전거 팔기',
   },
@@ -84,12 +151,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '사기, 고르기',
     verbs: /사기|구매|구입|장만|고르기|선택|알아보기|바꾸기|교체/,
     plan: [
-      { title: '{대상} 예산 정하기', minutes: 5 },
-      { title: '꼭 필요한 조건 3가지 적기', minutes: 10 },
-      { title: '{대상} 후보 3개 찾기', minutes: 20 },
-      { title: '후기와 가격 비교하기', minutes: 20 },
-      { title: '하나 골라 주문하기', minutes: 10 },
-      { title: '받았는지 확인하기', minutes: 5 },
+      {
+        title: '{대상} 조건 정하기',
+        children: [
+          { title: '예산 정하기', minutes: 5 },
+          { title: '꼭 필요한 조건 3가지 적기', minutes: 10 },
+        ],
+      },
+      {
+        title: '{대상} 후보 찾기',
+        children: [
+          { title: '후보 3개 찾기', minutes: 20 },
+          { title: '후기와 가격 비교하기', minutes: 20 },
+        ],
+      },
+      {
+        title: '하나 골라 주문하기',
+        children: [
+          { title: '하나로 정하기', minutes: 5 },
+          { title: '주문하기', minutes: 10 },
+        ],
+      },
+      {
+        title: '받아서 확인하기',
+        children: [
+          { title: '빠진 것 없는지 확인하기', minutes: 5 },
+          { title: '문제 있으면 교환 신청하기', minutes: 10 },
+        ],
+      },
     ],
     example: '새 운동화 사기',
   },
@@ -97,11 +186,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '신청, 처리',
     verbs: /신청|제출|등록|발급|갱신|신고|접수|처리|납부|해지|가입|예약|청구|환불|지원|응시/,
     plan: [
-      { title: '{대상} 필요한 서류와 정보 확인하기', minutes: 10 },
-      { title: '신청 방법과 기한 알아보기', minutes: 10 },
-      { title: '서류 준비하기', minutes: 20 },
-      { title: '작성해서 제출하기', minutes: 20 },
-      { title: '처리 결과 확인하기', minutes: 5 },
+      {
+        title: '{대상} 준비할 것 알아보기',
+        children: [
+          { title: '신청 방법과 기한 알아보기', minutes: 10 },
+          { title: '필요한 서류와 정보 적기', minutes: 10 },
+        ],
+      },
+      {
+        title: '서류 준비하기',
+        children: [
+          { title: '필요한 서류 모으기', minutes: 20 },
+          { title: '빠진 것 없는지 확인하기', minutes: 5 },
+        ],
+      },
+      {
+        title: '작성해서 제출하기',
+        children: [
+          { title: '내용 작성하기', minutes: 15 },
+          { title: '제출하기', minutes: 5 },
+        ],
+      },
+      {
+        title: '처리 결과 확인하기',
+        children: [
+          { title: '처리 상태 조회하기', minutes: 5 },
+          { title: '결과 저장해 두기', minutes: 5 },
+        ],
+      },
     ],
     example: '여권 재발급 신청',
   },
@@ -109,11 +221,35 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '정리',
     verbs: /정리|청소|치우기|비우기|버리기|수납|닦기/,
     plan: [
-      { title: '{대상} 정리할 구역 하나 정하기', minutes: 5 },
-      { title: '쓰레기봉투와 상자 준비하기', minutes: 5 },
-      { title: '버릴 것 골라내기', minutes: 15 },
-      { title: '남길 것 제자리에 두기', minutes: 20 },
-      { title: '버릴 것 내놓기', minutes: 10 },
+      {
+        title: '{대상} 정리 시작하기',
+        children: [
+          { title: '정리할 구역 하나 정하기', minutes: 5 },
+          { title: '쓰레기봉투와 상자 준비하기', minutes: 5 },
+          { title: '그 구역 물건 꺼내기', minutes: 10 },
+        ],
+      },
+      {
+        title: '버릴 것 골라내기',
+        children: [
+          { title: '버릴 것과 남길 것 나누기', minutes: 15 },
+          { title: '버릴 것 봉투에 담기', minutes: 5 },
+        ],
+      },
+      {
+        title: '남길 것 제자리에 두기',
+        children: [
+          { title: '자주 쓰는 것 앞에 두기', minutes: 10 },
+          { title: '나머지 넣기', minutes: 10 },
+        ],
+      },
+      {
+        title: '버릴 것 내놓기',
+        children: [
+          { title: '분리수거할 것 나누기', minutes: 5 },
+          { title: '밖에 내놓기', minutes: 5 },
+        ],
+      },
     ],
     example: '신발장 정리하기',
   },
@@ -121,12 +257,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '배우기',
     verbs: /배우기|익히기|공부|독학|연습|외우기|마스터|입문|연주/,
     plan: [
-      { title: '{대상} 배우려는 이유와 목표 적기', minutes: 10 },
-      { title: '입문 자료 하나 고르기', minutes: 15 },
-      { title: '첫 25분 따라 해 보기', minutes: 25 },
-      { title: '막힌 점 메모하기', minutes: 5 },
-      { title: '이번 주 연습 일정 정하기', minutes: 10 },
-      { title: '작은 결과물 하나 만들어 보기', minutes: 45 },
+      {
+        title: '{대상} 배울 준비하기',
+        children: [
+          { title: '배우려는 이유와 목표 적기', minutes: 10 },
+          { title: '입문 자료 하나 고르기', minutes: 15 },
+        ],
+      },
+      {
+        title: '기초 따라 해 보기',
+        children: [
+          { title: '첫 25분 따라 해 보기', minutes: 25 },
+          { title: '막힌 점 메모하기', minutes: 5 },
+        ],
+      },
+      {
+        title: '연습 이어 가기',
+        children: [
+          { title: '이번 주 연습 일정 정하기', minutes: 10 },
+          { title: '정한 시간에 한 번 연습하기', minutes: 25 },
+        ],
+      },
+      {
+        title: '작은 결과물 하나 만들어 보기',
+        children: [
+          { title: '무엇을 만들지 정하기', minutes: 10 },
+          { title: '직접 만들어 보기', minutes: 45 },
+        ],
+      },
     ],
     example: '엑셀 함수 배우기',
   },
@@ -134,12 +292,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '만들기',
     verbs: /쓰기|작성|만들기|제작|그리기|개발|디자인|편집|촬영|녹음|짜기|굽기|요리/,
     plan: [
-      { title: '{대상} 완성된 모습 한 문장으로 적기', minutes: 10 },
-      { title: '필요한 재료와 자료 모으기', minutes: 20 },
-      { title: '뼈대 먼저 만들기', minutes: 30 },
-      { title: '세부 채우기', minutes: 45 },
-      { title: '다시 보고 고치기', minutes: 20 },
-      { title: '마무리하고 공유하기', minutes: 10 },
+      {
+        title: '{대상} 방향 정하기',
+        children: [
+          { title: '완성된 모습 한 문장으로 적기', minutes: 10 },
+          { title: '필요한 재료와 자료 적기', minutes: 10 },
+        ],
+      },
+      {
+        title: '재료와 자료 모으기',
+        children: [
+          { title: '가진 것 먼저 모으기', minutes: 10 },
+          { title: '없는 것 구하기', minutes: 20 },
+        ],
+      },
+      {
+        title: '뼈대 만들고 채우기',
+        children: [
+          { title: '뼈대 먼저 만들기', minutes: 30 },
+          { title: '세부 채우기', minutes: 45 },
+        ],
+      },
+      {
+        title: '다시 보고 마무리하기',
+        children: [
+          { title: '다시 보고 고치기', minutes: 20 },
+          { title: '마무리하고 공유하기', minutes: 10 },
+        ],
+      },
     ],
     example: '가족 여행 사진첩 만들기',
   },
@@ -148,11 +328,34 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     verbs: /준비|계획|대비/,
     words: /여행|이사|파티|행사|결혼|생일|생신|출장|캠핑|모임|면접|시험/,
     plan: [
-      { title: '{대상} 날짜와 예산 정하기', minutes: 10 },
-      { title: '해야 할 일 목록 만들기', minutes: 15 },
-      { title: '예약하거나 주문할 것 처리하기', minutes: 30 },
-      { title: '준비물 챙기기', minutes: 20 },
-      { title: '전날 최종 점검하기', minutes: 10 },
+      {
+        title: '{대상} 계획 세우기',
+        children: [
+          { title: '날짜와 예산 정하기', minutes: 10 },
+          { title: '해야 할 일 목록 만들기', minutes: 15 },
+        ],
+      },
+      {
+        title: '예약하고 주문하기',
+        children: [
+          { title: '예약할 것 처리하기', minutes: 15 },
+          { title: '주문할 것 처리하기', minutes: 15 },
+        ],
+      },
+      {
+        title: '준비물 챙기기',
+        children: [
+          { title: '준비물 목록 적기', minutes: 10 },
+          { title: '목록 보며 챙기기', minutes: 20 },
+        ],
+      },
+      {
+        title: '전날 최종 점검하기',
+        children: [
+          { title: '시간과 장소 확인하기', minutes: 5 },
+          { title: '빠진 것 확인하기', minutes: 5 },
+        ],
+      },
     ],
     example: '친구 생일 파티 준비',
   },
@@ -160,10 +363,27 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     label: '연락, 대화',
     verbs: /연락|전화|말하기|부탁|사과|상담|만나기|면담|대화|문의|답장|인사|요청|건의|설득/,
     plan: [
-      { title: '{대상} 하고 싶은 말 세 줄로 적기', minutes: 10 },
-      { title: '연락할 시간 정하기', minutes: 5 },
-      { title: '연락하기', minutes: 15 },
-      { title: '이야기한 내용 메모하기', minutes: 5 },
+      {
+        title: '{대상} 할 말 정리하기',
+        children: [
+          { title: '하고 싶은 말 세 줄로 적기', minutes: 10 },
+          { title: '꼭 들어야 할 답 적기', minutes: 5 },
+        ],
+      },
+      {
+        title: '연락하기',
+        children: [
+          { title: '연락할 시간 정하기', minutes: 5 },
+          { title: '정한 시간에 연락하기', minutes: 15 },
+        ],
+      },
+      {
+        title: '이야기한 내용 정리하기',
+        children: [
+          { title: '들은 답 메모하기', minutes: 5 },
+          { title: '다음에 할 일 적기', minutes: 5 },
+        ],
+      },
     ],
     example: '집주인에게 수리 요청하기',
   },
@@ -172,8 +392,14 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
     verbs: /^$/,
     // 어떤 목표에도 문장이 어색하지 않도록 {대상}을 넣지 않는다
     plan: [
-      { title: '해야 할 일 떠오르는 대로 적기', minutes: 10 },
-      { title: '그중 가장 쉬운 일 하나 고르기', minutes: 5 },
+      {
+        title: '쉬운 일부터 시작하기',
+        children: [
+          { title: '해야 할 일 떠오르는 대로 적기', minutes: 10 },
+          { title: '그중 가장 쉬운 일 하나 고르기', minutes: 5 },
+          { title: '고른 일 15분 해 보기', minutes: 15 },
+        ],
+      },
       {
         title: '필요한 것 확인하기',
         children: [
@@ -181,9 +407,20 @@ export const GOAL_TYPES: Record<GoalType, GoalTypeRule> = {
           { title: '도움받을 사람이나 곳 찾기', minutes: 10 },
         ],
       },
-      { title: '고른 일 15분 해 보기', minutes: 15 },
-      { title: '다음에 할 일 정하기', minutes: 5 },
-      { title: '일주일 뒤 진행 상황 점검하기', minutes: 10 },
+      {
+        title: '하나씩 이어서 하기',
+        children: [
+          { title: '다음에 할 일 정하기', minutes: 5 },
+          { title: '정한 일 25분 해 보기', minutes: 25 },
+        ],
+      },
+      {
+        title: '일주일 뒤 진행 상황 점검하기',
+        children: [
+          { title: '한 일과 남은 일 적기', minutes: 5 },
+          { title: '다음 주에 할 일 정하기', minutes: 5 },
+        ],
+      },
     ],
     example: '동네 봉사활동 시작하기',
   },

@@ -1,14 +1,14 @@
 /**
  * 기본 규칙 엔진. 기기·네트워크와 상관없이 항상 동작하는 마지막 대안.
  * - 목표: 목표 분석 → 맞는 템플릿, 없으면 유형별 뼈대에 대상·마감·횟수·목표치를 채운다
- * - 쪼개기: 다른 종류의 일이면 그 템플릿 → 단계 성격(동사)별 패턴 → 준비·시작·나머지·확인
+ * - 쪼개기: 그 흐름에 준비해 둔 작은 행동 → 다른 종류의 일이면 그 템플릿 → 단계 성격(동사)별 패턴 → 준비·시작·나머지·확인
  * - 더 제안: 진행률이 높으면 마무리 단계부터, 아니면 템플릿·뼈대에서 빠진 단계부터
  * 규칙 데이터는 rulesData.ts에 있다.
  */
 import type { StepDraft } from '../db/ops';
-import { fillPlan, matchTemplate as match, planFor, type Plan } from './analyze';
+import { fillPlan, matchTemplate as match, planFor, templateScore, type Plan } from './analyze';
 import { BUILTIN, contextFor, makeContext, type DecomposeContext } from './context';
-import { GOAL_TYPES, MORE_EXTRAS, SPLIT_PATTERNS, WRAP_UP, WRAP_UP_RATIO } from './rulesData';
+import { GOAL_TYPES, MORE_EXTRAS, SPLIT_PATTERNS, TEMPLATE_MIN_SCORE, WRAP_UP, WRAP_UP_RATIO } from './rulesData';
 import type { DecomposeRequest, Engine, RuleTemplate } from './types';
 
 export type { RuleTemplate } from './types';
@@ -66,12 +66,43 @@ export function splitByPattern(step: string, minutes?: number): StepDraft[] {
   return p.parts.map(([title, ratio]) => ({ title, minutes: roundTo5(total * ratio) }));
 }
 
+/**
+ * 길잡이 모양으로 줄인다 [결정 2026-12-14, 12-17]: 첫 흐름만 작은 행동까지 두고, 나머지 흐름은 제목만 남긴다.
+ * 내 템플릿은 사용자가 쓴 예상 시간을 지우지 않는다.
+ */
+export function toGuide(plan: Plan): StepDraft[] {
+  return plan.drafts.map((d, i) => (i === 0 || (plan.mine && !d.children?.length) ? d : { title: d.title }));
+}
+
+/** 계획에서 이 흐름에 준비해 둔 작은 행동을 찾는다 (길잡이에서는 제목만 보여 준 것) */
+function preparedChildren(list: readonly StepDraft[], step: string): StepDraft[] | undefined {
+  for (const d of list) {
+    if (!d.children?.length) continue;
+    const hit = norm(d.title) === norm(step) ? d.children : preparedChildren(d.children, step);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+export const GENERIC_SPLIT = '기본 쪼개기';
+
 function splitStep(req: Extract<DecomposeRequest, { kind: 'split' }>, ctx: DecomposeContext): Plan {
-  // 단계 자체가 다른 종류의 일(예: 이직 준비 속 "자소서 쓰기")이면 그 템플릿을 쓴다.
+  const plan = planFor(ctx.analysis, ctx.templates);
+  const prepared = preparedChildren(plan.drafts, req.step);
+  if (prepared) return { drafts: structuredClone(prepared), basis: plan.basis };
+  // 단계 자체가 다른 종류의 일(예: 이직 준비 속 "자소서 쓰기")이면 그 템플릿의 큰 흐름을 쓴다.
+  // '글' 한 글자처럼 약하게 맞으면 쓰지 않는다 ("판매 글 올리기"가 블로그 글쓰기가 되지 않게, 2026-12-17).
   const t = match(req.step, ctx.templates);
-  if (t && t !== match(req.goal, ctx.templates)) return { drafts: structuredClone(t.steps), basis: `'${t.title}' 템플릿` };
+  if (t && t !== match(req.goal, ctx.templates) && (t.mine || templateScore(req.step, t) >= TEMPLATE_MIN_SCORE)) {
+    return { drafts: t.steps.map((d) => (d.children?.length ? { title: d.title } : { ...d })), basis: `'${t.title}' 템플릿` };
+  }
+  // 다른 템플릿의 흐름과 제목이 같으면 (위에서 템플릿의 흐름으로 나눈 단계를 또 나눌 때) 거기에 준비해 둔 행동을 쓴다
+  for (const x of ctx.templates) {
+    const found = preparedChildren(x.steps, req.step);
+    if (found) return { drafts: structuredClone(found), basis: `'${x.title}' 템플릿` };
+  }
   const p = SPLIT_PATTERNS.find((x) => x.match.test(req.step));
-  return { drafts: splitByPattern(req.step, req.minutes), basis: p ? '단계 성격에 맞춘 쪼개기' : '기본 쪼개기' };
+  return { drafts: splitByPattern(req.step, req.minutes), basis: p ? '단계 성격에 맞춘 쪼개기' : GENERIC_SPLIT };
 }
 
 const MORE_COUNT = 3;
@@ -85,16 +116,16 @@ function suggestMore(req: Extract<DecomposeRequest, { kind: 'more' }>, ctx: Deco
     pool = [...WRAP_UP, ...MORE_EXTRAS];
     basis = '마무리 단계';
   } else {
+    // 첫 흐름(준비, 시작)은 이미 하고 있는 일이므로 제안하지 않는다
     const t = match(a.text, ctx.templates);
     if (t) {
-      pool = [...t.steps, ...MORE_EXTRAS];
+      pool = [...(t.mine ? t.steps : t.steps.slice(1)), ...MORE_EXTRAS];
       basis = `'${t.title}' 템플릿`;
     } else if (a.type === 'general') {
-      // 일반 계획의 시작 단계는 이미 진행 중인 일에 어울리지 않으므로 이어지는 단계부터
-      pool = [...MORE_EXTRAS, ...fillPlan(GOAL_TYPES.general.plan, a)];
+      pool = [...MORE_EXTRAS, ...fillPlan(GOAL_TYPES.general.plan.slice(1), a)];
       basis = '이어지는 단계';
     } else {
-      pool = [...fillPlan(GOAL_TYPES[a.type].plan, a), ...MORE_EXTRAS];
+      pool = [...fillPlan(GOAL_TYPES[a.type].plan.slice(1), a), ...MORE_EXTRAS];
       basis = `${a.typeLabel} 유형`;
     }
   }
@@ -102,12 +133,14 @@ function suggestMore(req: Extract<DecomposeRequest, { kind: 'more' }>, ctx: Deco
   const drafts = pool
     .filter((d) => {
       const k = norm(d.title);
-      if (have.has(k) || seen.has(k)) return false;
+      // 그 흐름의 작은 행동이 이미 다 있으면 같은 일을 또 제안하지 않는다
+      if (have.has(k) || seen.has(k) || d.children?.every((c) => have.has(norm(c.title)))) return false;
       seen.add(k);
       return true;
     })
     .slice(0, MORE_COUNT);
-  return { drafts: structuredClone(drafts), basis };
+  // 큰 흐름은 제목만 (작은 행동은 나눌 때)
+  return { drafts: drafts.map((d) => (d.children?.length ? { title: d.title } : { ...d })), basis };
 }
 
 /** 규칙으로 나눈 결과와 그 근거 */

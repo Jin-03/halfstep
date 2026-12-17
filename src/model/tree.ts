@@ -129,3 +129,19 @@ export function remainingMinutes(nodes: readonly StepNode[]): Remaining {
   }
   return { minutes, unknown };
 }
+
+const DONE_BEFORE_MAX = 3;
+
+/**
+ * 같은 묶음에서 이 단계보다 앞에 있는, 이미 끝낸 단계 제목 (가까운 것부터 최대 3개, 순서대로).
+ * 나눌 때 AI에게 알려 주어 끝낸 일을 처음부터 다시 시키지 않게 한다 [2026-12-17].
+ */
+export function doneBefore(nodes: readonly StepNode[], id: string): string[] {
+  const i = nodes.findIndex((n) => n.id === id);
+  if (i >= 0) return nodes.slice(0, i).filter(isDone).slice(-DONE_BEFORE_MAX).map((n) => n.title);
+  for (const n of nodes) {
+    const found = doneBefore(n.children, id);
+    if (found.length) return found;
+  }
+  return [];
+}

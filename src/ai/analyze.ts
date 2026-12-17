@@ -295,6 +295,8 @@ export interface Plan {
   drafts: StepDraft[];
   /** 무엇을 근거로 나눴는지 (예: "‘시험 준비하기’ 템플릿", "사기·고르기 유형") */
   basis: string;
+  /** 내 템플릿으로 나눴으면 true (사용자가 쓴 모양을 그대로 둔다) */
+  mine?: boolean;
 }
 
 /**
@@ -319,14 +321,21 @@ export function templateFor(a: GoalAnalysis, templates: readonly RuleTemplate[])
   return best;
 }
 
-/** 목표 분석으로 계획 만들기: 맞는 템플릿 → 유형 뼈대. 마감이 있으면 일정 단계를 넣는다 */
+/**
+ * 목표 분석으로 계획 만들기: 맞는 템플릿 → 유형 뼈대. 큰 흐름마다 작은 행동까지 들어 있다(길잡이로 줄이는 것은 toGuide).
+ * 마감이 있으면 일정 단계를 첫 흐름 안에 넣는다.
+ */
 export function planFor(a: GoalAnalysis, templates: readonly RuleTemplate[]): Plan {
   const t = templateFor(a, templates);
   const drafts = t ? structuredClone(t.steps) : fillPlan(GOAL_TYPES[a.type].plan, a);
   if (a.type === 'habit' && a.sessionMinutes && !t) {
-    const first = drafts.find((d: StepDraft) => d.title.startsWith('첫 1회'));
+    const first = drafts[0]?.children?.find((d: StepDraft) => d.title.startsWith('첫 1회'));
     if (first) first.minutes = a.sessionMinutes;
   }
-  if (a.deadline && !drafts.some((d: StepDraft) => d.title.includes('달력'))) drafts.splice(1, 0, DEADLINE_STEP(a.deadline));
-  return { drafts, basis: t ? `'${t.title}' 템플릿` : `${GOAL_TYPES[a.type].label} 유형` };
+  // 기본 템플릿의 "이번 주 3번"은 목표에 적은 횟수로 바꾼다 ("매일 30분 달리기" → "이번 주 매일 해 보기")
+  if (t && !t.mine && a.frequency) for (const d of drafts) if (d.title === thisWeek()) d.title = thisWeek(a.frequency);
+  const stage = drafts[0]?.children;
+  const list = stage?.length ? stage : drafts;
+  if (a.deadline && !list.some((d: StepDraft) => d.title.includes('달력'))) list.splice(1, 0, DEADLINE_STEP(a.deadline));
+  return { drafts, basis: t ? `'${t.title}' 템플릿` : `${GOAL_TYPES[a.type].label} 유형`, ...(t?.mine ? { mine: true } : {}) };
 }

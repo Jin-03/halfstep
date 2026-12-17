@@ -112,7 +112,7 @@ describe('규칙 엔진', () => {
 
   it('맞는 템플릿이 없으면 유형별 계획(대상을 채워서), 유형도 없으면 일반 계획(대상 없이)', () => {
     expect(matchTemplate('가족 사진 앨범 만들기')).toBeNull();
-    expect(decomposeByRules({ kind: 'goal', goal: '가족 사진 앨범 만들기' })[0].title).toBe('가족 사진 앨범 완성된 모습 한 문장으로 적기');
+    expect(decomposeByRules({ kind: 'goal', goal: '가족 사진 앨범 만들기' })[0].title).toBe('가족 사진 앨범 방향 정하기');
     expect(decomposeByRules({ kind: 'goal', goal: '동네 봉사활동 시작하기' })).toEqual(GENERIC_PLAN);
   });
 
@@ -131,7 +131,7 @@ describe('규칙 엔진', () => {
 
   it('쪼개기: 단계가 다른 종류의 일이면 그 템플릿을 쓴다', () => {
     const r = decomposeByRules({ kind: 'split', goal: '이직 준비', step: '자기소개서 쓰기', path: [] });
-    expect(r[0].title).toBe('주제를 한 문장으로 적기');
+    expect(r[0].title).toBe('글 주제 정하기');
     // 목표와 같은 템플릿이면 단계 성격대로: 공부는 30분이 넘으면 25분 묶음
     const same = decomposeByRules({ kind: 'split', goal: '시험 공부', step: '시험 범위 공부', minutes: 40, path: [] });
     expect(same.map((d) => d.title)).toEqual(['오늘 할 분량 2묶음으로 나누기', '1번째 묶음 25분 하기', '2번째 묶음 25분 하기', '헷갈린 부분 표시하기']);
@@ -144,7 +144,8 @@ describe('규칙 엔진', () => {
     const existing = ['주제를 한 문장으로 적기', '자료 모으기'];
     const r = decomposeByRules({ kind: 'more', goal: '블로그 글 쓰기', existing });
     expect(r).toHaveLength(3);
-    expect(r.map((d) => d.title)).toEqual(['목차 짜기', '초안 쓰기', '소리 내어 읽으며 고치기']);
+    // 첫 흐름(글 주제 정하기)은 이미 하고 있는 일이라 제안하지 않는다
+    expect(r.map((d) => d.title)).toEqual(['초안 쓰기', '다듬어서 올리기', '진행 상황 점검하기']);
     const r2 = decomposeByRules({ kind: 'more', goal: '블로그 글 쓰기', existing: ['목 차 짜기', ...existing] });
     expect(r2[0].title).toBe('초안 쓰기');
   });
@@ -153,7 +154,7 @@ describe('규칙 엔진', () => {
     const r = decomposeByRules({ kind: 'more', goal: '동네 봉사활동 시작하기', existing: ['봉사 단체 찾기'] });
     expect(r.map((d) => d.title)).toEqual(['진행 상황 점검하기', '막힌 점 물어볼 사람 정하기', '다음에 할 일 적어 두기']);
     const made = decomposeByRules({ kind: 'more', goal: '가족 사진 앨범 만들기', existing: ['가족 사진 앨범 완성된 모습 한 문장으로 적기'] });
-    expect(made[0].title).toBe('필요한 재료와 자료 모으기');
+    expect(made[0].title).toBe('재료와 자료 모으기');
   });
 
   it('더 제안: 진행률이 높으면 마무리 단계부터', () => {
@@ -163,6 +164,6 @@ describe('규칙 엔진', () => {
 
   it('엔진 인터페이스로 호출할 수 있다', async () => {
     expect(await rulesEngine.available()).toEqual({ status: 'ready' });
-    expect((await rulesEngine.decompose({ kind: 'goal', goal: '운동' }))[0].title).toBe('시작 준비');
+    expect((await rulesEngine.decompose({ kind: 'goal', goal: '운동' }))[0].title).toBe('운동 시작 준비하기');
   });
 });

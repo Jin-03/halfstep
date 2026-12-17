@@ -3,7 +3,7 @@ import { analyzeGoal, describeAnalysis, planFor, templateFor, templateScore } fr
 import { BUILTIN, contextFor, exampleFor } from '../src/ai/context';
 import { buildUserPrompt, exampleTurns } from '../src/ai/prompt';
 import { refine } from '../src/ai/refine';
-import { splitByPattern } from '../src/ai/rules';
+import { decomposeByRules, splitByPattern, toGuide } from '../src/ai/rules';
 import { FIRST_STEP_MAX, GOAL_TYPES } from '../src/ai/rulesData';
 
 describe('목표 분석', () => {
@@ -51,23 +51,28 @@ describe('계획 만들기', () => {
     const p = plan('다음 주까지 부모님 생신 선물 사기');
     expect(p.basis).toBe('사기, 고르기 유형');
     expect(p.drafts.map((d) => d.title).slice(0, 4)).toEqual([
-      '부모님 생신 선물 예산 정하기',
-      '다음 주까지 일정을 달력에 나눠 적기',
-      '꼭 필요한 조건 3가지 적기',
-      '부모님 생신 선물 후보 3개 찾기',
+      '부모님 생신 선물 조건 정하기',
+      '부모님 생신 선물 후보 찾기',
+      '하나 골라 주문하기',
+      '받아서 확인하기',
     ]);
-    expect(plan('3일 안에 이력서 제출').drafts[1].title).toBe('3일 안에 끝내도록 일정을 달력에 나눠 적기');
+    // 일정 단계는 첫 흐름 안에 넣는다
+    expect(p.drafts[0].children?.map((d) => d.title)).toEqual(['예산 정하기', '다음 주까지 일정을 달력에 나눠 적기', '꼭 필요한 조건 3가지 적기']);
+    expect(plan('3일 안에 이력서 제출').drafts[0].children?.[1].title).toBe('3일 안에 끝내도록 일정을 달력에 나눠 적기');
   });
 
   it('습관: 활동·횟수·1회 분량', () => {
     const t = plan('매일 20분 책 읽기').drafts;
-    expect(t.find((d) => d.title === '첫 1회 해 보기')?.minutes).toBe(20);
+    expect(t[0].children?.find((d) => d.title === '첫 1회 해 보기')?.minutes).toBe(20);
     expect(t.some((d) => d.title === '이번 주 매일 해 보기')).toBe(true);
     // 횟수마다 이번 주 문장이 자연스럽게
     const week = (g: string) => plan(g).drafts.find((d) => d.title.startsWith('이번 주'))?.title;
     expect(week('주 3회 화분에 물 주기')).toBe('이번 주 3번 해 보기');
     expect(week('매주 토요일 부모님께 전화하기')).toBe('이번 주 토요일에 해 보기');
     expect(week('아침 6시에 일어나는 습관 만들기')).toBe('이번 주 3번 해 보기');
+    // 기본 템플릿도 목표에 적은 횟수를 따른다
+    expect(week('매일 30분 달리기')).toBe('이번 주 매일 해 보기');
+    expect(week('운동 시작하기')).toBe('이번 주 3번 해 보기');
   });
 
   it('템플릿은 유형이 맞거나 키워드가 충분할 때만', () => {
@@ -88,8 +93,45 @@ describe('계획 만들기', () => {
   });
 });
 
-it('모든 유형 뼈대의 첫 단계는 기준 시간 이내', () => {
-  for (const [type, rule] of Object.entries(GOAL_TYPES)) expect(rule.plan[0].minutes ?? 0, type).toBeLessThanOrEqual(FIRST_STEP_MAX);
+it('모든 유형 뼈대와 기본 템플릿은 큰 흐름 3~5개, 흐름마다 작은 행동 2~4개, 첫 행동은 기준 시간 이내', () => {
+  const plans = [...Object.entries(GOAL_TYPES).map(([k, r]) => [k, r.plan] as const), ...BUILTIN.map((t) => [t.id, t.steps] as const)];
+  for (const [name, plan] of plans) {
+    expect(plan.length, name).toBeGreaterThanOrEqual(3);
+    expect(plan.length, name).toBeLessThanOrEqual(5);
+    for (const stage of plan) {
+      expect(stage.children?.length ?? 0, `${name}/${stage.title}`).toBeGreaterThanOrEqual(2);
+      expect(stage.children!.length, `${name}/${stage.title}`).toBeLessThanOrEqual(4);
+    }
+    expect(plan[0].children![0].minutes, name).toBeLessThanOrEqual(FIRST_STEP_MAX);
+  }
+});
+
+describe('길잡이 (기본 규칙)', () => {
+  it('첫 흐름만 작은 행동까지, 나머지는 제목만', () => {
+    const g = toGuide(planFor(analyzeGoal('블로그 글 쓰기'), BUILTIN));
+    expect(g[0].children?.length).toBeGreaterThanOrEqual(2);
+    expect(g.slice(1)).toEqual([{ title: '자료 모으기' }, { title: '초안 쓰기' }, { title: '다듬어서 올리기' }]);
+  });
+
+  it('내 템플릿은 사용자가 쓴 예상 시간을 지우지 않는다', () => {
+    const mine = { id: 'm', title: '주간 보고', keywords: ['주간'], mine: true, steps: [{ title: '숫자 모으기', minutes: 20 }, { title: '쓰기', minutes: 30 }] };
+    expect(toGuide(planFor(analyzeGoal('주간 보고 쓰기'), [mine, ...BUILTIN]))).toEqual(mine.steps);
+  });
+
+  it('제목만 남긴 흐름을 나누면 준비해 둔 행동이 나온다', () => {
+    const split = (goal: string, step: string) => decomposeByRules({ kind: 'split', goal, step, path: [] }).map((d) => d.title);
+    expect(split('방 정리하기', '구역별로 정리하기')).toEqual(['책상 위 정리', '옷 정리', '바닥 물건 제자리에']);
+    expect(split('안 쓰는 자전거 팔기', '판매 글 올리기')).toEqual(['제목과 설명 쓰기', '사진 넣어 올리기']);
+    // 어느 목표든 길잡이의 모든 흐름이 뜻 없는 기본 쪼개기로 넘어가지 않는다
+    for (const goal of ['토익 900점 받기', '매일 20분 책 읽기', '매일 30분 달리기', '여권 재발급 신청하기', '이번 달 안에 이직하기', '부모님 생신 선물 사기']) {
+      for (const stage of toGuide(planFor(analyzeGoal(goal), BUILTIN))) expect(split(goal, stage.title)[0], `${goal}/${stage.title}`).not.toBe('필요한 것 챙기기');
+    }
+  });
+
+  it("'글' 한 글자로 블로그 글쓰기 템플릿이 붙지 않는다", () => {
+    const r = decomposeByRules({ kind: 'split', goal: '동네 봉사활동 시작하기', step: '모집 글 올리기', path: [] });
+    expect(r.map((d) => d.title)).not.toContain('초안 쓰기');
+  });
 });
 
 describe('쪼개기 패턴', () => {

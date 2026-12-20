@@ -7,7 +7,7 @@
 | 웹페이지 (Replit) | https://halfstep.replit.app |
 | 웹페이지 (GitHub Pages) | https://jin-03.github.io/halfstep/ |
 | 소스 코드 | https://github.com/Jin-03/halfstep |
-| 시연 영상 | 발표 때 보여 준다 (휴대폰 화면 녹화, 약 1분 40초) |
+| 시연 영상 | https://youtu.be/5Er2wC-cjRc (휴대폰 화면 녹화, 약 1분 40초) |
 | 만든 사람 | 박진 (Claude Code와 함께 개발) |
 | 개발 기간 | 2026년 11월 ~ 12월 |
 

@@ -11,7 +11,7 @@
 | 만든 사람 | 박진 (Claude Code와 함께 개발) |
 | 개발 기간 | 2026년 11월 ~ 12월 |
 
-설치와 배포 방법은 [docs/install.md](docs/install.md)에 따로 적었다.
+설치와 배포 방법은 [docs/install.md](https://github.com/Jin-03/halfstep/blob/main/docs/install.md)에 따로 적었다.
 
 # 1. 서론: 개발 배경 및 목적
 

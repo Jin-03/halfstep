@@ -28,12 +28,12 @@ h2 { font-size: 62pt; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 
 .why p { font-size: 38pt; }
 
 .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17mm; }
-.phone { height: 234mm; border-radius: 9mm; border: 1.2mm solid var(--line); overflow: hidden; }
+.phone { height: 206mm; border-radius: 9mm; border: 1.2mm solid var(--line); overflow: hidden; }
 .phone img { width: 100%; display: block; }
 /* 화면마다 중요한 부분이 보이게 위로 당긴다 */
 .up-list img { margin-top: -45mm; }
 .up-home img { margin-top: -57mm; }
-.up-end img { margin-top: -116mm; }
+.up-end img { margin-top: -130mm; }
 .flow h3 { font-size: 44pt; margin: 6mm 0 1mm; }
 .flow p { font-size: 32pt; line-height: 1.4; color: var(--soft); }
 
@@ -52,9 +52,8 @@ h2 { font-size: 62pt; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 
 .store { background: var(--cream); }
 .out { margin-top: 5mm; font-size: 32pt; color: var(--soft); text-align: center; }
 
-.three { display: grid; grid-template-columns: 1fr 1.18fr .92fr; gap: 20mm; }
+.three { display: grid; grid-template-columns: 1.08fr 1fr; gap: 24mm; }
 .three h2 { font-size: 50pt; margin-bottom: 6mm; }
-.bar { height: 15mm; border-radius: 3mm; color: #fff; font-weight: 700; font-size: 34pt; display: flex; align-items: center; padding-left: 5mm; margin-bottom: 4mm; white-space: nowrap; }
 table { border-collapse: collapse; width: 100%; font-size: 31pt; line-height: 1.35; }
 th, td { text-align: left; padding: 3.2mm 4mm; border-bottom: .5mm solid var(--line); vertical-align: top; }
 th { color: var(--soft); font-weight: 400; }
@@ -121,13 +120,7 @@ footer { margin-top: 15mm; background: var(--mint); padding: 9mm 36mm; display: 
 
   <section class="three">
     <div>
-      <h2>휴대폰에서 AI가<br>켜지지 않았다</h2>
-      <div class="bar" style="width:66.7%;background:var(--green)">휴대폰 한도 128MB</div>
-      <div class="bar" style="width:100%;background:var(--coral)">모델이 필요한 크기 192MB</div>
-      <p>원인은 GPU가 한 번에 다루는 크기였다. 실행 도구를 WebLLM에서 <b>LiteRT-LM으로 바꿔</b> 해결했다.</p>
-    </div>
-    <div>
-      <h2>비슷한 서비스와<br>다른 점</h2>
+      <h2>비슷한 서비스와 다른 점</h2>
       <table>
         <tr><th></th><th>지금 할 일 하나</th><th>AI 실행 위치</th></tr>
         <tr><td>Goblin Tools</td><td>X</td><td>서버</td></tr>
@@ -135,11 +128,11 @@ footer { margin-top: 15mm; background: var(--mint); padding: 9mm 36mm; display: 
         <tr><td>AI 챗봇</td><td>X</td><td>서버</td></tr>
         <tr class="me"><td>반걸음</td><td>O</td><td>온디바이스</td></tr>
       </table>
-      <p style="margin-top:5mm">넷 다 AI가 할 일을 나눠 준다. 반걸음은 <b>빠진 날을 세거나 경고하지도 않는다.</b></p>
+      <p style="margin-top:5mm">넷 다 AI가 할 일을 나눠 준다.<br>반걸음은 <b>빠진 날을 세거나 경고하지 않는다.</b></p>
       <p style="font-size:30pt;color:var(--soft);margin-top:3mm">Goblin Tools, Recordo는 2026년 12월 공식 소개 기준</p>
     </div>
     <div>
-      <h2>남은 한계와<br>다음 할 일</h2>
+      <h2>남은 한계와 다음 할 일</h2>
       <ul>
         <li>브라우저가 데이터를 지울 수 있다. <b>Android 앱</b>으로 옮길 계획</li>
         <li>AI 모델이 약 2.2GB로 크다</li>

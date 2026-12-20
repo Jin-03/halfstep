@@ -18,9 +18,10 @@ h1 small { font-size: 74pt; font-weight: 400; letter-spacing: 0; margin-left: 8m
 .tag { font-size: 70pt; line-height: 1.3; margin-top: 11mm; }
 .who { font-size: 36pt; margin-top: 8mm; }
 .qr { text-align: center; font-size: 32pt; line-height: 1.35; }
+.qr .src { display: inline-block; margin-top: 5mm; }
 .qr img { width: 112mm; display: block; border-radius: 5mm; margin: 0 auto 4mm; }
 
-main { flex: 1; padding: 20mm 36mm 0; display: flex; flex-direction: column; justify-content: space-between; }
+main { flex: 1; padding: 20mm 36mm 24mm; display: flex; flex-direction: column; justify-content: space-between; }
 h2 { font-size: 62pt; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 8mm; }
 
 .why { display: grid; grid-template-columns: 1fr 1.02fr; gap: 24mm; align-items: center; }
@@ -61,7 +62,6 @@ tr.me td { background: var(--cream); font-weight: 700; border: 0; }
 ul { padding-left: 11mm; }
 li { margin-bottom: 2.5mm; }
 
-footer { margin-top: 15mm; background: var(--mint); padding: 9mm 36mm; display: flex; justify-content: flex-end; font-size: 30pt; color: var(--soft); }
 </style>
 
 <header>
@@ -70,7 +70,7 @@ footer { margin-top: 15mm; background: var(--mint); padding: 9mm 36mm; display: 
     <p class="tag">목표를 적으면 작게 나누고,<br>지금 할 일 하나를 보여 주는 앱</p>
     <p class="who"><b>2026-2 바이브 코딩 프로젝트, 2022143023 박진</b><br>Claude Code와 함께 개발 (2026년 11월 ~ 12월)</p>
   </div>
-  <div class="qr"><img src="qr.svg" alt="반걸음 주소 QR 코드">직접 써 보기<br>halfstep.replit.app</div>
+  <div class="qr"><img src="qr.svg" alt="반걸음 주소 QR 코드">직접 써 보기<br>halfstep.replit.app<br><span class="src">소스 코드<br>github.com/Jin-03/halfstep</span></div>
 </header>
 
 <main>
@@ -143,5 +143,4 @@ footer { margin-top: 15mm; background: var(--mint); padding: 9mm 36mm; display: 
   </section>
 </main>
 
-<footer><span>github.com/Jin-03/halfstep</span></footer>
 </html>
